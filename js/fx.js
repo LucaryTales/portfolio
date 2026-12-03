@@ -216,18 +216,20 @@
   /* ---------- Bandeaux d'outils : défilement continu, ralenti au survol, lancer à la main ---------- */
   document.querySelectorAll('.marquee').forEach(mq => {
     const track = mq.querySelector('.track'), items = [...track.children];
-    const dir = mq.classList.contains('rev') ? 1 : -1, BASE = .45 * dir; // px par image
+    const dir = mq.classList.contains('rev') ? 1 : -1, BASE = (matchMedia('(max-width: 700px)').matches ? .22 : .45) * dir; // px par image à 60 i/s (plus lent sur téléphone)
     const firstDup = items.find(el => el.getAttribute('aria-hidden') === 'true');
-    let loop = 0, x = 0, v = reduced ? 0 : BASE, hover = false, drag = null, lastX = 0, lastT = 0, fling = 0, run = false;
+    let loop = 0, x = 0, v = reduced ? 0 : BASE, hover = false, drag = null, lastX = 0, lastT = 0, fling = 0, run = false, prev = 0;
     const measure = () => { loop = firstDup ? firstDup.offsetLeft - items[0].offsetLeft : track.scrollWidth / 2; };
     const wrap = () => { if (loop) { x %= loop; if (x > 0) x -= loop; } };
-    const frame = () => {
-      if (!run) return;
+    const frame = now => {
+      if (!run) { prev = 0; return; }
+      // vitesse rapportée au temps : même allure sur un écran 60 Hz et sur un téléphone 120 Hz
+      const k = prev ? Math.min(3, (now - prev) / 16.7) : 1; prev = now;
       if (!drag) {
         // la vitesse rejoint sa cible en douceur : arrêt progressif au survol, élan qui s'use après un lancer
         const target = reduced ? 0 : hover ? 0 : BASE;
-        v += (target - v) * (Math.abs(v - target) > 2 ? .035 : .06);
-        x += v;
+        v += (target - v) * (1 - Math.pow(1 - (Math.abs(v - target) > 2 ? .035 : .06), k));
+        x += v * k;
       }
       wrap(); track.style.transform = `translate3d(${x}px,0,0)`;
       requestAnimationFrame(frame);

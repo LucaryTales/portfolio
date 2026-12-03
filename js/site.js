@@ -8,13 +8,13 @@
       cats: { all: 'Tout', design: 'Design & jeu', audiovisuel: 'Audiovisuel', com: 'Strat & com', dev: 'Web' },
       words: ['game designer', 'level designer', 'monteur vidéo', 'builder minecraft', 'doubleur', 'illustrateur', 'dev front-end'],
       faces: ['Projets', 'Savoir-faire', 'Outils', 'À propos', 'Parcours', 'Contact'],
-      copied: '[ copié <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copier ]', open: 'Voir le projet',
+      copied: '[ copié <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copier ]', open: 'Voir le projet', more: 'Voir plus', less: 'Voir moins',
     },
     en: {
       cats: { all: 'All', design: 'Design & games', audiovisuel: 'Video & audio', com: 'Strategy & comms', dev: 'Web' },
       words: ['game designer', 'level designer', 'video editor', 'minecraft builder', 'voice actor', 'illustrator', 'front-end dev'],
       faces: ['Projects', 'Skills', 'Tools', 'About', 'Education', 'Contact'],
-      copied: '[ copied <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copy ]', open: 'View project',
+      copied: '[ copied <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copy ]', open: 'View project', more: 'Show more', less: 'Show less',
     },
   }[LANG];
 
@@ -116,7 +116,32 @@
         r._anim.onfinish = () => { r.classList.add('is-hidden'); r._leaving = false; r._anim = null; };
       }
     });
+    moreOpen = false; applyMore();
   });
+
+  /* sur téléphone : quelques projets seulement, fondus vers le bas, puis « Voir plus » pour le reste */
+  const MOBILE = matchMedia('(max-width: 700px)'), LIMIT = 6;
+  const more = document.createElement('button');
+  more.type = 'button'; more.className = 'btn more-btn'; rows.after(more);
+  let moreOpen = false;
+  function applyMore() {
+    const cat = $('button[aria-pressed="true"]', filters).dataset.cat;
+    const list = $$('.row', rows), vis = list.filter(r => cat === 'all' || r.dataset.cat === cat);
+    const clamp = MOBILE.matches && !moreOpen && vis.length > LIMIT;
+    list.forEach(r => r.classList.remove('is-more'));
+    if (clamp) vis.slice(LIMIT).forEach(r => r.classList.add('is-more'));
+    rows.classList.toggle('clamped', clamp);
+    more.hidden = !MOBILE.matches || vis.length <= LIMIT;
+    more.setAttribute('aria-expanded', moreOpen);
+    more.innerHTML = moreOpen ? `${T.less} <span class="ms" aria-hidden="true">expand_less</span>`
+      : `${T.more} (${vis.length - LIMIT}) <span class="ms" aria-hidden="true">expand_more</span>`;
+  }
+  more.addEventListener('click', () => {
+    moreOpen = !moreOpen; applyMore();
+    if (!moreOpen) $('#projets').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  });
+  MOBILE.addEventListener('change', applyMore);
+  applyMore();
 
   /* diaporama : plusieurs images par projet (champ "images"), fondu enchaîné */
   const pics = p => p.images && p.images.length ? p.images : [p.image];
@@ -438,6 +463,20 @@
   }
   const rev = FACES.map(() => Array(N * N).fill(0));
   let rank = Array(N * N).fill(0), hoverT = 0;
+  // clic sur une face : le bloc tourne pour la montrer de face, à l'endroit, puis un bouton mène à la section
+  let focus = -1, focusT = 0, goal = null, lastTile = [1, 1];
+  const goalOf = i => { const n = FACES[i].n, down = n[1] ? [0, 0, -n[1]] : [0, 1, 0]; return [cross(down, n), down, n]; };
+  const setFocus = (i, tile) => {
+    if (i === focus) return;
+    focus = i; goal = i < 0 ? null : goalOf(i); vx = vy = 0;
+    if (i >= 0) {
+      focusT = performance.now();
+      const o = [...Array(N * N).keys()].map(k => ({ k, d: Math.hypot((k / N | 0) - tile[0], k % N - tile[1]) + Math.random() * .5 })).sort((a, b) => a.d - b.d);
+      o.forEach((e, r) => { rank[e.k] = r; });
+      label.innerHTML = FACES[i].label; label.classList.add('go'); label.tabIndex = 0; label.style.opacity = 1;
+    } else { label.classList.remove('go'); label.tabIndex = -1; label.style.opacity = hover < 0 ? 0 : 1; }
+  };
+
   const lift = FACES.map(() => 0); // relief de chaque face, animé (plus de saut net)
   const IDLE = .004;
   let prevDraw = 0;
@@ -445,7 +484,8 @@
     if (!visible) return;
     const dt = Math.min(50, prevDraw ? t - prevDraw : 16); prevDraw = t;
     // inertie : l'élan du lâcher s'use doucement, puis le bloc retrouve sa rotation tranquille
-    if (!drag && !reduced) { spin(vx, vy); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
+    if (goal && !drag) { const a = reduced ? 1 : 1 - Math.pow(.88, dt / 16.7); M = M.map((r, i) => r.map((v, j) => v + (goal[i][j] - v) * a)); }
+    else if (!drag && !reduced) { spin(vx, vy); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
     ortho();
     cx.clearRect(0, 0, W, H);
     const order = FACES.map((f, i) => ({ i, z: rot(f.n)[2] })).sort((a, b) => a.z - b.z);
@@ -453,14 +493,14 @@
     for (const { i, z } of order) {
       // face visible si elle regarde la caméra (placée à z = 6) : en perspective il faut z > 1/6, pas seulement z > 0,
       // sinon une face presque de profil passe pour visible et ses lignes transparaissent
-      const front = z > 1 / 6, F = FACES[i], on = front && i === hover;
+      const front = z > 1 / 6, F = FACES[i], picked = front && i === focus, on = front && (i === hover || picked);
       lift[i] += ((on ? 1 : 0) - lift[i]) * .08;
       for (const { q, i: gi, j: gj } of grids[i]) {
         const push = lift[i] * (.04 + .03 * Math.sin(t / 220 + gi + gj));
         const pts = q.map(p => proj(rot(p.map((v, k) => v + F.n[k] * push))));
         // révélation case par case : une onde part de la case survolée
         const k = gi * N + gj;
-        const want = on && t - hoverT > rank[k] * 85 ? 1 : 0; // une case après l'autre, en vague
+        const want = on && t - (picked ? focusT : hoverT) > rank[k] * 85 ? 1 : 0; // une case après l'autre, en vague
         // progression à vitesse constante dans le temps (0,7 s à l'apparition, 0,45 s au retrait), puis adoucie
         const r = rev[i][k] = want ? Math.min(1, rev[i][k] + dt / 700) : Math.max(0, rev[i][k] - dt / 450);
         cx.shadowBlur = 0;
@@ -476,7 +516,7 @@
         cx.lineWidth = on ? 1.6 : front ? 1.2 : 1; cx.shadowColor = '#8b6cff'; cx.shadowBlur = front ? 8 : 0;
         cx.setLineDash(front ? [] : [3, 4]); cx.stroke();
         // survol testé sur la forme au repos (sans relief) : la face qui bouge ne peut pas se retirer sous le curseur
-        if (front && inside(mouse, q.map(p => proj(rot(p))))) { h = i; ht = [gi, gj]; if (i === hover) keep = ht; }
+        if (front && inside(mouse, q.map(p => proj(rot(p))))) { h = i; ht = [gi, gj]; if (i === hover) keep = ht; lastTile = ht; }
       }
       if (front && i !== hover) { // petits points néon aux sommets, comme avant
         cx.shadowBlur = 0; cx.fillStyle = 'rgba(94,231,255,.8)';
@@ -486,13 +526,13 @@
     cx.setLineDash([]); cx.shadowBlur = 0;
     if (keep) h = hover; // sur une arête, on garde la face déjà survolée
     if (h !== hover) {
-      if (h >= 0) { // ordre d'apparition : de la case survolée vers les plus éloignées
+      if (h >= 0 && h !== focus) { // ordre d'apparition : de la case survolée vers les plus éloignées
         hoverT = t;
         const o = [...Array(N * N).keys()].map(k => ({ k, d: Math.hypot((k / N | 0) - ht[0], k % N - ht[1]) + Math.random() * .5 })).sort((a, b) => a.d - b.d);
         o.forEach((e, r) => { rank[e.k] = r; });
       }
-      hover = h; label.style.opacity = h < 0 ? 0 : 1;
-      if (h >= 0) label.innerHTML = FACES[h].label;
+      hover = h;
+      if (focus < 0) { label.style.opacity = h < 0 ? 0 : 1; if (h >= 0) label.innerHTML = FACES[h].label; }
       cv.style.cursor = h >= 0 ? 'pointer' : 'grab';
     }
     requestAnimationFrame(draw);
@@ -507,7 +547,7 @@
     if (!drag) return;
     const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
     moved += Math.abs(dx) + Math.abs(dy);
-    if (moved > 6 && !cv.hasPointerCapture(e.pointerId)) cv.setPointerCapture(e.pointerId);
+    if (moved > 6 && !cv.hasPointerCapture(e.pointerId)) { cv.setPointerCapture(e.pointerId); if (focus >= 0) setFocus(-1); }
     const k = 2.4 / Math.max(W, 200); // une largeur de cube glissée ≈ un demi-tour
     spin(dy * k, dx * k); drag = [e.clientX, e.clientY];
     const now = performance.now(), f = 16.7 / Math.max(now - lastT, 8); lastT = now;
@@ -520,10 +560,12 @@
     if (performance.now() - lastT > 90) { vx = 0; vy = 0; } else { vx = c(wx); vy = c(wy); }
     if (moved < 6) {
       mouse = local(e);
-      // au toucher, il n'y a pas de survol : on calcule la face sous le doigt à l'image suivante
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (hover >= 0) $(FACES[hover].target).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }));
+      // au toucher, il n'y a pas de survol : on calcule la face sous le doigt à l'image suivante,
+      // puis le bloc se tourne vers elle (un clic dans le vide le libère)
+      requestAnimationFrame(() => requestAnimationFrame(() => setFocus(hover, lastTile)));
     }
   });
   cv.addEventListener('pointerleave', () => { if (!drag) mouse = [-1, -1]; });
+  label.addEventListener('click', () => { if (focus >= 0) $(FACES[focus].target).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
   cv.addEventListener('pointercancel', () => { drag = null; });
 })();
