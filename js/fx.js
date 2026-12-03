@@ -93,29 +93,50 @@
     cv.width = cols; cv.height = rows; cv.style.width = cols * PX + 'px'; cv.style.height = rows * PX + 'px';
     img.after(cv);
     // image réduite à la grille de pixels, même cadrage qu'object-fit: cover
-    const o = document.createElement('canvas'); o.width = cols; o.height = rows;
-    const ox = o.getContext('2d', { willReadFrequently: true });
+    const mk = () => { const c = document.createElement('canvas'); c.width = cols; c.height = rows; return [c, c.getContext('2d', { willReadFrequently: true })]; };
     const k = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
-    ox.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
-    const px = ox.getImageData(0, 0, cols, rows).data;
-    // teinte : couleur moyenne des zones claires, ravivée
-    let r = 0, g = 0, b = 0, n = 0;
-    for (let i = 0; i < px.length; i += 4) { const l = px[i] + px[i + 1] + px[i + 2]; if (l > 240) { r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; } }
-    if (!n) { r = 139; g = 108; b = 255; n = 1; }
-    r /= n; g /= n; b /= n;
-    const m = Math.max(r, g, b, 1), lift = 255 / m, avg = (r + g + b) / 3, sat = c => Math.min(255, Math.round((avg + (c - avg) * 1.5) * lift));
-    const tint = 0xff000000 | sat(b) << 16 | sat(g) << 8 | sat(r);
-    const dith = new Uint32Array(cols * rows);
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const i = y * cols + x, lum = (px[i * 4] * .2126 + px[i * 4 + 1] * .7152 + px[i * 4 + 2] * .0722) / 255;
-      dith[i] = lum > BAYER[(y % 4) * 4 + x % 4] ? tint : DARK;
+    const cover = (g, filter = 'none') => { g.filter = filter; g.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); g.filter = 'none'; };
+    const [D, dx] = mk(); // version tramée de l'image
+    try {
+      // 1er choix : on lit les pixels, trame d'une seule teinte tirée de l'image
+      const [o, ox] = mk(); cover(ox);
+      const px = ox.getImageData(0, 0, cols, rows).data;
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let i = 0; i < px.length; i += 4) { if (px[i] + px[i + 1] + px[i + 2] > 240) { r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; } }
+      if (!n) { r = 139; g = 108; b = 255; n = 1; }
+      r /= n; g /= n; b /= n;
+      const m = Math.max(r, g, b, 1), lift = 255 / m, avg = (r + g + b) / 3, sat = c => Math.min(255, Math.round((avg + (c - avg) * 1.5) * lift));
+      const tint = 0xff000000 | sat(b) << 16 | sat(g) << 8 | sat(r);
+      const out = dx.createImageData(cols, rows), buf = new Uint32Array(out.data.buffer);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const i = y * cols + x, lum = (px[i * 4] * .2126 + px[i * 4 + 1] * .7152 + px[i * 4 + 2] * .0722) / 255;
+        buf[i] = lum > BAYER[(y % 4) * 4 + x % 4] ? tint : DARK;
+      }
+      dx.putImageData(out, 0, 0);
+    } catch {
+      // page ouverte en file:// : lecture des pixels interdite, on trame par compositions de canvas
+      const [B, bx] = mk(), bi = bx.createImageData(cols, rows), bb = new Uint32Array(bi.data.buffer);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const v = Math.round((1 - BAYER[(y % 4) * 4 + x % 4]) * 255); bb[y * cols + x] = 0xff000000 | v << 16 | v << 8 | v; }
+      bx.putImageData(bi, 0, 0);
+      const [M, mx] = mk();
+      cover(mx, 'grayscale(1)');                                   // luminance
+      mx.globalCompositeOperation = 'lighter'; mx.drawImage(B, 0, 0); // + (1 - seuil) : vaut 1 pile si lum > seuil
+      mx.globalCompositeOperation = 'difference'; mx.fillStyle = '#fff'; mx.fillRect(0, 0, cols, rows); // allumé -> 0
+      const [M2, m2] = mk();
+      m2.filter = 'brightness(400)'; m2.drawImage(M, 0, 0); m2.filter = 'none';                         // éteint -> 1
+      m2.globalCompositeOperation = 'difference'; m2.fillStyle = '#fff'; m2.fillRect(0, 0, cols, rows); // allumé = blanc
+      cover(dx, 'saturate(1.6) brightness(1.3)');
+      dx.globalCompositeOperation = 'multiply'; dx.drawImage(M2, 0, 0);
+      dx.globalCompositeOperation = 'lighter'; dx.fillStyle = '#07061a'; dx.fillRect(0, 0, cols, rows);
+      dx.globalCompositeOperation = 'source-over';
     }
-    const cx = cv.getContext('2d'), out = cx.createImageData(cols, rows);
-    s._px = { cv, cx, out, buf: new Uint32Array(out.data.buffer), dith, noise: Float32Array.from({ length: cols * rows }, Math.random), cols, rows, open: s._px?.open || 1, hover: s._px?.hover || false };
+    const [Mk, mkx] = mk(), mask = mkx.createImageData(cols, rows);
+    s._px = { cv, cx: cv.getContext('2d'), D, Mk, mkx, mask, buf: new Uint32Array(mask.data.buffer), noise: Float32Array.from({ length: cols * rows }, Math.random), cols, rows, open: s._px?.open || 1, hover: s._px?.hover || false };
     return true;
   };
+  // à chaque image : masque elliptique (nos propres données), appliqué à la version tramée
   const paint = s => {
-    const st = s._px, { cols, rows, buf, dith, noise } = st;
+    const st = s._px, { cols, rows, buf, noise, cx } = st;
     const r = s.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, wide = vw >= 768;
     const ax = wide ? .7 * vw : .3 * vh, ay = wide ? .4 * vh : .3 * vh, spread = wide ? .4 : .7;
     const x0 = (r.left - vw / 2) / ax, y0 = (r.top - vh / 2) / ay;
@@ -123,10 +144,14 @@
       const dy = y0 + y * PX / ay, dy2 = dy * dy;
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x, dx = x0 + x * PX / ax;
-        buf[i] = Math.sqrt(dx * dx + dy2) > st.open * (1 + noise[i] * spread) ? dith[i] : 0;
+        buf[i] = Math.sqrt(dx * dx + dy2) > st.open * (1 + noise[i] * spread) ? 0xffffffff : 0;
       }
     }
-    st.cx.putImageData(st.out, 0, 0);
+    st.mkx.putImageData(st.mask, 0, 0);
+    cx.clearRect(0, 0, cols, rows);
+    cx.drawImage(st.D, 0, 0);
+    cx.globalCompositeOperation = 'destination-in'; cx.drawImage(st.Mk, 0, 0);
+    cx.globalCompositeOperation = 'source-over';
   };
   let raf = 0;
   const tick = () => {
