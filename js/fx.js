@@ -78,7 +78,8 @@
      L'image est nette au centre de l'écran ; vers les bords et les coins, elle est remplacée
      par sa version tramée (matrice de Bayer 4x4, pixels de 2 px, teinte tirée de l'image).
      Le contour suit une ellipse centrée sur l'écran, rendue irrégulière par du bruit. */
-  const PX = 2;
+  // pixels de 2 px environ, calés sur un nombre entier de pixels physiques de l'écran
+  const DPR = devicePixelRatio || 1, PX = Math.max(1, Math.round(2 * DPR)) / DPR;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
   const DARK = 0xff1a0607; // #07061a en ABGR (ordre des octets d'ImageData)
   const shots = [...document.querySelectorAll('.shot')];
@@ -97,16 +98,12 @@
     const k = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
     const cover = (g, filter = 'none') => { g.filter = filter; g.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); g.filter = 'none'; };
     const [D, dx] = mk(); // version tramée de l'image
+    const hex = s.dataset.tint || '#b9a8ff', tr = parseInt(hex.slice(1, 3), 16), tg = parseInt(hex.slice(3, 5), 16), tb = parseInt(hex.slice(5, 7), 16);
     try {
-      // 1er choix : on lit les pixels, trame d'une seule teinte tirée de l'image
+      // 1er choix : on lit les pixels ; trame d'une seule teinte (précalculée dans data-tint)
       const [o, ox] = mk(); cover(ox);
       const px = ox.getImageData(0, 0, cols, rows).data;
-      let r = 0, g = 0, b = 0, n = 0;
-      for (let i = 0; i < px.length; i += 4) { if (px[i] + px[i + 1] + px[i + 2] > 240) { r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; } }
-      if (!n) { r = 139; g = 108; b = 255; n = 1; }
-      r /= n; g /= n; b /= n;
-      const m = Math.max(r, g, b, 1), lift = 255 / m, avg = (r + g + b) / 3, sat = c => Math.min(255, Math.round((avg + (c - avg) * 1.5) * lift));
-      const tint = 0xff000000 | sat(b) << 16 | sat(g) << 8 | sat(r);
+      const tint = 0xff000000 | tb << 16 | tg << 8 | tr;
       const out = dx.createImageData(cols, rows), buf = new Uint32Array(out.data.buffer);
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         const i = y * cols + x, lum = (px[i * 4] * .2126 + px[i * 4 + 1] * .7152 + px[i * 4 + 2] * .0722) / 255;
@@ -125,7 +122,7 @@
       const [M2, m2] = mk();
       m2.filter = 'brightness(400)'; m2.drawImage(M, 0, 0); m2.filter = 'none';                         // éteint -> 1
       m2.globalCompositeOperation = 'difference'; m2.fillStyle = '#fff'; m2.fillRect(0, 0, cols, rows); // allumé = blanc
-      cover(dx, 'saturate(1.6) brightness(1.3)');
+      dx.fillStyle = hex; dx.fillRect(0, 0, cols, rows);
       dx.globalCompositeOperation = 'multiply'; dx.drawImage(M2, 0, 0);
       dx.globalCompositeOperation = 'lighter'; dx.fillStyle = '#07061a'; dx.fillRect(0, 0, cols, rows);
       dx.globalCompositeOperation = 'source-over';
@@ -135,11 +132,17 @@
     return true;
   };
   // à chaque image : masque elliptique (nos propres données), appliqué à la version tramée
+  const HEAD = document.querySelector('.site-header');
   const paint = s => {
     const st = s._px, { cols, rows, buf, noise, cx } = st;
     const r = s.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, wide = vw >= 768;
-    const ax = wide ? .7 * vw : .3 * vh, ay = wide ? .4 * vh : .3 * vh, spread = wide ? .4 : .7;
-    const x0 = (r.left - vw / 2) / ax, y0 = (r.top - vh / 2) / ay;
+    // zone visible = sous l'en-tête fixe : on centre l'ellipse dessus pour un fondu égal en haut et en bas
+    const top = HEAD ? HEAD.getBoundingClientRect().bottom : 0, vis = vh - top;
+    const ax = wide ? .7 * vw : .3 * vis, ay = wide ? .4 * vis : .3 * vis, spread = wide ? .4 : .7;
+    const x0 = (r.left - vw / 2) / ax, y0 = (r.top - (top + vis / 2)) / ay;
+    // décalage pour que chaque pixel tombe pile sur la grille de l'écran (pas de pixels flous ou inégaux)
+    const sx = Math.round(r.left * DPR) / DPR - r.left, sy = Math.round(r.top * DPR) / DPR - r.top, snap = `translate(${sx.toFixed(3)}px,${sy.toFixed(3)}px)`;
+    if (st.snap !== snap) { st.cv.style.transform = snap; st.snap = snap; }
     for (let y = 0; y < rows; y++) {
       const dy = y0 + y * PX / ay, dy2 = dy * dy;
       for (let x = 0; x < cols; x++) {

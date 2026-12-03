@@ -232,7 +232,7 @@ section { padding: 120px 0 40px; }
 .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .shots[hidden] { display: none; }
 .shot { all: unset; cursor: zoom-in; position: relative; aspect-ratio: 4/3; overflow: hidden; border: 1px solid var(--line); }
-.shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), filter .4s; filter: saturate(.85); }
+.shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), filter .4s; filter: saturate(1.25) contrast(1.05); }
 .shot:hover img, .shot:focus-visible img { transform: scale(1.06); filter: none; }
 .shot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 12px; background: linear-gradient(transparent, rgba(7, 6, 26, .9)); font-size: 14px; transform: translateY(100%); transition: transform .4s var(--ease); }
 .shot:hover span, .shot:focus-visible span { transform: none; }
@@ -365,8 +365,7 @@ section { padding: 120px 0 40px; }
   -webkit-mask-composite: source-in, source-in;
   mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 70%, transparent), linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), radial-gradient(ellipse 42% 58% at 50% 58%, rgba(0, 0, 0, .1), rgba(0, 0, 0, .35) 60%, #000 100%);
   mask-composite: intersect; }
-.shot canvas.px { position: absolute; top: 0; left: 0; pointer-events: none; image-rendering: pixelated; transition: transform .8s var(--ease); }
-.shot:hover canvas.px, .shot:focus-visible canvas.px { transform: scale(1.06); }
+.shot canvas.px { position: absolute; top: 0; left: 0; pointer-events: none; image-rendering: pixelated; }
 
 /* ---------- Icônes Google (Material Symbols) ---------- */
 .ms { font-family: "Material Symbols Rounded"; font-weight: 400; font-style: normal; font-size: 1.15em; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block; vertical-align: -.2em; -webkit-font-smoothing: antialiased; font-feature-settings: "liga"; font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24; }
