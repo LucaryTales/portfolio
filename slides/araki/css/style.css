@@ -20,6 +20,7 @@ body {
 figure { margin: 0; }
 
 .fond-intro, .image-mode img, .resume img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -131,6 +132,7 @@ img { display: block; }
 }
 
 .zoom-fond {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;

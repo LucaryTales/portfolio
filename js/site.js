@@ -475,8 +475,8 @@
       focusT = performance.now();
       const o = [...Array(N * N).keys()].map(k => ({ k, d: Math.hypot((k / N | 0) - tile[0], k % N - tile[1]) + Math.random() * .5 })).sort((a, b) => a.d - b.d);
       o.forEach((e, r) => { rank[e.k] = r; });
-      label.innerHTML = FACES[i].label; label.classList.add('go'); label.tabIndex = 0; label.style.opacity = 1;
-    } else { label.classList.remove('go'); label.tabIndex = -1; label.style.opacity = hover < 0 ? 0 : 1; }
+      label.innerHTML = FACES[i].label; label.classList.add('go'); label.tabIndex = 0; label.removeAttribute('aria-hidden'); label.style.opacity = 1;
+    } else { label.classList.remove('go'); label.tabIndex = -1; label.setAttribute('aria-hidden', 'true'); label.style.opacity = hover < 0 ? 0 : 1; }
   };
 
   const lift = FACES.map(() => 0); // relief de chaque face, animé (plus de saut net)

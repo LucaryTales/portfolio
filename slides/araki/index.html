@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Araki’s Hirohiko Adventure</title>
+    <meta name="description" content="Diaporama interactif réalisé avec impress.js sur Hirohiko Araki, l’auteur de JoJo’s Bizarre Adventure : son parcours, son style et ses personnages, par Lee-Loup Robert." />
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body class="impress-not-supported">
@@ -24,7 +25,7 @@
         data-x="0"
         data-y="0"
       >
-        <img class="fond-intro" src="images/JoJo_Title_font.webp" alt="" />
+        <video class="fond-intro" src="images/JoJo_Title_font.mp4" poster="images/JoJo_Title_font-poster.webp" autoplay muted loop playsinline aria-hidden="true"></video>
         <div class="bloc-logo">
           <img
             class="logo-titre"
@@ -291,7 +292,7 @@
     </main>
     <!-- Transition zoom de l'intro -->
     <div id="zoom-intro" class="zoom-intro" aria-hidden="true">
-      <img class="zoom-fond" src="images/JoJo_Title_font.webp" alt="" />
+      <video class="zoom-fond" src="images/JoJo_Title_font.mp4" poster="images/JoJo_Title_font-poster.webp" autoplay muted loop playsinline aria-hidden="true"></video>
       <img class="zoom-titre" src="images/Araki_Hirohiko_Logo.svg" alt="" />
     </div>
     <!-- impress.js -->
