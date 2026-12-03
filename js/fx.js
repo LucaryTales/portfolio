@@ -158,7 +158,7 @@
     const r = s.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, wide = vw >= 768;
     // zone visible = sous l'en-tête fixe : on centre l'ellipse dessus pour un fondu égal en haut et en bas
     const top = HEAD ? HEAD.getBoundingClientRect().bottom : 0, vis = vh - top;
-    const ax = wide ? .76 * vw : .32 * vis, ay = wide ? .43 * vis : .32 * vis, spread = wide ? .35 : .6;
+    const ax = wide ? .76 * vw : .56 * vw, ay = wide ? .43 * vis : .44 * vis, spread = wide ? .35 : .3;
     const x0 = (r.left - vw / 2) / ax, y0 = (r.top - (top + vis / 2)) / ay;
     // décalage pour que chaque pixel tombe pile sur la grille de l'écran (pas de pixels flous ou inégaux)
     const sx = Math.round(r.left * DPR) / DPR - r.left, sy = Math.round(r.top * DPR) / DPR - r.top, snap = `translate(${sx.toFixed(3)}px,${sy.toFixed(3)}px)`;
