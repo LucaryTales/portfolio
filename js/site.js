@@ -176,11 +176,16 @@
 
   /* ---------- Copier l'adresse mail ---------- */
   const mail = $('#mail');
+  // les deux libellés sont superposés dans la même case : la taille du bouton ne bouge pas
+  const hint = $('.mono', mail);
+  hint.classList.add('hint');
+  hint.innerHTML = `<span class="h-copy">${T.copy}</span><span class="h-done" aria-hidden="true">${T.copied}</span>`;
+  let copiedT = 0;
   mail.addEventListener('click', async () => {
-    const hint = $('.mono', mail);
-    try { await navigator.clipboard.writeText(mail.dataset.mail); hint.innerHTML = T.copied; }
-    catch { location.href = 'mailto:' + mail.dataset.mail; }
-    setTimeout(() => hint.textContent = T.copy, 1800);
+    try { await navigator.clipboard.writeText(mail.dataset.mail); }
+    catch { location.href = 'mailto:' + mail.dataset.mail; return; }
+    mail.classList.add('is-copied');
+    clearTimeout(copiedT); copiedT = setTimeout(() => mail.classList.remove('is-copied'), 1800);
   });
 
   /* ---------- Gros titre contact : lettres qui sautent ---------- */

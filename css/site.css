@@ -369,3 +369,11 @@ section { padding: 120px 0 40px; }
 .ms { font-family: "Material Symbols Rounded"; font-weight: 400; font-style: normal; font-size: 1.15em; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block; vertical-align: -.2em; -webkit-font-smoothing: antialiased; font-feature-settings: "liga"; font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24; }
 .icon-btn .ms { font-size: 20px; vertical-align: 0; }
 .row .arrow.ms { font-size: 26px; }
+
+/* ---------- Bouton e-mail : « copier » / « copié » en fondu, sans changer de taille ---------- */
+.mail .hint { display: inline-grid; overflow: hidden; }
+.mail .hint > span { grid-area: 1 / 1; text-align: center; transition: transform .45s var(--ease), opacity .3s; }
+.mail .h-done { transform: translateY(110%); opacity: 0; color: var(--acc2); }
+.mail.is-copied .h-copy { transform: translateY(-110%); opacity: 0; }
+.mail.is-copied .h-done { transform: none; opacity: 1; }
+.mail.is-copied { box-shadow: 0 0 0 1px rgba(94, 231, 255, .5), 0 0 34px rgba(94, 231, 255, .3); }
