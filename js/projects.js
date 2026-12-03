@@ -99,6 +99,7 @@ const projectEntriesFr = [
     "title": "Publicité OxxO : écriture, tournage, jeu",
     "subtitle": "Spot pub · acteur",
     "image": "media/photos/oxxo.webp",
+    "images": ["media/photos/oxxo.webp", "media/photos/oxxo-2.webp", "media/photos/oxxo-3.webp", "media/photos/oxxo-4.webp"],
     "category": "audiovisuel",
     "summary": "Écriture et tournage en équipe d'une publicité pour OxxO, une marque imaginaire que nous avions créée lors d'un projet précédent.",
     "description": "OxxO est une marque de batteur électrique sans fil que nous avions inventée dans un projet de stratégie de communication. Pour ce nouveau projet, nous avons écrit puis tourné sa publicité : pitch, scénario, storyboard, répartition des rôles techniques, tournage et montage. J'y suis acteur, et j'ai participé à l'écriture et au tournage.",
@@ -148,7 +149,13 @@ const projectEntriesFr = [
     "category": "audiovisuel",
     "description": "Projet de production audiovisuelle de bout en bout, de l'idéation à l'étalonnage. Le but était de créer un film court abordant le sujet sensible de la sécurité routière avec originalité et impact. Sur ce tournage, j'ai eu l'opportunité d'endosser plusieurs casquettes critiques : l'écriture du scénario, le jeu d'acteur, ainsi que le montage. L'utilisation d'équipement professionnel nous a obligés à maintenir un haut niveau d'exigence visuelle et narrative tout au long du processus.",
     "bilan": "Un court-métrage percutant avec une trame claire. J'ai découvert toute la complexité de la gestion de projet audiovisuel et saisi à quel point le rythme du montage est crucial pour faire passer un message fort.",
-    "tools": "Suite Google, DaVinci Resolve"
+    "tools": "Suite Google, DaVinci Resolve",
+    "links": [
+        {
+            "label": "Voir le court-métrage",
+            "url": "https://youtu.be/9P1kuXZJHTs"
+        }
+    ]
 },
 {
     "id": "audit-festival-mmi",
@@ -373,6 +380,7 @@ const projectEntriesEn = [
     "title": "OxxO commercial: writing, shooting, acting",
     "subtitle": "Commercial · actor",
     "image": "media/photos/oxxo.webp",
+    "images": ["media/photos/oxxo.webp", "media/photos/oxxo-2.webp", "media/photos/oxxo-3.webp", "media/photos/oxxo-4.webp"],
     "category": "audiovisuel",
     "summary": "Writing and shooting, as a team, a commercial for OxxO, a fictional brand we had created in an earlier project.",
     "description": "OxxO is a cordless electric whisk brand we invented in a communication strategy project. For this new project, we wrote and shot its commercial: pitch, script, storyboard, crew roles, shooting and editing. I act in it, and took part in writing and shooting.",
@@ -422,7 +430,13 @@ const projectEntriesEn = [
     "category": "audiovisuel",
     "description": "An end-to-end video production project, from first idea to color grading. The goal was to make a short film tackling the sensitive topic of road safety in an original and impactful way. On this shoot I wore several key hats: screenwriter, actor and editor. Working with professional equipment pushed us to keep high visual and storytelling standards throughout the process.",
     "bilan": "A striking short film with a clear storyline. I discovered how complex managing a video project is, and how crucial editing rhythm is to get a strong message across.",
-    "tools": "Google Workspace, DaVinci Resolve"
+    "tools": "Google Workspace, DaVinci Resolve",
+    "links": [
+        {
+            "label": "Watch the short film",
+            "url": "https://youtu.be/9P1kuXZJHTs"
+        }
+    ]
 },
 {
     "id": "audit-festival-mmi",
