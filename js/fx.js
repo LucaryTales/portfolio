@@ -113,8 +113,8 @@
     const k = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
     const cover = (g, filter = 'none') => { g.filter = filter; g.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); g.filter = 'none'; };
     const [D, dx] = mk(); // version tramée de l'image
-    // teinte adoucie (60 %) pour que la trame reste discrète
-    const t0 = s.dataset.tint || '#b9a8ff', dim = v => Math.round(parseInt(v, 16) * .6), tr = dim(t0.slice(1, 3)), tg = dim(t0.slice(3, 5)), tb = dim(t0.slice(5, 7));
+    // teinte adoucie (80 %) pour que la trame reste discrète
+    const t0 = s.dataset.tint || '#b9a8ff', dim = v => Math.round(parseInt(v, 16) * .8), tr = dim(t0.slice(1, 3)), tg = dim(t0.slice(3, 5)), tb = dim(t0.slice(5, 7));
     const hex = `rgb(${tr},${tg},${tb})`;
     try {
       // 1er choix : on lit les pixels ; trame d'une seule teinte (précalculée dans data-tint)
@@ -155,7 +155,7 @@
     const r = s.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, wide = vw >= 768;
     // zone visible = sous l'en-tête fixe : on centre l'ellipse dessus pour un fondu égal en haut et en bas
     const top = HEAD ? HEAD.getBoundingClientRect().bottom : 0, vis = vh - top;
-    const ax = wide ? .85 * vw : .36 * vis, ay = wide ? .5 * vis : .36 * vis, spread = wide ? .3 : .5;
+    const ax = wide ? .76 * vw : .32 * vis, ay = wide ? .43 * vis : .32 * vis, spread = wide ? .35 : .6;
     const x0 = (r.left - vw / 2) / ax, y0 = (r.top - (top + vis / 2)) / ay;
     // décalage pour que chaque pixel tombe pile sur la grille de l'écran (pas de pixels flous ou inégaux)
     const sx = Math.round(r.left * DPR) / DPR - r.left, sy = Math.round(r.top * DPR) / DPR - r.top, snap = `translate(${sx.toFixed(3)}px,${sy.toFixed(3)}px)`;
@@ -164,7 +164,9 @@
       const dy = y0 + y * PX / ay, dy2 = dy * dy;
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x, dx = x0 + x * PX / ax;
-        buf[i] = Math.sqrt(dx * dx + dy2) > st.open * (1 + noise[i] * spread) ? 0xffffffff : 0;
+        // opacité progressive : les pixels apparaissent transparents puis s'affirment vers le bord de l'écran
+        const over = Math.sqrt(dx * dx + dy2) - st.open * (1 + noise[i] * spread);
+        buf[i] = over > 0 ? ((Math.min(1, .3 + over * 2.2) * 255 | 0) << 24 | 0xffffff) >>> 0 : 0;
       }
     }
     st.mkx.putImageData(st.mask, 0, 0);
