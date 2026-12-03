@@ -97,7 +97,25 @@
   filters.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     $$('button', filters).forEach(x => x.setAttribute('aria-pressed', x === b));
-    $$('.row', rows).forEach(r => r.classList.toggle('is-hidden', b.dataset.cat !== 'all' && r.dataset.cat !== b.dataset.cat));
+    // les lignes qui sortent se replient, celles qui entrent se déplient l'une après l'autre
+    let k = 0;
+    $$('.row', rows).forEach(r => {
+      const show = b.dataset.cat === 'all' || r.dataset.cat === b.dataset.cat, shown = !r.classList.contains('is-hidden');
+      if (r._anim) { r._anim.cancel(); r._anim = null; }
+      if (reduced) { r.classList.toggle('is-hidden', !show); return; }
+      if (show && (!shown || r._leaving)) {
+        r._leaving = false; r.classList.remove('is-hidden');
+        const h = r.offsetHeight;
+        r._anim = r.animate([{ height: '0px', opacity: 0, transform: 'translateY(16px)' }, { height: h + 'px', opacity: 1, transform: 'none' }],
+          { duration: 480, delay: Math.min(k++, 10) * 45, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'backwards' });
+        r._anim.onfinish = () => { r._anim = null; };
+      } else if (!show && shown) {
+        r._leaving = true;
+        r._anim = r.animate([{ height: r.offsetHeight + 'px', opacity: 1, transform: 'none' }, { height: '0px', opacity: 0, transform: 'translateX(-24px)' }],
+          { duration: 320, easing: 'cubic-bezier(.6,0,.4,1)' });
+        r._anim.onfinish = () => { r.classList.add('is-hidden'); r._leaving = false; r._anim = null; };
+      }
+    });
   });
 
   /* aperçu qui suit le curseur */

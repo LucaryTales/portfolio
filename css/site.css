@@ -137,14 +137,17 @@ section { padding: 120px 0 40px; }
 
 /* ---------- Projets ---------- */
 .filters { display: flex; gap: 8px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.filters button { font-family: var(--mono); font-size: 12px; text-transform: uppercase; background: none; border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; transition: border-color .2s; }
+.filters button { position: relative; isolation: isolate; overflow: hidden; font-family: var(--mono); font-size: 12px; text-transform: uppercase; background: none; border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; transition: border-color .3s, color .3s; }
+/* le dégradé du filtre actif se remplit de gauche à droite */
+.filters button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2, .9, .2, 1); }
 .filters button:hover { border-color: var(--acc); }
-.filters button[aria-pressed="true"] { background: var(--grad); color: #fff; border-color: transparent; }
+.filters button[aria-pressed="true"] { color: #fff; border-color: transparent; }
+.filters button[aria-pressed="true"]::before { transform: scaleX(1); }
 .filters sup { color: var(--acc2); margin-left: 3px; }
 .filters button[aria-pressed="true"] sup { color: #fff; }
 
 .rows { list-style: none; padding: 0; }
-.row { position: relative; border-bottom: 1px solid var(--line); }
+.row { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
 .row button {
   all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
   display: grid; grid-template-columns: 56px 1.5fr 1fr 150px 30px; gap: 20px; align-items: center;
