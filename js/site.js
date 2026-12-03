@@ -65,6 +65,7 @@
 
   /* ---------- Projets ---------- */
   const ORDER = [
+    'montage-periado-off', 'trema-identite-atelier', 'locfit-location-materiel', 'tregorcine-stop-motion', 'pub-oxxo', 'documentaire-pezh',
     'gestion-devenement-en-ligne', 'experience-freelance-prestation', 'post-production-montage-strategie-video',
     'doublage-amateur-interpretation-mixage', 'court-metrage-last-night', 'podcast-radio-lia-face-a-lart',
     'creation-daffiche-a-lwest-fest', 'infographie-biodiversite-de-la-roche-jagu', 'site-web-pokedex',
@@ -128,6 +129,9 @@
     $('#dDesc').textContent = p.description;
     $('#dResult').textContent = p.bilan;
     $('#dTools').innerHTML = p.tools.split(',').map(t => `<li>${t.trim()}</li>`).join('');
+    const links = $('#dLinks');
+    links.innerHTML = (p.links || []).map(l => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('');
+    links.hidden = !(p.links && p.links.length);
     if (!dlg.classList.contains('open')) {
       lastFocus = document.activeElement;
       dlg.classList.add('open'); bg.classList.add('open'); document.body.classList.add('locked');
@@ -182,6 +186,12 @@
   /* ---------- Gros titre contact : lettres qui sautent ---------- */
   const big = $('#bigCta');
   big.innerHTML = big.innerHTML.split(/(<br>)/).map(s => s === '<br>' ? s : [...s].map(ch => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('')).join('');
+  // chaque lettre porte le dégradé, recalé sur sa position, pour rester visible quand elle saute
+  const fitGrad = () => {
+    const B = big.getBoundingClientRect();
+    $$('span', big).forEach(s => { const r = s.getBoundingClientRect(); s.style.backgroundSize = `${B.width}px ${B.height}px`; s.style.backgroundPosition = `${B.left - r.left}px ${B.top - r.top}px`; });
+  };
+  fitGrad(); addEventListener('resize', fitGrad); if (document.fonts) document.fonts.ready.then(fitGrad);
   big.addEventListener('mouseover', e => {
     if (e.target.tagName !== 'SPAN') return;
     e.target.style.transform = 'translateY(-14px)';
@@ -209,56 +219,96 @@
   const cx = cv.getContext('2d'), label = $('#faceLabel');
   const targets = ['#projets', '#savoir-faire', '#outils', '#apropos', '#parcours', '#contact'];
   const FACES = [[0, 0, 1], [1, 0, 0], [0, -1, 0], [-1, 0, 0], [0, 0, -1], [0, 1, 0]]
-    .map((n, i) => ({ n, label: T.faces[i] + ' →', target: targets[i] }));
-  const N = 3;
-  let rx = -.5, ry = .7, vx = 0, vy = .004, drag = null, hover = -1, W = 0, H = 0, visible = true, mouse = [-1, -1], moved = 0;
+    .map((n, i) => {
+      const img = new Image(); img.decoding = 'async'; img.src = `media/cube/face${i}.webp`;
+      return { n, img, label: T.faces[i] + ' →', target: targets[i] };
+    });
+  const N = 3, S = 160;
+  // Orientation : matrice 3x3 tournée dans l'espace écran (trackball), le cube suit toujours le doigt
+  const mul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const Ry = a => { const c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+  const Rx = a => { const c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, s], [0, -s, c]]; };
+  let M = mul(Rx(.5), Ry(.7)), vx = 0, vy = .004, drag = null, hover = -1, W = 0, H = 0, visible = true, mouse = [-1, -1], moved = 0, lastT = 0;
+  const spin = (ax, ay) => { M = mul(mul(Rx(ax), Ry(ay)), M); };
+  const ortho = () => { // évite la dérive numérique
+    const n = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+    const r0 = n(M[0]), d = r0[0] * M[1][0] + r0[1] * M[1][1] + r0[2] * M[1][2];
+    const r1 = n(M[1].map((x, k) => x - d * r0[k]));
+    M = [r0, r1, [r0[1] * r1[2] - r0[2] * r1[1], r0[2] * r1[0] - r0[0] * r1[2], r0[0] * r1[1] - r0[1] * r1[0]]];
+  };
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const resize = () => { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   resize(); addEventListener('resize', resize);
-  const rot = ([x, y, z]) => {
-    let c = Math.cos(ry), s = Math.sin(ry); [x, z] = [x * c + z * s, -x * s + z * c];
-    c = Math.cos(rx); s = Math.sin(rx); [y, z] = [y * c - z * s, y * s + z * c];
-    return [x, y, z];
-  };
+  const rot = p => M.map(r => r[0] * p[0] + r[1] * p[1] + r[2] * p[2]);
   const proj = ([x, y, z]) => { const k = W * .25, f = 6 / (6 - z); return [W / 2 + x * k * f, H / 2 + y * k * f]; };
-  const grids = FACES.map(({ n: [a, b, c] }) => {
-    const u = a ? [0, 0, 1] : [1, 0, 0], v = a ? [0, 1, 0] : (b ? [0, 0, 1] : [0, 1, 0]), quads = [];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // chaque face : axes « droite » et « bas » vus de l'extérieur, pour que les images soient à l'endroit
+  const grids = FACES.map(({ n }) => {
+    const down = n[1] ? [0, 0, -n[1]] : [0, 1, 0], right = cross(down, n), quads = [];
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const q = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([di, dj]) => {
         const s = (i + di) / N * 2 - 1, t = (j + dj) / N * 2 - 1;
-        return [a + u[0] * s + v[0] * t, b + u[1] * s + v[1] * t, c + u[2] * s + v[2] * t];
+        return n.map((v, k) => v + right[k] * s + down[k] * t);
       });
       quads.push({ q, i, j });
     }
     return quads;
   });
   const inside = (pt, poly) => { let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) r = !r; } return r; };
+  const path = pts => { cx.beginPath(); pts.forEach(([x, y], k) => k ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.closePath(); };
+  function tile(img, pts, i, j) { // image plaquée sur la case (transformation affine, la perspective est faible)
+    const [p0, p1, p2] = pts;
+    cx.save(); path(pts); cx.clip();
+    cx.setTransform(dpr * (p1[0] - p0[0]) / S, dpr * (p1[1] - p0[1]) / S, dpr * (p2[0] - p1[0]) / S, dpr * (p2[1] - p1[1]) / S, dpr * p0[0], dpr * p0[1]);
+    cx.drawImage(img, i * S, j * S, S, S, 0, 0, S, S);
+    cx.restore();
+  }
+  const rev = FACES.map(() => Array(N * N).fill(0));
+  let rank = Array(N * N).fill(0), hoverT = 0;
+  const IDLE = .004;
   function draw(t) {
     if (!visible) return;
-    if (!drag && !reduced) { ry += vy; rx += vx; vx *= .95; vy += (.004 - vy) * .02; }
+    // inertie : l'élan du lâcher s'use doucement, puis le bloc retrouve sa rotation tranquille
+    if (!drag && !reduced) { spin(vx, vy); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
+    ortho();
     cx.clearRect(0, 0, W, H);
     const order = FACES.map((f, i) => ({ i, z: rot(f.n)[2] })).sort((a, b) => a.z - b.z);
-    let h = -1;
+    let h = -1, ht = null;
     for (const { i, z } of order) {
-      const front = z > 0;
+      const front = z > 0, F = FACES[i], on = front && i === hover;
       for (const { q, i: gi, j: gj } of grids[i]) {
-        const push = front && i === hover ? .06 + .05 * Math.sin(t / 200 + gi + gj) : 0;
-        const pts = q.map(p => proj(rot(p.map((v, k) => v + FACES[i].n[k] * push))));
-        cx.beginPath(); pts.forEach(([x, y], k) => k ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.closePath();
+        const push = on ? .04 + .03 * Math.sin(t / 220 + gi + gj) : 0;
+        const pts = q.map(p => proj(rot(p.map((v, k) => v + F.n[k] * push))));
+        // révélation case par case : une onde part de la case survolée
+        const k = gi * N + gj;
+        const want = on && t - hoverT > rank[k] * 110 ? 1 : 0; // une case après l'autre
+        const r = rev[i][k] += (want - rev[i][k]) * (want ? .13 : .16);
         cx.shadowBlur = 0;
-        if (front) { cx.fillStyle = i === hover ? ((gi + gj) % 2 ? 'rgba(139,108,255,.85)' : 'rgba(94,231,255,.7)') : 'rgba(15,13,43,.88)'; cx.fill(); }
-        cx.strokeStyle = front ? '#b9a8ff' : 'rgba(139,108,255,.25)';
-        cx.lineWidth = front ? 1.3 : 1; cx.shadowColor = '#8b6cff'; cx.shadowBlur = front ? 10 : 0;
+        if (front) {
+          path(pts); cx.fillStyle = 'rgba(15,13,43,.9)'; cx.fill();
+          if (r > .01 && F.img.complete && F.img.naturalWidth) {
+            const e = 1 - Math.pow(1 - r, 3), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .5 + .5 * e;
+            cx.globalAlpha = e; tile(F.img, pts.map(p => [c[0] + (p[0] - c[0]) * sc, c[1] + (p[1] - c[1]) * sc]), gi, gj); cx.globalAlpha = 1;
+          }
+          path(pts);
+        } else path(pts);
+        cx.strokeStyle = on ? `rgba(94,231,255,${.5 + .5 * rev[i][k]})` : front ? 'rgba(185,168,255,.9)' : 'rgba(139,108,255,.25)';
+        cx.lineWidth = on ? 1.6 : front ? 1.2 : 1; cx.shadowColor = '#8b6cff'; cx.shadowBlur = front ? 8 : 0;
         cx.setLineDash(front ? [] : [3, 4]); cx.stroke();
-        if (front && inside(mouse, pts)) h = i;
+        if (front && inside(mouse, pts)) { h = i; ht = [gi, gj]; }
       }
-      if (front) {
-        cx.shadowBlur = 0; cx.fillStyle = '#5ee7ff';
-        for (const { q } of grids[i]) for (const p of q) { const [x, y] = proj(rot(p)); cx.fillRect(x - 1.5, y - 1.5, 3, 3); }
+      if (front && i !== hover) { // petits points néon aux sommets, comme avant
+        cx.shadowBlur = 0; cx.fillStyle = 'rgba(94,231,255,.8)';
+        for (const { q } of grids[i]) for (const p of q) { const [x, y] = proj(rot(p)); cx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); }
       }
     }
-    cx.setLineDash([]);
+    cx.setLineDash([]); cx.shadowBlur = 0;
     if (h !== hover) {
+      if (h >= 0) { // ordre d'apparition : de la case survolée vers les plus éloignées
+        hoverT = t;
+        const o = [...Array(N * N).keys()].map(k => ({ k, d: Math.hypot((k / N | 0) - ht[0], k % N - ht[1]) + Math.random() * .5 })).sort((a, b) => a.d - b.d);
+        o.forEach((e, r) => { rank[e.k] = r; });
+      }
       hover = h; label.style.opacity = h < 0 ? 0 : 1;
       if (h >= 0) label.textContent = FACES[h].label;
       cv.style.cursor = h >= 0 ? 'pointer' : 'grab';
@@ -268,17 +318,24 @@
   new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) requestAnimationFrame(draw); }).observe(cv);
   requestAnimationFrame(draw);
   const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = 0; mouse = local(e); });
+  let wx = 0, wy = 0; // vitesse du geste, en radians par image
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = 0; vx = vy = wx = wy = 0; lastT = performance.now(); mouse = local(e); });
   cv.addEventListener('pointermove', e => {
     mouse = local(e);
     if (!drag) return;
     const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
     moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 6 && !cv.hasPointerCapture(e.pointerId)) cv.setPointerCapture(e.pointerId);
-    ry += dx * .01; rx += dy * .01; vy = dx * .002; vx = dy * .002; drag = [e.clientX, e.clientY];
+    const k = 2.4 / Math.max(W, 200); // une largeur de cube glissée ≈ un demi-tour
+    spin(dy * k, dx * k); drag = [e.clientX, e.clientY];
+    const now = performance.now(), f = 16.7 / Math.max(now - lastT, 8); lastT = now;
+    wx = wx * .5 + dy * k * f * .5; wy = wy * .5 + dx * k * f * .5;
   });
   cv.addEventListener('pointerup', e => {
     drag = null;
+    // lancé : le bloc garde l'élan du geste (plafonné) ; relâché à l'arrêt, il ne repart pas
+    const c = v => Math.max(-.35, Math.min(.35, v));
+    if (performance.now() - lastT > 90) { vx = 0; vy = 0; } else { vx = c(wx); vy = c(wy); }
     if (moved < 6) {
       mouse = local(e);
       // au toucher, il n'y a pas de survol : on calcule la face sous le doigt à l'image suivante

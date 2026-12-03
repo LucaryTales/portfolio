@@ -61,9 +61,9 @@
   </section>
 
   <div class="stats rv" aria-label="En chiffres">
-    <div><strong data-count="projects" data-to="14">0</strong><span class="mono">projets présentés ici</span></div>
-    <div><strong data-to="100" data-suffix="+">0</strong><span class="mono">joueurs en simultané sur mes événements</span></div>
-    <div><strong data-to="20">0</strong><span class="mono">outils dans ma boîte à outils</span></div>
+    <div><strong data-count="projects" data-to="20">0</strong><span class="mono">projets présentés ici</span></div>
+    <div><strong data-to="4">0</strong><span class="mono">métiers créatifs : game design, build, montage, doublage</span></div>
+    <div><strong data-to="25">0</strong><span class="mono">logiciels maîtrisés, du code au montage</span></div>
   </div>
 
   <!-- ============ PROJETS ============ -->
@@ -110,7 +110,7 @@
   <section id="outils" style="padding-top:70px">
     <div class="sh">
       <div><span class="mono">(03) — Logiciels</span><h2>Outils</h2></div>
-      <p>Ceux que j'utilise au quotidien. Survole pour mettre en pause.</p>
+      <p>Ceux que j'utilise au quotidien. Survole pour ralentir, attrape une ligne pour la lancer.</p>
     </div>
     <div class="marquee" aria-label="Outils de développement et d'organisation">
       <div class="track">
@@ -125,6 +125,9 @@
         <span class="tool"><img src="media/images/skills/notion.svg" alt="">Notion</span>
         <span class="tool"><img src="media/images/skills/google_docs_logo.svg" alt="">Suite Google</span>
         <span class="tool"><img src="media/images/skills/microsoft.svg" alt="">Suite Microsoft</span>
+        <span class="tool"><img src="media/images/skills/godot.svg" alt="">Godot</span>
+        <span class="tool"><img src="media/images/skills/prestashop.svg" alt="">PrestaShop</span>
+        <span class="tool"><img src="media/images/skills/discord.svg" alt="">Discord</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/javascript.svg" alt="">JavaScript</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/html.svg" alt="">HTML</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/css.svg" alt="">CSS</span>
@@ -135,6 +138,9 @@
         <span class="tool" aria-hidden="true"><img src="media/images/skills/notion.svg" alt="">Notion</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/google_docs_logo.svg" alt="">Suite Google</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/microsoft.svg" alt="">Suite Microsoft</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/godot.svg" alt="">Godot</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/prestashop.svg" alt="">PrestaShop</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/discord.svg" alt="">Discord</span>
       </div>
     </div>
     <div class="marquee rev" aria-label="Outils de création graphique et audiovisuelle">
@@ -149,6 +155,8 @@
         <span class="tool"><img src="media/images/skills/audacity.svg" alt="">Audacity</span>
         <span class="tool"><img src="media/images/skills/obs.svg" alt="">OBS</span>
         <span class="tool"><img src="media/images/skills/blockbench.webp" alt="">Blockbench</span>
+        <span class="tool"><img src="media/images/skills/premiere.svg" alt="">Premiere Pro</span>
+        <span class="tool"><img src="media/images/skills/minecraft.svg" alt="">Minecraft</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/illustrator.svg" alt="">Illustrator</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/photoshop.svg" alt="">Photoshop</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/affinity.svg" alt="">Affinity</span>
@@ -159,6 +167,8 @@
         <span class="tool" aria-hidden="true"><img src="media/images/skills/audacity.svg" alt="">Audacity</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/obs.svg" alt="">OBS</span>
         <span class="tool" aria-hidden="true"><img src="media/images/skills/blockbench.webp" alt="">Blockbench</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/premiere.svg" alt="">Premiere Pro</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/minecraft.svg" alt="">Minecraft</span>
       </div>
     </div>
   </section>
@@ -171,7 +181,7 @@
     </div>
     <div class="about">
       <figure class="portrait rv">
-        <img src="media/images/heroprincipal.webp" alt="Portrait de Lee-Loup Robert" loading="lazy">
+        <img src="media/images/portrait.webp" alt="Portrait de Lee-Loup Robert" loading="lazy">
         <span class="ring" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span>
         <span class="dot" aria-hidden="true"></span>
         <figcaption class="mono">Lee-Loup Robert · Lannion</figcaption>
@@ -197,23 +207,48 @@
         <div class="tabs" role="tablist" aria-label="Galerie">
           <button type="button" role="tab" id="tab-builds" aria-controls="g-builds" aria-selected="true">Mes builds</button>
           <button type="button" role="tab" id="tab-dessins" aria-controls="g-dessins" aria-selected="false">Mes dessins</button>
-          <button type="button" role="tab" id="tab-moi" aria-controls="g-moi" aria-selected="false">Moi</button>
         </div>
       </div>
       <div class="shots" id="g-builds" role="tabpanel" aria-labelledby="tab-builds">
-        <button class="shot" type="button"><img src="media/photos/bio/islands.webp" alt="Décor Minecraft : îles volantes dans les nuages" loading="lazy"><span>Îles volantes dans les nuages</span></button>
-        <button class="shot" type="button"><img src="media/photos/bio/museum.webp" alt="Décor Minecraft : un immense musée" loading="lazy"><span>Un immense musée</span></button>
-        <button class="shot" type="button"><img src="media/photos/bio/dungeon.webp" alt="Décor Minecraft : entrée d'un donjon dans la forêt" loading="lazy"><span>L'entrée d'un donjon dans la forêt</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-chateau-noel.webp" alt="Décor Minecraft : Château de Noël enneigé" loading="lazy" decoding="async"><span>Château de Noël enneigé</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-noel-nuit.webp" alt="Décor Minecraft : Village de Noël, de nuit" loading="lazy" decoding="async"><span>Village de Noël, de nuit</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-dirigeable.webp" alt="Décor Minecraft : Dirigeable d'Halloween" loading="lazy" decoding="async"><span>Dirigeable d'Halloween</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-hub-halloween.webp" alt="Décor Minecraft : Hub d'Halloween pour un serveur" loading="lazy" decoding="async"><span>Hub d'Halloween pour un serveur</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-huge1.webp" alt="Décor Minecraft : Palais et jardins à la française" loading="lazy" decoding="async"><span>Palais et jardins à la française</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-huge2.webp" alt="Décor Minecraft : Allée du palais" loading="lazy" decoding="async"><span>Allée du palais</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-cristaux.webp" alt="Décor Minecraft : Arbres de cristal" loading="lazy" decoding="async"><span>Arbres de cristal</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-feerique.webp" alt="Décor Minecraft : Village féerique et champignons géants" loading="lazy" decoding="async"><span>Village féerique et champignons géants</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-iles.webp" alt="Décor Minecraft : Îles volantes" loading="lazy" decoding="async"><span>Îles volantes</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-ile-tropicale.webp" alt="Décor Minecraft : Île tropicale" loading="lazy" decoding="async"><span>Île tropicale</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-base-violette.webp" alt="Décor Minecraft : Base d'équipe violette" loading="lazy" decoding="async"><span>Base d'équipe violette</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-arene-canyon.webp" alt="Décor Minecraft : Arène dans un canyon" loading="lazy" decoding="async"><span>Arène dans un canyon</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-boutique.webp" alt="Décor Minecraft : Boutique de village" loading="lazy" decoding="async"><span>Boutique de village</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-salle.webp" alt="Décor Minecraft : Salle de réception" loading="lazy" decoding="async"><span>Salle de réception</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-dirigeable2.webp" alt="Décor Minecraft : Intérieur du dirigeable d'Halloween" loading="lazy" decoding="async"><span>Intérieur du dirigeable d'Halloween</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-noel-neige.webp" alt="Décor Minecraft : Paysage de Noël sous les aurores" loading="lazy" decoding="async"><span>Paysage de Noël sous les aurores</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-camp.webp" alt="Décor Minecraft : Camp ennemi" loading="lazy" decoding="async"><span>Camp ennemi</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-champ-noel.webp" alt="Décor Minecraft : Arbre de Noël sous les aurores" loading="lazy" decoding="async"><span>Arbre de Noël sous les aurores</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-musee.webp" alt="Décor Minecraft : Galerie de musée" loading="lazy" decoding="async"><span>Galerie de musée</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-facade.webp" alt="Décor Minecraft : Façade de rue" loading="lazy" decoding="async"><span>Façade de rue</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/b-ville-nuit.webp" alt="Décor Minecraft : Ville de nuit" loading="lazy" decoding="async"><span>Ville de nuit</span></button>
       </div>
       <div class="shots" id="g-dessins" role="tabpanel" aria-labelledby="tab-dessins" hidden>
-        <button class="shot" type="button"><img src="media/photos/bio/drakeros.webp" alt="Dessin d'un dragon bleu aux ailes jaunes" loading="lazy"><span>Dragon bleu aux ailes jaunes</span></button>
-        <button class="shot" type="button"><img src="media/photos/bio/marshadow.webp" alt="Dessin du Pokémon Marshadow dans une forêt, de nuit" loading="lazy"><span>Marshadow, en forêt de nuit</span></button>
-        <button class="shot" type="button"><img src="media/photos/bio/grizzelfutur.webp" alt="Dessin d'un homme-lézard rouge" loading="lazy"><span>Homme-lézard rouge</span></button>
-      </div>
-      <div class="shots" id="g-moi" role="tabpanel" aria-labelledby="tab-moi" hidden>
-        <button class="shot" type="button"><img src="media/photos/bio/photo1.webp" alt="Photo de Lee-Loup" loading="lazy"><span>Lee-Loup</span></button>
-        <button class="shot" type="button"><img src="media/photos/bio/photo2.webp" alt="Photo de Lee-Loup" loading="lazy"><span>Lee-Loup</span></button>
-        <button class="shot" type="button"><img src="media/photos/bio/photo3.webp" alt="Photo de Lee-Loup" loading="lazy"><span>Lee-Loup</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-dragkeros.webp" alt="Dessin : Dragkéros, dragon d'orage" loading="lazy" decoding="async"><span>Dragkéros, dragon d'orage</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-grizzel.webp" alt="Dessin : Grizzel, homme-lézard" loading="lazy" decoding="async"><span>Grizzel, homme-lézard</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-katir.webp" alt="Dessin : Duo d'aventuriers" loading="lazy" decoding="async"><span>Duo d'aventuriers</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-zephirus-warforged.webp" alt="Dessin : Zephirus, chevalier forgé" loading="lazy" decoding="async"><span>Zephirus, chevalier forgé</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-zephirus.webp" alt="Dessin : Zephirus, version 2" loading="lazy" decoding="async"><span>Zephirus, version 2</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-marshadow.webp" alt="Dessin : Marshadow, en forêt de nuit" loading="lazy" decoding="async"><span>Marshadow, en forêt de nuit</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-rubilax.webp" alt="Dessin : Rubilax, l'épée" loading="lazy" decoding="async"><span>Rubilax, l'épée</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-slime.webp" alt="Dessin : Slime de goudron" loading="lazy" decoding="async"><span>Slime de goudron</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-spino.webp" alt="Dessin : Spinosaure cartoon" loading="lazy" decoding="async"><span>Spinosaure cartoon</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-tigrou.webp" alt="Dessin : Tigrou" loading="lazy" decoding="async"><span>Tigrou</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-combat.webp" alt="Dessin : Combattant en mouvement" loading="lazy" decoding="async"><span>Combattant en mouvement</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-blueprint.webp" alt="Dessin : Fiche « blueprint » illustrée" loading="lazy" decoding="async"><span>Fiche « blueprint » illustrée</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-grizzel2.webp" alt="Dessin : Grizzel, première version" loading="lazy" decoding="async"><span>Grizzel, première version</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-nyx.webp" alt="Dessin : Nyx, personnage de JDR" loading="lazy" decoding="async"><span>Nyx, personnage de JDR</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-belier.webp" alt="Dessin : Bélier démoniaque" loading="lazy" decoding="async"><span>Bélier démoniaque</span></button>
+        <button class="shot" type="button"><img src="media/photos/bio/d-chat-casque.webp" alt="Dessin : Chat au casque" loading="lazy" decoding="async"><span>Chat au casque</span></button>
       </div>
     </div>
   </section>
@@ -288,6 +323,7 @@
     <p class="result" id="dResult"></p>
     <h3 class="mono">Outils</h3>
     <ul class="chips" id="dTools"></ul>
+    <div class="links" id="dLinks" hidden></div>
   </div>
 </aside>
 
@@ -299,5 +335,6 @@
 
 <script src="js/projects.js"></script>
 <script src="js/site.js"></script>
+<script src="js/fx.js"></script>
 </body>
 </html>
