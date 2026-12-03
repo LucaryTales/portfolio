@@ -121,26 +121,39 @@
   /* diaporama : plusieurs images par projet (champ "images"), fondu enchaîné */
   const pics = p => p.images && p.images.length ? p.images : [p.image];
   const isVid = src => /\.(mp4|webm)$/.test(src);
+  const PAUSE = document.documentElement.lang === 'fr' ? ['Mettre en pause', 'Lire'] : ['Pause', 'Play'];
   const slideshow = (box, list, alt, ms, dots) => {
     clearTimeout(box._t); box._list = list.join('|');
     if (box._media) box._media.forEach(m => { m.onended = null; });
     box.innerHTML = list.map((src, k) => isVid(src)
       ? `<video src="${src}" muted playsinline preload="${k ? 'metadata' : 'auto'}" class="${k ? '' : 'is-on'}"${alt && !k ? ` aria-label="${alt}"` : ''}></video>`
       : `<img src="${src}" alt="${k ? '' : alt}" class="${k ? '' : 'is-on'}"${k ? ' loading="lazy"' : ''}>`).join('')
-      + (dots && list.length > 1 ? `<div class="dots">${list.map((_, k) => `<button type="button" class="${k ? '' : 'is-on'}" aria-label="${k + 1} / ${list.length}"></button>`).join('')}</div>` : '');
+      + (dots && list.length > 1 ? `<div class="dots">${list.map((_, k) => `<button type="button" class="${k ? '' : 'is-on'}" aria-label="${k + 1} / ${list.length}"></button>`).join('')}</div>` : '')
+      + (dots && list.some(isVid) && !reduced ? `<button type="button" class="icon-btn vid-toggle" aria-pressed="false" aria-label="${PAUSE[0]}"><span class="ms" aria-hidden="true">pause</span></button>` : '');
     const media = box._media = [...box.querySelectorAll('img, video')];
-    let n = 0;
+    let n = 0, paused = false;
     // une vidéo repart du début quand elle s'affiche ; le diaporama attend qu'elle soit finie
-    const play = () => media.forEach((m, j) => { if (m.tagName !== 'VIDEO') return; if (j === n && !reduced) { m.currentTime = 0; m.play().catch(() => {}); } else m.pause(); });
+    const play = () => media.forEach((m, j) => { if (m.tagName !== 'VIDEO') return; if (j === n && !reduced && !paused) { m.currentTime = 0; m.play().catch(() => {}); } else m.pause(); });
     const go = k => { n = (k + list.length) % list.length; media.forEach((m, j) => m.classList.toggle('is-on', j === n)); $$('.dots button', box).forEach((d, j) => d.classList.toggle('is-on', j === n)); play(); };
     const start = () => {
       clearTimeout(box._t); media.forEach(m => { m.onended = null; });
-      if (reduced || list.length < 2) return;
+      if (reduced || paused || list.length < 2) return;
       const m = media[n];
       if (m.tagName === 'VIDEO') m.onended = () => { go(n + 1); start(); };
       else box._t = setTimeout(() => { go(n + 1); start(); }, ms);
     };
     $$('.dots button', box).forEach((d, j) => d.addEventListener('click', () => { go(j); start(); }));
+    // bouton pause : arrête la vidéo et le défilement automatique (WCAG 2.2.2)
+    const tg = box.querySelector('.vid-toggle');
+    if (tg) tg.addEventListener('click', () => {
+      paused = !paused;
+      tg.setAttribute('aria-pressed', paused);
+      tg.setAttribute('aria-label', PAUSE[paused ? 1 : 0]);
+      tg.firstElementChild.textContent = paused ? 'play_arrow' : 'pause';
+      const m = media[n];
+      if (paused) { clearTimeout(box._t); media.forEach(v => { v.onended = null; }); if (m.tagName === 'VIDEO') m.pause(); }
+      else { if (m.tagName === 'VIDEO') m.play().catch(() => {}); start(); }
+    });
     play(); start();
   };
 
