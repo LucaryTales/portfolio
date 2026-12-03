@@ -119,8 +119,6 @@ button { font: inherit; color: inherit; }
 @keyframes breathe { 50% { transform: scale(1.15); opacity: .7; } }
 #cube { position: relative; width: min(460px, 100%); aspect-ratio: 1; cursor: grab; touch-action: pan-y; }
 #cube:active { cursor: grabbing; }
-.cube-hint { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; color: var(--mute); white-space: nowrap; }
-.cube-hint b { width: 26px; height: 26px; border: 1px solid var(--acc); display: grid; place-items: center; color: var(--ink); font-weight: 400; }
 #faceLabel { position: absolute; top: 4%; left: 50%; transform: translateX(-50%); background: var(--grad); color: #fff; box-shadow: var(--glow); padding: 6px 10px; opacity: 0; transition: opacity .2s; white-space: nowrap; pointer-events: none; }
 
 /* ---------- Bandeau chiffres ---------- */
@@ -251,12 +249,12 @@ section { padding: 120px 0 40px; }
 .contact > .mono { color: var(--mute); }
 .contact h2 { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 30px rgba(139, 108, 255, .35)); font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(58px, 13vw, 230px); line-height: .82; margin: 20px 0 26px; }
 .contact h2 span { display: inline-block; transition: transform .3s var(--ease); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.contact .lead { color: var(--soft); max-width: 520px; margin: 0 auto 36px; }
-.mail { display: inline-flex; align-items: center; gap: 14px; font-size: clamp(17px, 2vw, 26px); border: 1px solid var(--acc); padding: 16px 26px; cursor: pointer; background: none; box-shadow: 0 0 0 1px rgba(139, 108, 255, .2), 0 0 30px rgba(139, 108, 255, .2); transition: background .2s, box-shadow .3s; }
+.contact .lead { color: #cfcaf0; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); max-width: 520px; margin: 0 auto 36px; }
+.mail { display: inline-flex; align-items: center; gap: 14px; font-size: clamp(17px, 2vw, 26px); border: 1px solid var(--acc); padding: 16px 26px; cursor: pointer; background: rgba(7, 6, 26, .85); box-shadow: 0 0 0 1px rgba(139, 108, 255, .2), 0 0 30px rgba(139, 108, 255, .2); transition: background .2s, box-shadow .3s; }
 .mail:hover { background: var(--grad); color: #fff; border-color: transparent; }
 .mail .mono { opacity: .7; }
 .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 30px; margin-top: 42px; }
-.socials a { text-decoration: none; color: var(--soft); transition: color .2s; }
+.socials a { text-decoration: none; color: #cfcaf0; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); transition: color .2s; }
 .socials a:hover { color: var(--acc2); }
 .site-footer { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 26px var(--pad); border-top: 1px solid var(--line); color: var(--mute); }
 .site-footer a { text-decoration: none; }
@@ -360,11 +358,12 @@ section { padding: 120px 0 40px; }
 .contact { position: relative; isolation: isolate; overflow: hidden; }
 .contact .life { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: .75;
   /* fondu sur les quatre bords (plus de cadre net) et centre adouci pour garder le texte lisible */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent), radial-gradient(ellipse 50% 40% at 50% 42%, rgba(0, 0, 0, .25), #000 90%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent), linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), radial-gradient(ellipse 42% 58% at 50% 58%, rgba(0, 0, 0, .1), rgba(0, 0, 0, .35) 60%, #000 100%);
   -webkit-mask-composite: source-in, source-in;
-  mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent), linear-gradient(to right, transparent, #000 18%, #000 82%, transparent), radial-gradient(ellipse 50% 40% at 50% 42%, rgba(0, 0, 0, .25), #000 90%);
+  mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent), linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), radial-gradient(ellipse 42% 58% at 50% 58%, rgba(0, 0, 0, .1), rgba(0, 0, 0, .35) 60%, #000 100%);
   mask-composite: intersect; }
-.shot canvas.px { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.shot canvas.px { position: absolute; top: 0; left: 0; pointer-events: none; image-rendering: pixelated; transition: transform .8s var(--ease); }
+.shot:hover canvas.px, .shot:focus-visible canvas.px { transform: scale(1.06); }
 
 /* ---------- Icônes Google (Material Symbols) ---------- */
 .ms { font-family: "Material Symbols Rounded"; font-weight: 400; font-style: normal; font-size: 1.15em; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block; vertical-align: -.2em; -webkit-font-smoothing: antialiased; font-feature-settings: "liga"; font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24; }

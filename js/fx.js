@@ -2,7 +2,6 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 
   /* ---------- Jeu de la vie de Conway, en fond de la section contact ---------- */
   const sec = document.querySelector('.contact');
@@ -73,80 +72,92 @@
     });
   }
 
-  /* ---------- Pixels tramés en haut et en bas des images (galerie) ---------- */
-  const P = 4; // taille d'un pixel, en px CSS
+  /* ---------- Trame de pixels sur les images de la galerie ----------
+     L'image est nette au centre de l'écran ; vers les bords et les coins, elle est remplacée
+     par sa version tramée (matrice de Bayer 4x4, pixels de 2 px, teinte tirée de l'image).
+     Le contour suit une ellipse centrée sur l'écran, rendue irrégulière par du bruit. */
+  const PX = 2;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+  const DARK = 0xff1a0607; // #07061a en ABGR (ordre des octets d'ImageData)
   const shots = [...document.querySelectorAll('.shot')];
   const live = new Set();
   const init = s => {
-    const img = s.querySelector('img'), r = s.getBoundingClientRect();
-    if (!r.width || !img.complete || !img.naturalWidth) return false;
-    let cv = s.querySelector('canvas.px');
-    if (!cv) { cv = document.createElement('canvas'); cv.className = 'px'; cv.setAttribute('aria-hidden', 'true'); img.after(cv); }
-    const cols = Math.ceil(r.width / P), rows = Math.ceil(r.height / P);
-    // couleurs de l'image, échantillonnées à la résolution des pixels (même cadrage que object-fit: cover)
+    const img = s.querySelector('img');
+    if (!s.offsetWidth || !img.complete || !img.naturalWidth) return false;
+    s._px?.cv.remove();
+    const cols = Math.ceil(s.offsetWidth / PX), rows = Math.ceil(s.offsetHeight / PX);
+    const cv = document.createElement('canvas');
+    cv.className = 'px'; cv.setAttribute('aria-hidden', 'true');
+    cv.width = cols; cv.height = rows; cv.style.width = cols * PX + 'px'; cv.style.height = rows * PX + 'px';
+    img.after(cv);
+    // image réduite à la grille de pixels, même cadrage qu'object-fit: cover
     const o = document.createElement('canvas'); o.width = cols; o.height = rows;
     const ox = o.getContext('2d', { willReadFrequently: true });
     const k = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
     ox.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
-    const data = ox.getImageData(0, 0, cols, rows).data;
-    cv.width = r.width * dpr; cv.height = r.height * dpr;
-    const st = s._px || { hv: 0, hover: false };
-    Object.assign(st, { cv, cx: cv.getContext('2d'), cols, rows, data, W: r.width, H: r.height });
-    s._px = st;
+    const px = ox.getImageData(0, 0, cols, rows).data;
+    // teinte : couleur moyenne des zones claires, ravivée
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < px.length; i += 4) { const l = px[i] + px[i + 1] + px[i + 2]; if (l > 240) { r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; } }
+    if (!n) { r = 139; g = 108; b = 255; n = 1; }
+    r /= n; g /= n; b /= n;
+    const m = Math.max(r, g, b, 1), lift = 255 / m, avg = (r + g + b) / 3, sat = c => Math.min(255, Math.round((avg + (c - avg) * 1.5) * lift));
+    const tint = 0xff000000 | sat(b) << 16 | sat(g) << 8 | sat(r);
+    const dith = new Uint32Array(cols * rows);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, lum = (px[i * 4] * .2126 + px[i * 4 + 1] * .7152 + px[i * 4 + 2] * .0722) / 255;
+      dith[i] = lum > BAYER[(y % 4) * 4 + x % 4] ? tint : DARK;
+    }
+    const cx = cv.getContext('2d'), out = cx.createImageData(cols, rows);
+    s._px = { cv, cx, out, buf: new Uint32Array(out.data.buffer), dith, noise: Float32Array.from({ length: cols * rows }, Math.random), cols, rows, open: s._px?.open || 1, hover: s._px?.hover || false };
     return true;
   };
-  // la trame dépend de la position à l'écran : l'image se dissout en pixels près du haut
-  // et du bas de la fenêtre, et redevient nette au milieu (comme un fondu de l'écran)
-  const paint = (s, t) => {
-    const st = s._px, { cx, cols, rows, data, W, H } = st;
-    st.hv += ((st.hover ? 1 : 0) - st.hv) * (reduced ? 1 : .1);
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
-    const top = s.getBoundingClientRect().top, vh = innerHeight, Z = Math.min(vh * .3, 280);
-    if (top > Z && top + H < vh - Z) return; // entièrement dans la zone nette
+  const paint = s => {
+    const st = s._px, { cols, rows, buf, dith, noise } = st;
+    const r = s.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, wide = vw >= 768;
+    const ax = wide ? .7 * vw : .3 * vh, ay = wide ? .4 * vh : .3 * vh, spread = wide ? .4 : .7;
+    const x0 = (r.left - vw / 2) / ax, y0 = (r.top - vh / 2) / ay;
     for (let y = 0; y < rows; y++) {
-      const sy = top + y * P + P / 2;
-      let d = Math.min(sy, vh - sy) / Z; // 0 au bord de l'écran, 1 à l'entrée de la zone nette
-      if (d >= 1) continue;
-      d = 1 - (1 - Math.max(d, 0)) * (1 - st.hv); // au survol, l'image se dévoile
-      if (d > .995) continue;
-      cx.fillStyle = '#07061a'; cx.fillRect(0, y * P, W, P);
+      const dy = y0 + y * PX / ay, dy2 = dy * dy;
       for (let x = 0; x < cols; x++) {
-        const n = hash(x, y), tw = reduced ? 0 : .12 * Math.sin(t * .003 + n * 40);
-        if (n + tw > d * d * 1.15) continue;
-        const i = (y * cols + x) * 4;
-        cx.fillStyle = `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
-        cx.fillRect(x * P, y * P, P - 1, P - 1);
+        const i = y * cols + x, dx = x0 + x * PX / ax;
+        buf[i] = Math.sqrt(dx * dx + dy2) > st.open * (1 + noise[i] * spread) ? dith[i] : 0;
       }
     }
-    return true;
+    st.cx.putImageData(st.out, 0, 0);
   };
   let raf = 0;
-  const tick = t => {
-    raf = 0;
-    for (const s of live) if (s._px) paint(s, t);
-    if (live.size && !reduced) raf = requestAnimationFrame(tick);
+  const tick = () => {
+    raf = 0; let anim = false;
+    for (const s of live) {
+      const st = s._px; if (!st) continue;
+      const target = st.hover ? 2.2 : 1;
+      st.open += (target - st.open) * (reduced ? 1 : .12);
+      if (Math.abs(target - st.open) > .003) anim = true; else st.open = target;
+      paint(s);
+    }
+    if (anim) raf = requestAnimationFrame(tick);
   };
   const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
   addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', wake);
   const io = new IntersectionObserver(es => es.forEach(e => {
     const s = e.target;
-    if (e.isIntersecting && (s._px || init(s))) live.add(s);
-    else live.delete(s);
+    if (e.isIntersecting && (s._px || init(s))) live.add(s); else live.delete(s);
     wake();
-  }), { rootMargin: '100px' });
+  }), { rootMargin: '50px' });
+  const hov = (s, on) => () => { if (s._px) { s._px.hover = on; wake(); } };
   shots.forEach(s => {
     const img = s.querySelector('img');
     if (!img.complete) img.addEventListener('load', () => { io.unobserve(s); io.observe(s); }, { once: true });
     io.observe(s);
-    s.addEventListener('pointerenter', () => { if (s._px) s._px.hover = true; });
-    s.addEventListener('pointerleave', () => { if (s._px) s._px.hover = false; });
-    s.addEventListener('focus', () => { if (s._px) s._px.hover = true; });
-    s.addEventListener('blur', () => { if (s._px) s._px.hover = false; });
+    s.addEventListener('pointerenter', hov(s, true)); s.addEventListener('pointerleave', hov(s, false));
+    s.addEventListener('focus', hov(s, true)); s.addEventListener('blur', hov(s, false));
   });
-  // onglets de la galerie ou redimensionnement : on rééchantillonne à la bonne taille
+  // onglets de la galerie ou redimensionnement : on refait la trame à la bonne taille
   const ro = new ResizeObserver(es => es.forEach(e => {
     const s = e.target, w = e.contentRect.width;
-    if (w && (!s._px || Math.abs(w - s._px.W) > 2) && init(s)) { io.unobserve(s); io.observe(s); }
+    if (w && (!s._px || Math.abs(Math.ceil(s.offsetWidth / PX) - s._px.cols) > 1) && init(s)) { io.unobserve(s); io.observe(s); }
   }));
   shots.forEach(s => ro.observe(s));
 
@@ -175,7 +186,7 @@
     mq.addEventListener('pointerleave', () => { hover = false; });
     mq.addEventListener('pointerdown', e => {
       drag = e.clientX; lastX = e.clientX; lastT = performance.now(); fling = 0;
-      mq.setPointerCapture(e.pointerId); mq.classList.add('is-drag');
+      try { mq.setPointerCapture(e.pointerId); } catch {} mq.classList.add('is-drag');
     });
     mq.addEventListener('pointermove', e => {
       if (drag === null) return;
