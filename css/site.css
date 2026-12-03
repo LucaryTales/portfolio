@@ -14,7 +14,7 @@
   --acc2: #5ee7ff;
   --grad: linear-gradient(100deg, #6d5bff, #b06cff 55%, #5ee7ff);
   --glow: 0 0 28px rgba(139, 108, 255, .45);
-  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --mono: "Archivo", "Segoe UI", sans-serif; /* petits textes (étiquettes, filtres) : même famille que le reste, en petites majuscules espacées */
   --disp: "Archivo", "Segoe UI", sans-serif;
   --ease: cubic-bezier(.2, .9, .2, 1);
   --pad: clamp(20px, 3vw, 40px);
@@ -53,7 +53,7 @@ img { max-width: 100%; height: auto; display: block; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--acc2); outline-offset: 3px; }
 
-.mono { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.mono { font-family: var(--mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
 .acc { color: var(--acc2); }
 .wrap { padding: 0 var(--pad); max-width: 1440px; margin: 0 auto; }
 /* métiers créatifs : un mot qui défile */
