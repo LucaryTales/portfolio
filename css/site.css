@@ -105,7 +105,7 @@ button { font: inherit; color: inherit; }
 .hero-top-r { grid-column: 2; text-align: right; color: var(--soft); }
 .typing::after { content: "_"; animation: blink 1s steps(1) infinite; color: var(--acc2); }
 @keyframes blink { 50% { opacity: 0; } }
-.hero-txt { grid-column: 1; grid-row: 2; align-self: center; }
+.hero-txt { grid-column: 1; grid-row: 2; align-self: start; } /* calé en haut : le nom ne bouge pas quand on change de langue (résumé plus ou moins long) */
 .status { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: var(--soft); }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(94, 231, 255, 0); } }
 .hero h1 { font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(64px, 10.5vw, 176px); line-height: .84; letter-spacing: -.01em; margin-bottom: 34px; }
@@ -406,3 +406,6 @@ section { padding: 120px 0 40px; }
 #faceLabel { border: 0; font: inherit; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #faceLabel.go { pointer-events: auto; padding: 9px 14px; }
 #faceLabel.go:hover, #faceLabel.go:focus-visible { box-shadow: 0 0 40px rgba(139, 108, 255, .75); }
+
+/* accueil : place réservée pour 5 lignes de résumé, les boutons restent au même endroit en FR et en EN */
+@media (min-width: 901px) { .hero .intro { min-height: 5lh; } }
