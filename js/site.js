@@ -206,19 +206,55 @@
     clearTimeout(copiedT); copiedT = setTimeout(() => mail.classList.remove('is-copied'), 1800);
   });
 
-  /* ---------- Gros titre contact : lettres qui sautent ---------- */
+  /* ---------- Gros titre contact : vague de lettres à ressort ---------- */
   const big = $('#bigCta');
   big.innerHTML = big.innerHTML.split(/(<br>)/).map(s => s === '<br>' ? s : [...s].map(ch => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('')).join('');
-  // chaque lettre porte le dégradé, recalé sur sa position, pour rester visible quand elle saute
+  const L = $$('span', big).map(el => ({ el, y: 0, v: 0, r: 0, vr: 0, x: 0, line: 0 }));
+  // chaque lettre porte le dégradé, recalé sur sa position (offset* : insensible aux transformations en cours)
   const fitGrad = () => {
-    const B = big.getBoundingClientRect();
-    $$('span', big).forEach(s => { const r = s.getBoundingClientRect(); s.style.backgroundSize = `${B.width}px ${B.height}px`; s.style.backgroundPosition = `${B.left - r.left}px ${B.top - r.top}px`; });
+    const W = big.offsetWidth, H = big.offsetHeight;
+    L.forEach(l => {
+      const s = l.el; l.x = s.offsetLeft - big.offsetLeft + s.offsetWidth / 2; l.line = s.offsetTop - big.offsetTop + s.offsetHeight / 2;
+      s.style.backgroundSize = `${W}px ${H}px`; s.style.backgroundPosition = `${big.offsetLeft - s.offsetLeft}px ${big.offsetTop - s.offsetTop}px`;
+    });
   };
   fitGrad(); addEventListener('resize', fitGrad); if (document.fonts) document.fonts.ready.then(fitGrad);
-  big.addEventListener('mouseover', e => {
-    if (e.target.tagName !== 'SPAN') return;
-    e.target.style.transform = 'translateY(-14px)';
-    setTimeout(() => e.target.style.transform = '', 260);
+  // entrée : les lettres montent l'une après l'autre ; ensuite le curseur soulève une vague qui le suit
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mx = null, my = 0, enterT = null, bigRaf = 0;
+  L.forEach(l => { l.y = still ? 0 : 90; });
+  const bigTick = t => {
+    bigRaf = 0; let busy = false;
+    L.forEach((l, k) => {
+      let ty = 0, tr = 0;
+      if (!still && (enterT === null || t - enterT < k * 38)) ty = 90;
+      else if (mx !== null && !still) {
+        const dx = mx - l.x, near = Math.abs(my - l.line) < l.el.offsetHeight * .8, w = near ? Math.exp(-(dx * dx) / 9000) : 0;
+        ty = -26 * w; tr = Math.max(-8, Math.min(8, -dx / 14)) * w;
+      }
+      l.v = (l.v + (ty - l.y) * .14) * .74; l.y += l.v;
+      l.vr = (l.vr + (tr - l.r) * .14) * .74; l.r += l.vr;
+      l.el.style.transform = `translateY(${l.y.toFixed(2)}px) rotate(${l.r.toFixed(2)}deg) scale(${(1 + Math.max(0, -l.y) / 260).toFixed(3)})`;
+      l.el.style.opacity = Math.max(0, Math.min(1, 1 - l.y / 90)).toFixed(3);
+      if (Math.abs(ty - l.y) > .05 || Math.abs(l.v) > .05 || Math.abs(tr - l.r) > .05) busy = true;
+    });
+    if (busy) bigRaf = requestAnimationFrame(bigTick);
+  };
+  const bigWake = () => { if (!bigRaf) bigRaf = requestAnimationFrame(bigTick); };
+  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { enterT = performance.now(); bigWake(); ob.disconnect(); } }, { threshold: .3 }).observe(big);
+  bigWake();
+  big.addEventListener('pointermove', e => { const r = big.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; bigWake(); });
+  big.addEventListener('pointerleave', () => { mx = null; bigWake(); });
+
+  /* ---------- Métiers créatifs : un mot qui défile ---------- */
+  $$('.cycle').forEach(c => {
+    const words = c.dataset.words.split(' · '), w = c.firstElementChild; let n = 0;
+    c.setAttribute('aria-hidden', 'true');
+    if (still) return;
+    setInterval(() => {
+      w.classList.add('out');
+      setTimeout(() => { n = (n + 1) % words.length; w.textContent = words[n]; w.classList.remove('out'); w.classList.add('in'); void w.offsetWidth; w.classList.remove('in'); }, 280);
+    }, 1900);
   });
 
   /* ---------- Apparitions + compteurs ---------- */

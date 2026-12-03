@@ -54,6 +54,11 @@ button { font: inherit; color: inherit; }
 .mono { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .acc { color: var(--acc2); }
 .wrap { padding: 0 var(--pad); max-width: 1440px; margin: 0 auto; }
+/* métiers créatifs : un mot qui défile */
+.cycle { display: inline-block; vertical-align: top; overflow: hidden; color: var(--cyan, #5ee7ff); }
+.cycle > span { display: inline-block; transition: transform .28s var(--ease), opacity .28s; }
+.cycle > span.out { transform: translateY(-100%); opacity: 0; }
+.cycle > span.in { transform: translateY(100%); opacity: 0; transition: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--grad); color: #fff; padding: 10px 14px; text-decoration: none; }
 .skip:focus { top: 12px; }
@@ -251,7 +256,7 @@ section { padding: 120px 0 40px; }
 .contact { padding: 160px 0 70px; text-align: center; }
 .contact > .mono { color: var(--mute); }
 .contact h2 { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 30px rgba(139, 108, 255, .35)); font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(58px, 13vw, 230px); line-height: .82; margin: 20px 0 26px; }
-.contact h2 span { display: inline-block; transition: transform .3s var(--ease); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.contact h2 span { display: inline-block; will-change: transform; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .contact .lead { color: #cfcaf0; text-shadow: 0 0 14px var(--bg), 0 0 4px var(--bg); max-width: 520px; margin: 0 auto 36px; }
 .mail { display: inline-flex; align-items: center; gap: 14px; font-size: clamp(17px, 2vw, 26px); border: 1px solid var(--acc); padding: 16px 26px; cursor: pointer; background: rgba(7, 6, 26, .85); box-shadow: 0 0 0 1px rgba(139, 108, 255, .2), 0 0 30px rgba(139, 108, 255, .2); transition: background .2s, box-shadow .3s; }
 .mail:hover { background: var(--grad); color: #fff; border-color: transparent; }
