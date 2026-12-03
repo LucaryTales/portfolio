@@ -65,7 +65,7 @@
 
   /* ---------- Projets ---------- */
   const ORDER = [
-    'montage-periado-off', 'trema-identite-atelier', 'locfit-location-materiel', 'tregorcine-stop-motion', 'pub-oxxo', 'documentaire-pezh',
+    'montage-periado-off', 'trema-identite-atelier', 'creation-logos', 'locfit-location-materiel', 'tregorcine-stop-motion', 'pub-oxxo', 'documentaire-pezh',
     'gestion-devenement-en-ligne', 'experience-freelance-prestation', 'post-production-montage-strategie-video',
     'doublage-amateur-interpretation-mixage', 'court-metrage-last-night', 'podcast-radio-lia-face-a-lart',
     'creation-daffiche-a-lwest-fest', 'infographie-biodiversite-de-la-roche-jagu', 'diaporama-araki', 'site-web-pokedex',

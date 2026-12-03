@@ -1,6 +1,22 @@
 // Données des projets (FR / EN)
 const projectEntriesFr = [
 {
+        "id": "creation-logos",
+        "title": "Création de logos : Kaïros et monogramme RL",
+        "subtitle": "Identité visuelle · Figma",
+        "image": "media/photos/logos.webp",
+        "images": [
+            "media/photos/logos.webp",
+            "media/photos/logos-2.webp",
+            "media/photos/logos-3.webp"
+        ],
+        "category": "design",
+        "summary": "Un logo mascotte décliné en couleurs et en versions, et mon propre monogramme.",
+        "description": "Pour Kaïros, j'ai dessiné un logo mascotte : une tête de chat aux yeux mi-clos, avec un lettrage pochoir qui la traverse. Je l'ai décliné en quatre couleurs, en positif et en négatif, puis en version dégroupée (mascotte au-dessus, nom en dessous) pour les formats où le logo compact devient illisible. J'ai aussi créé mon monogramme RL, aux formes anguleuses, avec une version animée en SVG que j'utilise pour signer mes présentations.",
+        "bilan": "Un logo n'est pas une image unique mais un système : il doit tenir en petit, sur fond clair comme sur fond foncé, et dans plusieurs couleurs. Travailler les déclinaisons dès le départ m'a appris à simplifier les formes jusqu'à ce qu'elles restent lisibles partout.",
+        "tools": "Figma, Vectoriel, Déclinaisons, SVG animé"
+    },
+{
         "id": "diaporama-araki",
         "title": "Diaporama interactif : l'histoire d'Hirohiko Araki",
         "subtitle": "BUT MMI 2 · Traitement de l'information",
@@ -258,6 +274,22 @@ const projectEntriesFr = [
 ];
 
 const projectEntriesEn = [
+{
+        "id": "creation-logos",
+        "title": "Logo design: Kaïros and RL monogram",
+        "subtitle": "Visual identity · Figma",
+        "image": "media/photos/logos.webp",
+        "images": [
+            "media/photos/logos.webp",
+            "media/photos/logos-2.webp",
+            "media/photos/logos-3.webp"
+        ],
+        "category": "design",
+        "summary": "A mascot logo built into a full set of colours and versions, plus my own monogram.",
+        "description": "For Kaïros, I drew a mascot logo: a half-asleep cat head crossed by stencil lettering. I built it in four colours, in positive and negative, then as a split version (mascot above, name below) for formats where the compact logo becomes hard to read. I also designed my own angular RL monogram, with an animated SVG version I use to sign my presentations.",
+        "bilan": "A logo is not a single image but a system: it has to work small, on light and dark backgrounds, and in several colours. Designing the variations from the start taught me to simplify shapes until they stay readable everywhere.",
+        "tools": "Figma, Vector, Variations, Animated SVG"
+    },
 {
         "id": "diaporama-araki",
         "title": "Interactive slideshow: the story of Hirohiko Araki",
