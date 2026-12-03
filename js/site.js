@@ -8,13 +8,13 @@
       cats: { all: 'Tout', design: 'Design & jeu', audiovisuel: 'Audiovisuel', com: 'Strat & com', dev: 'Web' },
       words: ['game designer', 'level designer', 'monteur vidéo', 'builder minecraft', 'doubleur', 'illustrateur', 'dev front-end'],
       faces: ['Projets', 'Savoir-faire', 'Outils', 'À propos', 'Parcours', 'Contact'],
-      copied: '[ copié <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copier ]', open: 'Voir le projet', more: 'Voir plus', less: 'Voir moins',
+      copied: 'check', copy: 'content_copy', copyLabel: "Copier l'adresse e-mail", open: 'Voir le projet', more: 'Voir plus', less: 'Voir moins',
     },
     en: {
       cats: { all: 'All', design: 'Design & games', audiovisuel: 'Video & audio', com: 'Strategy & comms', dev: 'Web' },
       words: ['game designer', 'level designer', 'video editor', 'minecraft builder', 'voice actor', 'illustrator', 'front-end dev'],
       faces: ['Projects', 'Skills', 'Tools', 'About', 'Education', 'Contact'],
-      copied: '[ copied <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copy ]', open: 'View project', more: 'Show more', less: 'Show less',
+      copied: 'check', copy: 'content_copy', copyLabel: 'Copy email address', open: 'View project', more: 'Show more', less: 'Show less',
     },
   }[LANG];
 
@@ -261,8 +261,10 @@
   const mail = $('#mail');
   // les deux libellés sont superposés dans la même case : la taille du bouton ne bouge pas
   const hint = $('.mono', mail);
-  hint.classList.add('hint');
-  hint.innerHTML = `<span class="h-copy">${T.copy}</span><span class="h-done" aria-hidden="true">${T.copied}</span>`;
+  // une simple icône « copier », remplacée par une coche une fois l'adresse copiée
+  hint.className = 'hint'; hint.setAttribute('aria-hidden', 'true');
+  hint.innerHTML = `<span class="h-copy ms">${T.copy}</span><span class="h-done ms">${T.copied}</span>`;
+  mail.title = T.copyLabel; mail.setAttribute('aria-label', `${mail.dataset.mail}, ${T.copyLabel.toLowerCase()}`);
   let copiedT = 0;
   mail.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(mail.dataset.mail); }
