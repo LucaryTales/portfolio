@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; }
 .acc { color: var(--acc2); }
 .wrap { padding: 0 var(--pad); max-width: 1440px; margin: 0 auto; }
 /* métiers créatifs : un mot qui défile */
-.cycle { display: inline-block; vertical-align: top; overflow: hidden; color: var(--cyan, #5ee7ff); }
+.cycle { display: inline-block; vertical-align: baseline; overflow: clip; overflow-clip-margin: 2px; color: var(--cyan, #5ee7ff); }
 .cycle > span { display: inline-block; transition: transform .28s var(--ease), opacity .28s; }
 .cycle > span.out { transform: translateY(-100%); opacity: 0; }
 .cycle > span.in { transform: translateY(100%); opacity: 0; transition: none; }

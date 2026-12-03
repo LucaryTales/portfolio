@@ -121,13 +121,14 @@
   /* diaporama : plusieurs images par projet (champ "images"), fondu enchaîné */
   const pics = p => p.images && p.images.length ? p.images : [p.image];
   const slideshow = (box, list, alt, ms, dots) => {
-    clearInterval(box._t); box._list = list.join('|');
+    clearTimeout(box._t); box._list = list.join('|');
     box.innerHTML = list.map((src, k) => `<img src="${src}" alt="${k ? '' : alt}" class="${k ? '' : 'is-on'}"${k ? ' loading="lazy"' : ''}>`).join('')
       + (dots && list.length > 1 ? `<div class="dots">${list.map((_, k) => `<button type="button" class="${k ? '' : 'is-on'}" aria-label="${k + 1} / ${list.length}"></button>`).join('')}</div>` : '');
     if (list.length < 2) return;
     let n = 0;
     const go = k => { n = (k + list.length) % list.length; $$('img', box).forEach((im, j) => im.classList.toggle('is-on', j === n)); $$('.dots button', box).forEach((d, j) => d.classList.toggle('is-on', j === n)); };
-    const start = () => { clearInterval(box._t); if (!reduced) box._t = setInterval(() => go(n + 1), ms); };
+    // une image animée (nom en -anim) reste plus longtemps à l'écran pour être vue en entier
+    const start = () => { clearTimeout(box._t); if (!reduced) box._t = setTimeout(() => { go(n + 1); start(); }, /-anim\./.test(list[n]) ? 9000 : ms); };
     $$('.dots button', box).forEach((d, j) => d.addEventListener('click', () => { go(j); start(); }));
     start();
   };
@@ -142,7 +143,7 @@
     if (pv._list !== pics(p).join('|')) slideshow(pv, pics(p), '', 1100);
     if (!pv.classList.contains('on')) { px = tx; py = ty; pv.classList.add('on'); if (!raf) raf = requestAnimationFrame(follow); }
   });
-  rows.addEventListener('mouseleave', () => { pv.classList.remove('on'); clearInterval(pv._t); pv._list = ''; });
+  rows.addEventListener('mouseleave', () => { pv.classList.remove('on'); clearTimeout(pv._t); pv._list = ''; });
   addEventListener('mousemove', e => { tx = e.clientX + 190; ty = e.clientY; }, { passive: true });
   addEventListener('scroll', () => pv.classList.remove('on'), { passive: true });
   // précharge les images au survol de la liste
@@ -226,10 +227,14 @@
   const L = $$('span', big).map(el => ({ el, y: 0, v: 0, r: 0, vr: 0, x: 0, line: 0 }));
   // chaque lettre porte le dégradé, recalé sur sa position (offset* : insensible aux transformations en cours)
   const fitGrad = () => {
-    const W = big.offsetWidth, H = big.offsetHeight;
-    L.forEach(l => {
-      const s = l.el; l.x = s.offsetLeft - big.offsetLeft + s.offsetWidth / 2; l.line = s.offsetTop - big.offsetTop + s.offsetHeight / 2;
-      s.style.backgroundSize = `${W}px ${H}px`; s.style.backgroundPosition = `${big.offsetLeft - s.offsetLeft}px ${big.offsetTop - s.offsetTop}px`;
+    // mesure sans les transformations en cours (lettres soulevées), puis on les remet
+    const saved = L.map(l => l.el.style.transform); L.forEach(l => { l.el.style.transform = 'none'; });
+    const B = big.getBoundingClientRect();
+    L.forEach((l, k) => {
+      const r = l.el.getBoundingClientRect();
+      l.x = r.left - B.left + r.width / 2; l.line = r.top - B.top + r.height / 2; l.h = r.height;
+      l.el.style.backgroundSize = `${B.width}px ${B.height}px`; l.el.style.backgroundPosition = `${B.left - r.left}px ${B.top - r.top}px`;
+      l.el.style.transform = saved[k];
     });
   };
   fitGrad(); addEventListener('resize', fitGrad); if (document.fonts) document.fonts.ready.then(fitGrad);
@@ -243,7 +248,7 @@
       let ty = 0, tr = 0;
       if (!still && (enterT === null || t - enterT < k * 38)) ty = 90;
       else if (mx !== null && !still) {
-        const dx = mx - l.x, near = Math.abs(my - l.line) < l.el.offsetHeight * .8, w = near ? Math.exp(-(dx * dx) / 9000) : 0;
+        const dx = mx - l.x, near = Math.abs(my - l.line) < l.h * .55, w = near ? Math.exp(-(dx * dx) / 9000) : 0;
         ty = -26 * w; tr = Math.max(-8, Math.min(8, -dx / 14)) * w;
       }
       l.v = (l.v + (ty - l.y) * .14) * .74; l.y += l.v;
