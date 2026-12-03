@@ -98,7 +98,9 @@
     const k = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
     const cover = (g, filter = 'none') => { g.filter = filter; g.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); g.filter = 'none'; };
     const [D, dx] = mk(); // version tramée de l'image
-    const hex = s.dataset.tint || '#b9a8ff', tr = parseInt(hex.slice(1, 3), 16), tg = parseInt(hex.slice(3, 5), 16), tb = parseInt(hex.slice(5, 7), 16);
+    // teinte adoucie (60 %) pour que la trame reste discrète
+    const t0 = s.dataset.tint || '#b9a8ff', dim = v => Math.round(parseInt(v, 16) * .6), tr = dim(t0.slice(1, 3)), tg = dim(t0.slice(3, 5)), tb = dim(t0.slice(5, 7));
+    const hex = `rgb(${tr},${tg},${tb})`;
     try {
       // 1er choix : on lit les pixels ; trame d'une seule teinte (précalculée dans data-tint)
       const [o, ox] = mk(); cover(ox);
@@ -138,7 +140,7 @@
     const r = s.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, wide = vw >= 768;
     // zone visible = sous l'en-tête fixe : on centre l'ellipse dessus pour un fondu égal en haut et en bas
     const top = HEAD ? HEAD.getBoundingClientRect().bottom : 0, vis = vh - top;
-    const ax = wide ? .7 * vw : .3 * vis, ay = wide ? .4 * vis : .3 * vis, spread = wide ? .4 : .7;
+    const ax = wide ? .85 * vw : .36 * vis, ay = wide ? .5 * vis : .36 * vis, spread = wide ? .3 : .5;
     const x0 = (r.left - vw / 2) / ax, y0 = (r.top - (top + vis / 2)) / ay;
     // décalage pour que chaque pixel tombe pile sur la grille de l'écran (pas de pixels flous ou inégaux)
     const sx = Math.round(r.left * DPR) / DPR - r.left, sy = Math.round(r.top * DPR) / DPR - r.top, snap = `translate(${sx.toFixed(3)}px,${sy.toFixed(3)}px)`;
