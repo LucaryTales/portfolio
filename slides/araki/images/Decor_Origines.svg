@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1394 782">
+  <defs>
+    <pattern id="points" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1" fill="#211628" opacity=".13" />
+    </pattern>
+  </defs>
+  <rect width="1394" height="782" fill="url(#points)" />
+  <circle cx="230" cy="385" r="308.5" fill="#ecd95f" stroke="#211626" stroke-width="3" />
+</svg>

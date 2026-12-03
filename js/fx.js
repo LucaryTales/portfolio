@@ -1,0 +1,254 @@
+// Effets visuels : jeu de la vie (contact) et pixels tramés sur les images de la galerie
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+
+  /* ---------- Jeu de la vie de Conway, en fond de la section contact ---------- */
+  const sec = document.querySelector('.contact');
+  if (sec) {
+    const cv = document.createElement('canvas');
+    cv.className = 'life'; cv.setAttribute('aria-hidden', 'true');
+    sec.prepend(cv);
+    const cx = cv.getContext('2d'), C = 12;
+    let cols = 0, rows = 0, grid, age, heat, fade, W = 0, H = 0, run = false, last = 0;
+    const idx = (x, y) => ((y + rows) % rows) * cols + ((x + cols) % cols);
+    const seed = d => { for (let i = 0; i < grid.length; i++) if (Math.random() < d) grid[i] = 1; };
+    const glider = (x, y) => {
+      const f = Math.random() < .5 ? 1 : -1, g = Math.random() < .5 ? 1 : -1;
+      [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(([a, b]) => { grid[idx(x + a * f, y + b * g)] = 1; });
+    };
+    const resize = () => {
+      // le canvas déborde de la colonne centrale pour couvrir toute la largeur de la fenêtre
+      const r = sec.getBoundingClientRect(); W = document.documentElement.clientWidth; H = r.height;
+      cv.style.left = -r.left + 'px'; cv.style.width = W + 'px';
+      cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(W / C); rows = Math.ceil(H / C);
+      grid = new Uint8Array(cols * rows); age = new Uint8Array(cols * rows); heat = new Float32Array(cols * rows);
+      // fondu sur les bords et centre adouci, calculé une fois par case (bien moins coûteux qu'un masque CSS redessiné à chaque image)
+      fade = new Float32Array(cols * rows);
+      const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const nx = (x + .5) * C / W, ny = (y + .5) * C / H, d = Math.hypot((nx - .5) / .42, (ny - .58) / .58);
+        const mid = d < .6 ? .1 + .25 * d / .6 : .35 + .65 * Math.min(1, (d - .6) / .4);
+        fade[y * cols + x] = ss(0, .32, ny) * ss(1, .7, ny) * ss(0, .22, nx) * ss(1, .78, nx) * mid;
+      }
+      seed(.16);
+    };
+    const step = () => {
+      const next = new Uint8Array(grid.length); let pop = 0;
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        let n = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) n += grid[idx(x + dx, y + dy)];
+        const i = y * cols + x, a = grid[i];
+        if (a ? n === 2 || n === 3 : n === 3) { next[i] = 1; age[i] = a ? Math.min(age[i] + 1, 255) : 0; pop++; }
+      }
+      grid = next;
+      // population trop faible : on relance quelques planeurs pour que ça vive toujours
+      if (pop < cols * rows * .02) for (let k = 0; k < 6; k++) glider(Math.random() * cols | 0, Math.random() * rows | 0);
+    };
+    // chaque cellule grandit à la naissance et rétrécit en mourant : pas de clignotement sec
+    const PAL = [[94, 231, 255], [176, 108, 255], [109, 91, 255]];
+    const COL = PAL.map(([r, g, b]) => `rgb(${r},${g},${b})`);
+    let prevT = 0;
+    const render = t => {
+      // vitesse indépendante de la fréquence d'affichage (60, 120 ou 144 Hz)
+      const k = Math.min(3, prevT ? (t - prevT) / 16.7 : 1); prevT = t || 0;
+      const up = 1 - Math.pow(1 - .09, k), down = 1 - Math.pow(1 - .045, k);
+      cx.clearRect(0, 0, W, H);
+      let cur = -1;
+      for (let i = 0; i < grid.length; i++) {
+        heat[i] += ((grid[i] ? 1 : 0) - heat[i]) * (grid[i] ? up : down);
+        const v = heat[i], a = v * fade[i];
+        if (a < .02) continue;
+        const x = (i % cols) * C + C / 2, y = (i / cols | 0) * C + C / 2, s = (C - 3) * (.35 + .65 * v);
+        const p = age[i] < 3 ? 0 : age[i] < 10 ? 1 : 2;
+        if (p !== cur) { cx.fillStyle = COL[p]; cur = p; }
+        cx.globalAlpha = a; cx.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+      cx.globalAlpha = 1;
+    };
+    const loop = t => {
+      if (!run) return;
+      if (t - last > 280) { step(); last = t; }
+      render(t); requestAnimationFrame(loop);
+    };
+    resize(); render();
+    new ResizeObserver(() => { const r = sec.getBoundingClientRect(); if (Math.abs(document.documentElement.clientWidth - W) > 2 || Math.abs(r.height - H) > 40) { resize(); render(); } }).observe(sec);
+    if (!reduced) new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) { prevT = 0; requestAnimationFrame(loop); } }).observe(sec);
+    // le curseur sème des cellules, un clic lance des planeurs
+    let prev = -1;
+    sec.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / C | 0, y = (e.clientY - r.top) / C | 0;
+      if (idx(x, y) === prev) return; prev = idx(x, y); // seulement quand le curseur change de case
+      for (let k = 0; k < 2; k++) { const i = idx(x + (Math.random() * 3 | 0) - 1, y + (Math.random() * 3 | 0) - 1); grid[i] = 1; age[i] = 0; }
+    });
+    sec.addEventListener('click', e => {
+      if (e.target.closest('a, button')) return;
+      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / C | 0, y = (e.clientY - r.top) / C | 0;
+      for (let k = 0; k < 4; k++) glider(x + (Math.random() * 10 | 0) - 5, y + (Math.random() * 10 | 0) - 5);
+    });
+  }
+
+  /* ---------- Trame de pixels sur les images de la galerie ----------
+     L'image est nette au centre de l'écran ; vers les bords et les coins, elle est remplacée
+     par sa version tramée (matrice de Bayer 4x4, pixels de 2 px, teinte tirée de l'image).
+     Le contour suit une ellipse centrée sur l'écran, rendue irrégulière par du bruit. */
+  // pixels de 2 px environ, calés sur un nombre entier de pixels physiques de l'écran
+  const DPR = devicePixelRatio || 1, PX = Math.max(1, Math.round(2 * DPR)) / DPR;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+  const DARK = 0xff1a0607; // #07061a en ABGR (ordre des octets d'ImageData)
+  const shots = [...document.querySelectorAll('.shot')];
+  const live = new Set();
+  const init = s => {
+    const img = s.querySelector('img');
+    if (!s.offsetWidth || !img.complete || !img.naturalWidth) return false;
+    s._px?.cv.remove();
+    const cols = Math.ceil(s.offsetWidth / PX), rows = Math.ceil(s.offsetHeight / PX);
+    const cv = document.createElement('canvas');
+    cv.className = 'px'; cv.setAttribute('aria-hidden', 'true');
+    cv.width = cols; cv.height = rows; cv.style.width = cols * PX + 'px'; cv.style.height = rows * PX + 'px';
+    img.after(cv);
+    // image réduite à la grille de pixels, même cadrage qu'object-fit: cover
+    const mk = () => { const c = document.createElement('canvas'); c.width = cols; c.height = rows; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+    const k = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
+    const cover = (g, filter = 'none') => { g.filter = filter; g.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); g.filter = 'none'; };
+    const [D, dx] = mk(); // version tramée de l'image
+    // teinte adoucie (80 %) pour que la trame reste discrète
+    const t0 = s.dataset.tint || '#b9a8ff', dim = v => Math.round(parseInt(v, 16) * .8), tr = dim(t0.slice(1, 3)), tg = dim(t0.slice(3, 5)), tb = dim(t0.slice(5, 7));
+    const hex = `rgb(${tr},${tg},${tb})`;
+    try {
+      // 1er choix : on lit les pixels ; trame d'une seule teinte (précalculée dans data-tint)
+      const [o, ox] = mk(); cover(ox);
+      const px = ox.getImageData(0, 0, cols, rows).data;
+      const tint = 0xff000000 | tb << 16 | tg << 8 | tr;
+      const out = dx.createImageData(cols, rows), buf = new Uint32Array(out.data.buffer);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const i = y * cols + x, lum = (px[i * 4] * .2126 + px[i * 4 + 1] * .7152 + px[i * 4 + 2] * .0722) / 255;
+        buf[i] = lum > BAYER[(y % 4) * 4 + x % 4] ? tint : DARK;
+      }
+      dx.putImageData(out, 0, 0);
+    } catch {
+      // page ouverte en file:// : lecture des pixels interdite, on trame par compositions de canvas
+      const [B, bx] = mk(), bi = bx.createImageData(cols, rows), bb = new Uint32Array(bi.data.buffer);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const v = Math.round((1 - BAYER[(y % 4) * 4 + x % 4]) * 255); bb[y * cols + x] = 0xff000000 | v << 16 | v << 8 | v; }
+      bx.putImageData(bi, 0, 0);
+      const [M, mx] = mk();
+      cover(mx, 'grayscale(1)');                                   // luminance
+      mx.globalCompositeOperation = 'lighter'; mx.drawImage(B, 0, 0); // + (1 - seuil) : vaut 1 pile si lum > seuil
+      mx.globalCompositeOperation = 'difference'; mx.fillStyle = '#fff'; mx.fillRect(0, 0, cols, rows); // allumé -> 0
+      const [M2, m2] = mk();
+      m2.filter = 'brightness(400)'; m2.drawImage(M, 0, 0); m2.filter = 'none';                         // éteint -> 1
+      m2.globalCompositeOperation = 'difference'; m2.fillStyle = '#fff'; m2.fillRect(0, 0, cols, rows); // allumé = blanc
+      dx.fillStyle = hex; dx.fillRect(0, 0, cols, rows);
+      dx.globalCompositeOperation = 'multiply'; dx.drawImage(M2, 0, 0);
+      dx.globalCompositeOperation = 'lighter'; dx.fillStyle = '#07061a'; dx.fillRect(0, 0, cols, rows);
+      dx.globalCompositeOperation = 'source-over';
+    }
+    const [Mk, mkx] = mk(), mask = mkx.createImageData(cols, rows);
+    s._px = { cv, cx: cv.getContext('2d'), D, Mk, mkx, mask, buf: new Uint32Array(mask.data.buffer), noise: Float32Array.from({ length: cols * rows }, Math.random), cols, rows, open: s._px?.open || 1, hover: s._px?.hover || false };
+    return true;
+  };
+  // à chaque image : masque elliptique (nos propres données), appliqué à la version tramée
+  const HEAD = document.querySelector('.site-header');
+  const paint = s => {
+    const st = s._px, { cols, rows, buf, noise, cx } = st;
+    const r = s.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, wide = vw >= 768;
+    // zone visible = sous l'en-tête fixe : on centre l'ellipse dessus pour un fondu égal en haut et en bas
+    const top = HEAD ? HEAD.getBoundingClientRect().bottom : 0, vis = vh - top;
+    const ax = wide ? .76 * vw : .32 * vis, ay = wide ? .43 * vis : .32 * vis, spread = wide ? .35 : .6;
+    const x0 = (r.left - vw / 2) / ax, y0 = (r.top - (top + vis / 2)) / ay;
+    // décalage pour que chaque pixel tombe pile sur la grille de l'écran (pas de pixels flous ou inégaux)
+    const sx = Math.round(r.left * DPR) / DPR - r.left, sy = Math.round(r.top * DPR) / DPR - r.top, snap = `translate(${sx.toFixed(3)}px,${sy.toFixed(3)}px)`;
+    if (st.snap !== snap) { st.cv.style.transform = snap; st.snap = snap; }
+    for (let y = 0; y < rows; y++) {
+      const dy = y0 + y * PX / ay, dy2 = dy * dy;
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x, dx = x0 + x * PX / ax;
+        // opacité progressive : les pixels apparaissent transparents puis s'affirment vers le bord de l'écran
+        const over = Math.sqrt(dx * dx + dy2) - st.open * (1 + noise[i] * spread);
+        buf[i] = over > 0 ? ((Math.min(1, .3 + over * 2.2) * 255 | 0) << 24 | 0xffffff) >>> 0 : 0;
+      }
+    }
+    st.mkx.putImageData(st.mask, 0, 0);
+    cx.clearRect(0, 0, cols, rows);
+    cx.drawImage(st.D, 0, 0);
+    cx.globalCompositeOperation = 'destination-in'; cx.drawImage(st.Mk, 0, 0);
+    cx.globalCompositeOperation = 'source-over';
+  };
+  let raf = 0;
+  const tick = () => {
+    raf = 0; let anim = false;
+    for (const s of live) {
+      const st = s._px; if (!st) continue;
+      const target = st.hover ? 2.2 : 1;
+      st.open += (target - st.open) * (reduced ? 1 : .12);
+      if (Math.abs(target - st.open) > .003) anim = true; else st.open = target;
+      paint(s);
+    }
+    if (anim) raf = requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', wake);
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const s = e.target;
+    if (e.isIntersecting && (s._px || init(s))) live.add(s); else live.delete(s);
+    wake();
+  }), { rootMargin: '50px' });
+  const hov = (s, on) => () => { if (s._px) { s._px.hover = on; wake(); } };
+  shots.forEach(s => {
+    const img = s.querySelector('img');
+    if (!img.complete) img.addEventListener('load', () => { io.unobserve(s); io.observe(s); }, { once: true });
+    io.observe(s);
+    s.addEventListener('pointerenter', hov(s, true)); s.addEventListener('pointerleave', hov(s, false));
+    s.addEventListener('focus', hov(s, true)); s.addEventListener('blur', hov(s, false));
+  });
+  // onglets de la galerie ou redimensionnement : on refait la trame à la bonne taille
+  const ro = new ResizeObserver(es => es.forEach(e => {
+    const s = e.target, w = e.contentRect.width;
+    if (w && (!s._px || Math.abs(Math.ceil(s.offsetWidth / PX) - s._px.cols) > 1) && init(s)) { io.unobserve(s); io.observe(s); }
+  }));
+  shots.forEach(s => ro.observe(s));
+
+  /* ---------- Bandeaux d'outils : défilement continu, ralenti au survol, lancer à la main ---------- */
+  document.querySelectorAll('.marquee').forEach(mq => {
+    const track = mq.querySelector('.track'), items = [...track.children];
+    const dir = mq.classList.contains('rev') ? 1 : -1, BASE = .45 * dir; // px par image
+    const firstDup = items.find(el => el.getAttribute('aria-hidden') === 'true');
+    let loop = 0, x = 0, v = reduced ? 0 : BASE, hover = false, drag = null, lastX = 0, lastT = 0, fling = 0, run = false;
+    const measure = () => { loop = firstDup ? firstDup.offsetLeft - items[0].offsetLeft : track.scrollWidth / 2; };
+    const wrap = () => { if (loop) { x %= loop; if (x > 0) x -= loop; } };
+    const frame = () => {
+      if (!run) return;
+      if (!drag) {
+        // la vitesse rejoint sa cible en douceur : arrêt progressif au survol, élan qui s'use après un lancer
+        const target = reduced ? 0 : hover ? 0 : BASE;
+        v += (target - v) * (Math.abs(v - target) > 2 ? .035 : .06);
+        x += v;
+      }
+      wrap(); track.style.transform = `translate3d(${x}px,0,0)`;
+      requestAnimationFrame(frame);
+    };
+    measure(); addEventListener('resize', measure); if (document.fonts) document.fonts.ready.then(measure);
+    new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) requestAnimationFrame(frame); }).observe(mq);
+    mq.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+    mq.addEventListener('pointerleave', () => { hover = false; });
+    mq.addEventListener('pointerdown', e => {
+      drag = e.clientX; lastX = e.clientX; lastT = performance.now(); fling = 0;
+      try { mq.setPointerCapture(e.pointerId); } catch {} mq.classList.add('is-drag');
+    });
+    mq.addEventListener('pointermove', e => {
+      if (drag === null) return;
+      const now = performance.now(), dx = e.clientX - lastX, dt = Math.max(now - lastT, 8);
+      x += dx; fling = fling * .4 + dx * (16.7 / dt) * .6; lastX = e.clientX; lastT = now;
+    });
+    const release = () => {
+      if (drag === null) return;
+      drag = null; mq.classList.remove('is-drag');
+      // relâché à l'arrêt : pas d'élan ; sinon on garde la vitesse du geste (plafonnée)
+      v = performance.now() - lastT > 90 ? 0 : Math.max(-60, Math.min(60, fling));
+    };
+    mq.addEventListener('pointerup', release);
+    mq.addEventListener('pointercancel', release);
+  });
+})();

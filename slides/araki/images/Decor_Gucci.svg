@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1394 782">
+  <defs>
+    <linearGradient id="ruban">
+      <stop offset="32%" stop-color="#245947" />
+      <stop offset="32%" stop-color="#a72b40" />
+      <stop offset="68%" stop-color="#a72b40" />
+      <stop offset="68%" stop-color="#245947" />
+    </linearGradient>
+  </defs>
+  <rect x="1239" width="100" height="782" fill="url(#ruban)" opacity=".18" />
+</svg>

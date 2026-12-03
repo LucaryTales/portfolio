@@ -1,588 +1,339 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" class="has-navbar-fixed-top has-navbar-fixed-bottom">
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light">
-    <title>Lee-Loup Robert - Portfolio</title>
-    <meta name="description" content="Portfolio of Lee-Loup Robert, multimedia student in Lannion, France: front-end developer, professional Minecraft builder and passionate creative.">
-
-    <link rel="alternate" hreflang="fr" href="index.html">
-    <link rel="alternate" hreflang="en" href="en.html">
-    <link rel="stylesheet" href="FontAwesome/css/all.min.css">
-    <link rel="stylesheet" href="bulma.css">
-    <link rel="stylesheet" href="styles.css">
-    <script src="scripts.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07061a">
+  <title>Lee-Loup Robert · Game designer, video editor & builder</title>
+  <meta name="description" content="Portfolio of Lee-Loup Robert, multimedia student (BUT MMI) in Lannion, France: game and level design, professional Minecraft builder, video editing, voice acting and front-end development.">
+  <meta property="og:title" content="Lee-Loup Robert · Portfolio">
+  <meta property="og:description" content="Game & level design, video editing, voice acting, design and web.">
+  <meta property="og:image" content="media/photos/builds.webp">
+  <link rel="alternate" hreflang="fr" href="index.html">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%236d5bff'/%3E%3Cstop offset='1' stop-color='%235ee7ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2 29 9v14l-13 7-13-7V9z' fill='%2307061a' stroke='url(%23g)' stroke-width='2'/%3E%3Cpath d='M3 9l13 7 13-7M16 16v14' fill='none' stroke='url(%23g)' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&icon_names=3d_rotation,arrow_back,arrow_downward,arrow_forward,arrow_upward,check,close,north_east&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-    <!-- NAVBAR -->
-        <nav class="navbar is-fixed-top pt-1" aria-label="Main navigation">
-            <div class="navbar-brand">
-                <!-- Language switch (mobile) -->
-                <a class="button is-dark is-outlined is-rounded is-small lang-switch is-hidden-desktop" href="index.html" hreflang="fr" lang="fr" aria-label="Passer en français">
-                    <span class="icon"><i class="fas fa-globe" aria-hidden="true"></i></span>
-                    <span>FR</span>
-                </a>
-
-                <a role="button" class="navbar-burger" aria-label="Open menu" aria-expanded="false"
-                    data-target="navbar-main">
-                    <span aria-hidden="true"></span>
-                    <span aria-hidden="true"></span>
-                    <span aria-hidden="true"></span>
-                    <span aria-hidden="true"></span>
-                </a>
-            </div>
-
-            <div id="navbar-main" class="navbar-menu">
-                <div class="navbar-start scroll-behavior-smooth">
-
-                    <a class="image is-48x48 ml-3 mr-1 mt-1" href="#hero">
-                    <img class="is-rounded" src="media/images/navpp.webp" alt="Back to top"/>
-                    </a>
-
-                    <a class="navbar-item" href="#bio">
-                        About
-                    </a>
-
-                    <a class="navbar-item" href="#competences">
-                        Skills
-                    </a>
-
-                    <a class="navbar-item" href="#projets">
-                        Projects
-                    </a>
-                </div>
-
-                <div class="navbar-end">
-                    <div class="navbar-item">
-                        <div class="buttons">
-                            <button id="themeToggle" class="button is-ghost is-rounded mr-2" aria-label="Toggle dark mode">
-                                <span class="icon is-medium">
-                                    <i class="fas fa-moon fa-lg" aria-hidden="true"></i>
-                                </span>
-                            </button>
-                            <a class="button
-                                    is-dark
-                                    is-outlined
-                                    is-rounded" href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">
-
-                                <span>Resume</span>
-                                <span class="icon">
-                                    <i class="fas fa-download" aria-hidden="true"></i>
-                                </span>
-                            </a>
-                            <a class="button
-                                    is-dark
-                                    is-outlined
-                                    is-rounded" href="#contacts">
-
-                                <span>Contact</span>
-                                <span class="icon">
-                                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
-                                </span>
-                            </a>
-                            <!-- Language switch (desktop) -->
-                            <a class="button is-dark is-rounded lang-switch is-hidden-touch" href="index.html" hreflang="fr" lang="fr" aria-label="Passer en français" title="Version française">
-                                <span class="icon"><i class="fas fa-globe" aria-hidden="true"></i></span>
-                                <span>FR</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <!-- HERO -->
-        <section id="hero">
-            <div class="container pt-6 my-6 is-flex is-justify-content-center">
-                <div id="heroWrapper" class="hero-wrapper">
-
-
-                    <!-- PHOTO -->
-                    <figure class="image hero-photo">
-                        <img src="media/images/heroprincipal.webp" alt="Portrait of Lee-Loup Robert" fetchpriority="high">
-                    </figure>
-                </div>
-            </div>
-
-            <!-- Title -->
-            <div class="is-flex is-align-items-center is-justify-content-center mb-4">
-                <div class="is-flex is-flex-direction-column is-align-items-center mr-4">
-                    <img src="media/images/icons/sparkles.svg" alt="" aria-hidden="true" class="title-deco is-small">
-                    <img src="media/images/icons/stars.svg" alt=""    aria-hidden="true" class="title-deco is-large">
-                </div>
-
-                <h1 class="title is-3-mobile is-2-tablet mb-0">Lee-Loup Robert</h1>
-
-                <div class="is-flex is-flex-direction-column is-align-items-center ml-4">
-                    <img src="media/images/icons/stars.svg" alt=""    aria-hidden="true" class="title-deco is-large">
-                    <img src="media/images/icons/sparkles.svg" alt="" aria-hidden="true" class="title-deco is-small">
-                </div>
-            </div>
-                            
-
-            <!-- TEXT -->
-            <p class="has-text-centered is-size-5 px-4 mb-6 reveal">
-                I'm a multimedia student (BUT MMI) in Lannion, France, and a creative all-rounder with a passion for
-                game design, drawing and video. Freelancer, professional Minecraft builder, front-end developer and
-                amateur voice actor, I design experiences that blend aesthetics and technique.
-                Curious, independent and always all-in on what I do: welcome to my portfolio!
-            </p>
-
-            <!-- BUTTON -->
-            <div class="is-flex is-justify-content-center mt-5 reveal">
-                <a class="button is-dark is-italic is-rounded is-size-5" href="#bio">
-                    <span>Shall we go on?</span>
-                </a>
-            </div>
-        </section>
-        
-        <!-- PROJECTS LIST -->
-        <section class="section is-hidden-mobile" id="projects-carousel" aria-label="Project overview">
-            <div class="carousel-wrapper" id="carouselWrapper">
-                <div class="carousel-track" id="carouselTrack">
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/events.webp" alt="Gaming event on Minecraft"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Online Event Management</p>
-                            <p class="subtitle is-6">100+ players on Minecraft</p>
-                            <p class="is-size-6">End-to-end organization of multiplayer events: level design of the challenges, technical team coordination and live support for participants.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/builds.webp" alt="Minecraft build made as a freelancer"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Freelance Work</p>
-                            <p class="subtitle is-6">Level design & custom commissions</p>
-                            <p class="is-size-6">Immersive 3D sets built to order for content creators and servers, handling the whole client relationship and invoicing myself.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/doublage.webp" alt="Amateur voice acting"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Voice Acting</p>
-                            <p class="subtitle is-6">Audio dramas and animated characters</p>
-                            <p class="is-size-6">Amateur dubbing projects: recording, audio mixing and lip-sync in DaVinci Resolve.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/lastnight.webp" alt="Short film Last Night"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Short Film</p>
-                            <p class="subtitle is-6">Last Night</p>
-                            <p class="is-size-6">Full video production (script, shooting and editing in DaVinci Resolve) of a road safety awareness film.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/montagevideo.webp" alt="Video post-production"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Video Editing & Strategy</p>
-                            <p class="subtitle is-6">Post-production for a content creator</p>
-                            <p class="is-size-6">Scripting, shot breakdown and editing in DaVinci Resolve as part of a major YouTuber's team. Ongoing project.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/pokedex.webp" alt="Pokédex website"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Website</p>
-                            <p class="subtitle is-6">The responsive Pokédex</p>
-                            <p class="is-size-6">Design of a 3-page web app with Bulma and Figma, from wireframes to the final front-end build.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/affiche_alwestfest.webp" alt="A L'West Fest poster"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Poster Design</p>
-                            <p class="subtitle is-6">A L'West Fest</p>
-                            <p class="is-size-6">A poster blending photography and digital illustration for large-format print, the visual cornerstone of the whole campaign.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/podcast.webp" alt="Live radio show"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Live Radio Show</p>
-                            <p class="subtitle is-6">Artificial intelligence vs. art</p>
-                            <p class="is-size-6">Hosted a live radio debate on AI and art, keeping the show on time down to the second.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/audit_marque.webp" alt="Brand audit"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Digital Audit</p>
-                            <p class="subtitle is-6">Rethinking Édicolor's communication</p>
-                            <p class="is-size-6">Full website review (technical errors, usability, accessibility) with strategic recommendations and a competitor benchmark.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/serious_game_battimix.webp" alt="Business simulation serious game"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Business Simulation</p>
-                            <p class="subtitle is-6">A strategic serious game</p>
-                            <p class="is-size-6">Ran a virtual company in a team of 5 on a competitive market. My team finished first in sales.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/infographie.webp" alt="Roche-Jagu infographic"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Science Infographic</p>
-                            <p class="subtitle is-6">Biodiversity of La Roche-Jagu</p>
-                            <p class="is-size-6">Turned scientific data on coastal marshes into an educational visual made with Affinity.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/audit_alwestfest.webp" alt="MMI festival communication audit"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Communication Plan</p>
-                            <p class="subtitle is-6">The MMI Festival</p>
-                            <p class="is-size-6">Complete communication strategy for a student festival: visual identity, brand guidelines, press releases and sponsor outreach.</p>
-                        </div>
-                    </div>
-
-                    <div class="project-card card">
-                        <div class="card-image"><figure class="image is-16by9"><img src="media/photos/affiche_cavan.webp" alt="Place marketing poster for Cavan"></figure></div>
-                        <div class="card-content">
-                            <p class="title is-5">Marketing Strategy</p>
-                            <p class="subtitle is-6">Promoting a town</p>
-                            <p class="is-size-6">A place marketing plan pitched to the mayor and local councillors to attract tourists and showcase the town's assets.</p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- BIO -->
-        <section id="bio" class="section">
-            <!-- BLOCK 1 -->
-            <div class="is-flex is-flex-wrap-wrap is-justify-content-center is-align-items-center flex-gap-2 reveal">
-                <div class="max-width-700">
-                    <h2 class="title is-3">Hi, I'm Lee-Loup!</h2>
-                    <p>
-                        I love video games, art, voice acting, sports and tech, and I keep picking up
-                        new interests to broaden my horizons. Always curious, I enjoy exploring new
-                        fields and pushing myself further with every project. If you're looking for a
-                        committed, creative and versatile teammate, I'm probably the one you need!
-                    </p>
-                </div>
-                <div class="bio-stack">
-                    <img class="bio-img bio-img--back"   src="media/photos/bio/photo1.webp" alt="Photo de Lee-Loup" loading="lazy">
-                    <img class="bio-img bio-img--front"  src="media/photos/bio/photo2.webp" alt="Photo de Lee-Loup" loading="lazy">
-                    <img class="bio-img bio-img--back2"  src="media/photos/bio/photo3.webp" alt="Photo de Lee-Loup" loading="lazy">
-                </div>
-            </div>
-
-            <!-- BLOCK 2 -->
-            <div class="is-flex is-flex-wrap-wrap is-justify-content-center is-align-items-center flex-gap-2 bio-row-reverse reveal">
-                <div class="max-width-700">
-                    <h2 class="title is-3">Still interested?</h2>
-                    <p>
-                        Really? Awesome! So... who am I? A huge fan of video games and pop culture, of course!
-                        I could talk about it for hours...
-                        But what drives me most is game design: putting myself in the players' shoes and
-                        thinking through every detail to create a truly immersive experience. For several
-                        years now, I've been working as a freelance professional Minecraft builder, teaming up with
-                        content creators, servers and individuals to create maps and sets, sometimes
-                        for events, sometimes just for fun. I always give it my all
-                        to deliver the best possible result!
-                    </p>
-                </div>
-                <div class="bio-stack">
-                    <img class="bio-img bio-img--back"   src="media/photos/bio/islands.webp" alt="Minecraft build of floating islands in the clouds" loading="lazy">
-                    <img class="bio-img bio-img--front"  src="media/photos/bio/museum.webp" alt="Minecraft build of a huge museum" loading="lazy">
-                    <img class="bio-img bio-img--back2"  src="media/photos/bio/dungeon.webp" alt="Minecraft build of a dungeon entrance in the forest" loading="lazy">
-                </div>
-            </div>
-
-            <!-- BLOCK 3 -->
-            <div class="is-flex is-flex-wrap-wrap is-justify-content-center is-align-items-center flex-gap-2 reveal">
-                <div class="max-width-700">
-                    <h2 class="title is-3">A true creative!</h2>
-                    <p>
-                        That's right, drawing is another of my big hobbies: I can easily spend ten hours
-                        on it without a break, always with a keen eye for detail.
-                        I draw a lot of inspiration from fantasy worlds to bring my characters to life.
-                        So if you're looking for someone who can imagine and create with passion to bring
-                        your projects to life, why not get in touch?
-                    </p>
-                </div>
-                <div class="bio-stack">
-                    <img class="bio-img bio-img--back"   src="media/photos/bio/drakeros.webp" alt="Dessin d'un dragon bleu aux ailes jaunes" loading="lazy">
-                    <img class="bio-img bio-img--front"  src="media/photos/bio/marshadow.webp" alt="Drawing of the Pokémon Marshadow in a forest at night" loading="lazy">
-                    <img class="bio-img bio-img--back2"  src="media/photos/bio/grizzelfutur.webp" alt="Drawing of a red lizardfolk" loading="lazy">
-                </div>
-            </div>
-        </section>
-
-        <!-- STUDIES CARDS -->
-        <section id="studies" class="section">
-            <div class="container">
-                <h2 class="title is-3">Education</h2>
-                <div class="columns is-gap-5">
-
-                    <!-- CARD 1, BUT MMI -->
-                    <div class="column is-flex reveal">
-                        <div class="box w-full">
-                            <div class="tags are-medium pb-2">
-                                <span class="tag is-dark">BUT MMI</span>
-                                <span class="tag is-dark">2025 - Present</span>
-                            </div>
-                            <h3 class="title is-3 mb-4">BUT MMI, IUT de Lannion</h3>
-                            <p class="pb-4 max-width-500">
-                                I'm currently in the first year of a three-year Bachelor of Technology in
-                                Multimedia and Internet (BUT MMI) at the IUT de Lannion, a multidisciplinary
-                                program that is exactly what I was looking for.
-                            </p>
-                            <p class="pb-6 max-width-500">
-                                There I'm building skills in full-stack web development, digital communication
-                                strategy and video production. What I enjoy most is the focus on UX/UI and
-                                multimedia project management: fields that tie in directly with my passion for
-                                game design and creating immersive experiences.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- CARD 2, Bac STI2D -->
-                    <div class="column is-flex reveal">
-                        <div class="box w-full">
-                            <div class="tags are-medium pb-2">
-                                <span class="tag is-dark">Bac STI2D</span>
-                                <span class="tag is-dark">2022 - 2025</span>
-                            </div>
-                            <h3 class="title is-3 mb-4">Bac STI2D, Lycée Colbert, Lorient</h3>
-                            <p class="pb-4 max-width-500">
-                                I earned my French baccalaureate in Science and Technology for Industry and
-                                Sustainable Development (STI2D), majoring in Information and Digital Systems (SIN),
-                                at Lycée Colbert in Lorient in 2025.
-                            </p>
-                            <p class="pb-6 max-width-500">
-                                This track gave me solid foundations in algorithms, networking and the design of
-                                sustainable technological solutions. That's where I truly fell in love with
-                                digital technology in all its forms, and began to understand the logic behind
-                                the systems I now use every day in my projects.
-                            </p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- SKILLS -->
-        <section id="competences" class="section">
-
-            <!-- Title -->
-                <div class="is-flex is-align-items-center is-justify-content-center">
-                    <div class="is-flex is-flex-direction-column is-align-items-center mr-4">
-                        <img src="media/images/icons/sparkles.svg" alt="" aria-hidden="true" class="title-deco is-small">
-                        <img src="media/images/icons/stars.svg" alt=""    aria-hidden="true" class="title-deco is-large">
-                    </div>
-
-                    <h2 class="title is-2">My Skills</h2>
-
-                    <div class="is-flex is-flex-direction-column is-align-items-center ml-4">
-                        <img src="media/images/icons/stars.svg" alt=""    aria-hidden="true" class="title-deco is-large">
-                        <img src="media/images/icons/sparkles.svg" alt="" aria-hidden="true" class="title-deco is-small">
-                    </div>
-                </div>
-
-            <div class="row-wrapper py-4 mb-5" id="wrapper1">
-                <div class="row-track is-flex py-4" id="track1"></div>
-            </div>
-
-            <div class="row-wrapper pt-4 pb-6 mt-5" id="wrapper2">
-                <div class="row-track is-flex py-4" id="track2"></div>
-            </div>
-        </section>
-        
-        <!-- PROJECT DETAILS -->
-        <section id="projets" class="section">
-
-            <!-- Title -->
-            <div class="is-flex is-align-items-center is-justify-content-center mb-6">
-                <div class="is-flex is-flex-direction-column is-align-items-center mr-4">
-                    <img src="media/images/icons/sparkles.svg" alt="" aria-hidden="true" class="title-deco is-small">
-                    <img src="media/images/icons/stars.svg" alt=""    aria-hidden="true" class="title-deco is-large">
-                </div>
-
-                <h2 class="title is-2 mb-0">My Projects</h2>
-
-                <div class="is-flex is-flex-direction-column is-align-items-center ml-4">
-                    <img src="media/images/icons/stars.svg" alt=""    aria-hidden="true" class="title-deco is-large">
-                    <img src="media/images/icons/sparkles.svg" alt="" aria-hidden="true" class="title-deco is-small">
-                </div>
-            </div>
-
-            <div class="container">
-
-                <!-- Project filters -->
-                <div class="tabs is-centered is-toggle is-toggle-rounded mb-6" id="projectFilters">
-                    <ul>
-                        <li class="is-active" data-filter="all"><a>All</a></li>
-                        <li data-filter="dev"><a>Development</a></li>
-                        <li data-filter="design"><a>Design</a></li>
-                        <li data-filter="audiovisuel"><a>Video & Audio</a></li>
-                        <li data-filter="com"><a>Strategy & Comms</a></li>
-                    </ul>
-                </div>
-
-                <div id="projectsGrid" class="columns is-multiline"></div>
-
-                <div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-                    <div class="modal-background"></div>
-                    <div class="modal-card">
-                        <header class="modal-card-head">
-                            <p class="modal-card-title" id="modalTitle">Project details</p>
-                            <button class="delete" aria-label="Close" id="modalClose"></button>
-                        </header>
-                        <section class="modal-card-body">
-                            <div class="modal-image-zone">
-                                <figure class="image is-16by9">
-                                    <img id="modalImage" src="" alt="">
-                                </figure>
-                            </div>
-                            <div class="modal-text-zone">
-                                <p class="subtitle is-5" id="modalSubtitle"></p>
-                                <p class="content" id="modalDescription"></p>
-                                <p class="has-text-weight-semibold">Takeaways:</p>
-                                <p id="modalBilan"></p>
-                                <p class="has-text-weight-semibold mt-3">Tools:</p>
-                                <p id="modalTools"></p>
-                            </div>
-                        </section>
-                        <footer class="modal-card-foot">
-                            <button class="button is-dark" id="modalCloseAction">Close</button>
-                        </footer>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-        
-        <!-- FOOTER -->
-        <section>
-            <footer id="contacts" class="py-6">
-                <div class="columns is-vcentered is-gapless">
-
-                    <!-- LEFT ICONS -->
-                    <div class="column is-3 contact-icon-col is-hidden-mobile">
-                    </div>
-
-                    <!-- CONTENT -->
-                    <div class="column is-12-mobile is-6-tablet reveal">
-
-                        <!-- Title -->
-                        <div class="is-flex is-align-items-center is-justify-content-center mb-4">
-                            <div class="is-flex is-flex-direction-column is-align-items-center mr-4">
-                                <img src="media/images/icons/sparkles.svg" alt="" aria-hidden="true" class="title-deco is-small">
-                                <img src="media/images/icons/stars.svg" alt=""    aria-hidden="true" class="title-deco is-large">
-                            </div>
-
-                            <h2 class="title is-2">Get in touch!</h2>
-
-                            <div class="is-flex is-flex-direction-column is-align-items-center ml-4">
-                                <img src="media/images/icons/stars.svg" alt=""    aria-hidden="true" class="title-deco is-large">
-                                <img src="media/images/icons/sparkles.svg" alt="" aria-hidden="true" class="title-deco is-small">
-                            </div>
-                        </div>
-
-                        <!-- Description -->
-                        <p class="is-size-5 has-text-centered mb-6 px-4">
-                            <strong>Too bad!</strong> That's already the end, but I know you want to see more, so <strong>get in touch</strong>!
-                        </p>
-
-                        <!-- Contact grid -->
-                        <div class="columns is-multiline is-mobile is-justify-content-center ml-6 contacts-grid">
-
-                            <div class="column is-6-mobile is-5-tablet">
-                                <a href="https://www.linkedin.com/in/leeloup-robert" target="_blank" rel="noopener" class="contact-link is-flex is-align-items-center">
-                                    <span class="icon is-large contact-icon is-flex-shrink-0">
-                                        <i class="fa-brands fa-2x fa-linkedin" aria-hidden="true"></i>
-                                    </span>
-                                    <span class="ml-3 contact-text">Lee-Loup Robert</span>
-                                </a>
-                            </div>
-
-                            <div class="column is-6-mobile is-5-tablet">
-                                <a href="https://www.instagram.com/leeloup.rbt" target="_blank" rel="noopener" class="contact-link is-flex is-align-items-center">
-                                    <span class="icon is-large contact-icon is-flex-shrink-0">
-                                        <i class="fa-brands fa-2x fa-instagram-square" aria-hidden="true"></i>
-                                    </span>
-                                    <span class="ml-3 contact-text">@leeloup.rbt</span>
-                                </a>
-                            </div>
-
-                            <div class="column is-6-mobile is-5-tablet">
-                                <a href="https://discord.com/users/712405862156861603" target="_blank" rel="noopener" class="contact-link is-flex is-align-items-center">
-                                    <span class="icon is-large contact-icon is-flex-shrink-0">
-                                        <i class="fa-brands fa-2x fa-discord" aria-hidden="true"></i>
-                                    </span>
-                                    <span class="ml-3 contact-text">LucaryTales</span>
-                                </a>
-                            </div>
-
-                            <div class="column is-6-mobile is-5-tablet">
-                                <a href="https://github.com/LucaryTales" target="_blank" rel="noopener" class="contact-link is-flex is-align-items-center">
-                                    <span class="icon is-large contact-icon is-flex-shrink-0">
-                                        <i class="fa-brands fa-2x fa-github" aria-hidden="true"></i>
-                                    </span>
-                                    <span class="ml-3 contact-text">LucaryTales</span>
-                                </a>
-                            </div>
-
-                            <div class="column is-6-mobile is-5-tablet">
-                                <a href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener" class="contact-link is-flex is-align-items-center">
-                                    <span class="icon is-large contact-icon is-flex-shrink-0">
-                                        <i class="fa-solid fa-2x fa-download" aria-hidden="true"></i>
-                                    </span>
-                                    <span class="ml-3 contact-text">Download my resume (FR)</span>
-                                </a>
-                            </div>
-
-                            <div class="column is-6-mobile is-5-tablet">
-                                <a href="mailto:leeloup.robert@gmail.com" class="contact-link is-flex is-align-items-center">
-                                    <span class="icon is-large contact-icon is-flex-shrink-0">
-                                        <i class="fa-solid fa-2x fa-square-envelope" aria-hidden="true"></i>
-                                    </span>
-                                    <span class="ml-3 contact-text">leeloup.robert@gmail.com</span>
-                                </a>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- RIGHT ICONS -->
-                    <div class="column is-3 contact-icon-col is-hidden-mobile">
-                    </div>
-
-                </div>
-            </footer>
-        </section>
-
-        <!-- BACK TO TOP BUTTON -->
-        <a id="backToTop" href="#hero" class="button is-dark is-rounded is-medium" aria-label="Back to top">
-            <span class="icon">
-                <i class="fas fa-arrow-up" aria-hidden="true"></i>
-            </span>
-        </a>
-
-        <nav class="navbar is-fixed-bottom p-0 navbar-progress" aria-hidden="true">
-            <div class="navbar-item pb-1 pt-0 is-block w-full">
-                <progress id="page-progress" class="progress is-dark is-small" value="0" max="10000">
-                </progress>
-            </div>
-        </nav>
+<a class="skip mono" href="#projets">Skip to projects</a>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <a class="logo" href="#top" aria-label="Lee-Loup Robert, back to top">Lee<br>Loup<span>.</span></a>
+  <nav class="site-nav mono" id="nav" aria-label="Main navigation">
+    <a href="#projets">Projects</a>
+    <a href="#savoir-faire">Skills</a>
+    <a href="#apropos">About</a>
+    <a href="#parcours">Education</a>
+    <a href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume <span class="ms" aria-hidden="true">north_east</span></a>
+  </nav>
+  <div class="header-right">
+    <a class="lang mono" href="index.html" hreflang="fr" lang="fr" aria-label="Passer en français">FR</a>
+    <a class="cta mono" href="#contact">Contact</a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i></button>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-top-l mono">Portfolio · 2026<br><span class="acc">// Lannion, Brittany, France</span></div>
+    <div class="hero-top-r mono" aria-hidden="true"><span id="typing" class="typing"></span></div>
+    <div class="hero-txt">
+      <div class="status mono"><i></i> Multimedia student (BUT MMI) · IUT de Lannion</div>
+      <h1><span class="line split"><span>Lee-Loup</span></span><span class="line split"><span>Robert<em>.</em></span></span></h1>
+      <p class="intro"><strong>Game & level designer, professional Minecraft builder, video editor and voice actor.</strong> I design experiences that blend aesthetics and technique, always putting myself in the shoes of whoever plays, watches or listens.</p>
+      <div class="links mono">
+        <a class="btn full" href="#projets">See projects <span class="ms" aria-hidden="true">arrow_downward</span></a>
+        <a class="btn" href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume (FR) <span class="ms" aria-hidden="true">north_east</span></a>
+      </div>
+    </div>
+    <div id="cubeWrap">
+      <canvas id="cube" role="img" aria-label="Interactive 3D block: each face leads to a section of the site"></canvas>
+      <div id="faceLabel" class="mono" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="stats rv" aria-label="In numbers">
+    <div><strong data-count="projects" data-to="20">0</strong><span class="mono">projects shown here</span></div>
+    <div><strong data-to="10">0</strong><span class="mono">creative crafts, including <span class="cycle" data-words="game design · Minecraft building · video editing · voice acting · filming · stop motion · graphic design · drawing · web dev · podcasting"><span>game design</span></span><span class="sr-only">game design, Minecraft building, video editing, voice acting, filming, stop motion, graphic design, drawing, web dev, podcasting</span></span></div>
+    <div><strong data-to="25">0</strong><span class="mono">tools I master, from code to video editing</span></div>
+  </div>
+
+  <!-- ============ PROJETS ============ -->
+  <section id="projets">
+    <div class="sh">
+      <div><span class="mono">(01) — Selected work</span><h2>Projects</h2></div>
+      <p>Freelance, school and passion projects. Click a row to read the full story: the context, what I did and what I took away from it.</p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    <ul class="rows" id="rows"></ul>
+  </section>
+
+  <!-- ============ SAVOIR-FAIRE ============ -->
+  <section id="savoir-faire">
+    <div class="sh">
+      <div><span class="mono">(02) — Skills</span><h2>Skills</h2></div>
+      <p>Four disciplines, one reflex: thinking through every detail for whoever will play, watch or listen.</p>
+    </div>
+    <div class="disc">
+      <article class="rv"><span class="n">01 /</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14 L84 32 L84 70 L50 88 L16 70 L16 32 Z M16 32 L50 50 L84 32 M50 50 V88"/><path d="M33 41 V79 M67 41 V79 M33 23 L67 41" opacity=".35"/></svg>
+        <h3>Game & level design</h3>
+        <p>Commissioned Minecraft sets and maps for content creators and servers, and live events with over 100 players.</p>
+        <span class="tools mono">Minecraft · Blockbench · Notion</span></article>
+      <article class="rv"><span class="n">02 /</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="38" width="76" height="48" rx="3"/><rect x="12" y="20" width="76" height="18" rx="3"/><path d="M26 20 L34 38 M42 20 L50 38 M58 20 L66 38 M74 20 L82 38" opacity=".55"/><path d="M44 52 L60 62 L44 72 Z"/></svg>
+        <h3>Video & audio</h3>
+        <p>Scripting and editing for a major content creator, a short film, live radio, voice acting and voice mixing.</p>
+        <span class="tools mono">DaVinci Resolve · Audacity · OBS</span></article>
+      <article class="rv"><span class="n">03 /</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 66 L66 24 L78 36 L36 78 Z M24 66 L16 86 L36 78 M58 32 L70 44"/><path d="M18 81 L21 84 M46 90 Q60 82 72 88 T92 84" opacity=".35"/></svg>
+        <h3>Design & drawing</h3>
+        <p>Print posters, infographics, visual identities and illustration, with long hours spent on every detail.</p>
+        <span class="tools mono">Affinity · Photoshop · Illustrator · Krita</span></article>
+      <article class="rv"><span class="n">04 /</span>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="16" width="76" height="58" rx="3"/><path d="M12 28 H88 M40 43 L32 51 L40 59 M60 43 L68 51 L60 59 M54 39 L46 63"/><path d="M50 74 V84 M36 84 H64" opacity=".35"/></svg>
+        <h3>Web & strategy</h3>
+        <p>Figma mockups, responsive front-end development, UX audits and communication strategies.</p>
+        <span class="tools mono">HTML · CSS · JS · Figma</span></article>
+    </div>
+  </section>
+
+  <!-- ============ OUTILS ============ -->
+  <section id="outils" style="padding-top:70px">
+    <div class="sh">
+      <div><span class="mono">(03) — Software</span><h2>Tools</h2></div>
+      <p>The ones I use every day. Hover to slow down, grab a row to fling it.</p>
+    </div>
+    <div class="marquee" aria-label="Development and productivity tools">
+      <div class="track">
+        <!-- la liste est dupliquée pour une boucle continue -->
+        <span class="tool"><img src="media/images/skills/javascript.svg" alt="">JavaScript</span>
+        <span class="tool"><img src="media/images/skills/html.svg" alt="">HTML</span>
+        <span class="tool"><img src="media/images/skills/css.svg" alt="">CSS</span>
+        <span class="tool"><img src="media/images/skills/svg.svg" alt="">SVG</span>
+        <span class="tool"><img src="media/images/skills/github.webp" alt="">GitHub</span>
+        <span class="tool"><img src="media/images/skills/vscode.svg" alt="">VS Code</span>
+        <span class="tool"><img src="media/images/skills/figma.svg" alt="">Figma</span>
+        <span class="tool"><img src="media/images/skills/notion.svg" alt="">Notion</span>
+        <span class="tool"><img src="media/images/skills/google_docs_logo.svg" alt="">Google Workspace</span>
+        <span class="tool"><img src="media/images/skills/microsoft.svg" alt="">Microsoft Office</span>
+        <span class="tool"><img src="media/images/skills/godot.svg" alt="">Godot</span>
+        <span class="tool"><img src="media/images/skills/prestashop.svg" alt="">PrestaShop</span>
+        <span class="tool"><img src="media/images/skills/discord.svg" alt="">Discord</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/javascript.svg" alt="">JavaScript</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/html.svg" alt="">HTML</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/css.svg" alt="">CSS</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/svg.svg" alt="">SVG</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/github.webp" alt="">GitHub</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/vscode.svg" alt="">VS Code</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/figma.svg" alt="">Figma</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/notion.svg" alt="">Notion</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/google_docs_logo.svg" alt="">Google Workspace</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/microsoft.svg" alt="">Microsoft Office</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/godot.svg" alt="">Godot</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/prestashop.svg" alt="">PrestaShop</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/discord.svg" alt="">Discord</span>
+      </div>
+    </div>
+    <div class="marquee rev" aria-label="Graphic design and video tools">
+      <div class="track">
+        <span class="tool"><img src="media/images/skills/illustrator.svg" alt="">Illustrator</span>
+        <span class="tool"><img src="media/images/skills/photoshop.svg" alt="">Photoshop</span>
+        <span class="tool"><img src="media/images/skills/affinity.svg" alt="">Affinity</span>
+        <span class="tool"><img src="media/images/skills/canva.svg" alt="">Canva</span>
+        <span class="tool"><img src="media/images/skills/krita.svg" alt="">Krita</span>
+        <span class="tool"><img src="media/images/skills/paintnet.webp" alt="">Paint.net</span>
+        <span class="tool"><img src="media/images/skills/davinci.webp" alt="">DaVinci Resolve</span>
+        <span class="tool"><img src="media/images/skills/audacity.svg" alt="">Audacity</span>
+        <span class="tool"><img src="media/images/skills/obs.svg" alt="">OBS</span>
+        <span class="tool"><img src="media/images/skills/blockbench.webp" alt="">Blockbench</span>
+        <span class="tool"><img src="media/images/skills/premiere.svg" alt="">Premiere Pro</span>
+        <span class="tool"><img src="media/images/skills/minecraft.svg" alt="">Minecraft</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/illustrator.svg" alt="">Illustrator</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/photoshop.svg" alt="">Photoshop</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/affinity.svg" alt="">Affinity</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/canva.svg" alt="">Canva</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/krita.svg" alt="">Krita</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/paintnet.webp" alt="">Paint.net</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/davinci.webp" alt="">DaVinci Resolve</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/audacity.svg" alt="">Audacity</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/obs.svg" alt="">OBS</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/blockbench.webp" alt="">Blockbench</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/premiere.svg" alt="">Premiere Pro</span>
+        <span class="tool" aria-hidden="true"><img src="media/images/skills/minecraft.svg" alt="">Minecraft</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ À PROPOS ============ -->
+  <section id="apropos">
+    <div class="sh">
+      <div><span class="mono">(04) — Who</span><h2>About</h2></div>
+      <p>If you're looking for a committed, creative and versatile teammate, I'm probably the one you need.</p>
+    </div>
+    <div class="about">
+      <figure class="portrait rv">
+        <img src="media/images/portrait.webp" alt="Portrait of Lee-Loup Robert" loading="lazy">
+        <span class="ring" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span>
+        <span class="dot" aria-hidden="true"></span>
+        <figcaption class="mono">Lee-Loup Robert · Lannion</figcaption>
+      </figure>
+      <div class="about-txt">
+        <p class="big rv">Hi, I'm Lee-Loup! A huge fan of video games and pop culture, what drives me most is <mark>game design</mark>: putting myself in the players' shoes and thinking through every detail to create a truly immersive experience.</p>
+        <p class="rv">For several years now, I've been working as a freelance professional Minecraft builder, teaming up with content creators, servers and individuals to create maps and sets, sometimes for events, sometimes just for fun.</p>
+        <p class="rv">Drawing is my other big hobby: I can easily spend ten hours on it without a break, always with a keen eye for detail, drawing inspiration from fantasy worlds. I also love voice acting, sports and tech: I keep picking up new interests to broaden my horizons.</p>
+        <dl class="facts rv">
+          <div><dt class="mono">Studies</dt><dd>BUT MMI · IUT de Lannion</dd></div>
+          <div><dt class="mono">Work</dt><dd>Freelance Minecraft builder</dd></div>
+          <div><dt class="mono">Record</dt><dd>100+ players live</dd></div>
+          <div><dt class="mono">My sets</dt><dd>millions of views</dd></div>
+          <div><dt class="mono">Passions</dt><dd>Games, drawing, voice acting</dd></div>
+          <div><dt class="mono">Also</dt><dd>Sports, tech, pop culture</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="gallery rv">
+      <div class="gallery-head">
+        <h3>Off-screen</h3>
+        <div class="tabs" role="tablist" aria-label="Gallery">
+          <button type="button" role="tab" id="tab-builds" aria-controls="g-builds" aria-selected="true">My builds</button>
+          <button type="button" role="tab" id="tab-dessins" aria-controls="g-dessins" aria-selected="false">My drawings</button>
+        </div>
+      </div>
+      <div class="shots" id="g-builds" role="tabpanel" aria-labelledby="tab-builds">
+        <button class="shot" type="button" data-tint="#a1d3ff"><img src="media/photos/bio/b-chateau-noel.webp" alt="Minecraft build: Snowy Christmas castle" loading="lazy" decoding="async"><span>Snowy Christmas castle</span></button>
+        <button class="shot" type="button" data-tint="#e5cdff"><img src="media/photos/bio/b-noel-nuit.webp" alt="Minecraft build: Christmas village at night" loading="lazy" decoding="async"><span>Christmas village at night</span></button>
+        <button class="shot" type="button" data-tint="#ffcbdb"><img src="media/photos/bio/b-dirigeable.webp" alt="Minecraft build: Halloween airship" loading="lazy" decoding="async"><span>Halloween airship</span></button>
+        <button class="shot" type="button" data-tint="#ffcda2"><img src="media/photos/bio/b-hub-halloween.webp" alt="Minecraft build: Halloween server hub" loading="lazy" decoding="async"><span>Halloween server hub</span></button>
+        <button class="shot" type="button" data-tint="#dcffaf"><img src="media/photos/bio/b-huge1.webp" alt="Minecraft build: Palace and formal gardens" loading="lazy" decoding="async"><span>Palace and formal gardens</span></button>
+        <button class="shot" type="button" data-tint="#e5ffdb"><img src="media/photos/bio/b-huge2.webp" alt="Minecraft build: Palace avenue" loading="lazy" decoding="async"><span>Palace avenue</span></button>
+        <button class="shot" type="button" data-tint="#d9d5ff"><img src="media/photos/bio/b-cristaux.webp" alt="Minecraft build: Crystal trees" loading="lazy" decoding="async"><span>Crystal trees</span></button>
+        <button class="shot" type="button" data-tint="#ffc3e2"><img src="media/photos/bio/b-feerique.webp" alt="Minecraft build: Fairy village and giant mushrooms" loading="lazy" decoding="async"><span>Fairy village and giant mushrooms</span></button>
+        <button class="shot" type="button" data-tint="#fffce5"><img src="media/photos/bio/b-iles.webp" alt="Minecraft build: Floating islands" loading="lazy" decoding="async"><span>Floating islands</span></button>
+        <button class="shot" type="button" data-tint="#98cdff"><img src="media/photos/bio/b-ile-tropicale.webp" alt="Minecraft build: Tropical island" loading="lazy" decoding="async"><span>Tropical island</span></button>
+        <button class="shot" type="button" data-tint="#d0ffff"><img src="media/photos/bio/b-base-violette.webp" alt="Minecraft build: Purple team base" loading="lazy" decoding="async"><span>Purple team base</span></button>
+        <button class="shot" type="button" data-tint="#f8e1ff"><img src="media/photos/bio/b-arene-canyon.webp" alt="Minecraft build: Canyon arena" loading="lazy" decoding="async"><span>Canyon arena</span></button>
+        <button class="shot" type="button" data-tint="#fcff84"><img src="media/photos/bio/b-boutique.webp" alt="Minecraft build: Village shop" loading="lazy" decoding="async"><span>Village shop</span></button>
+        <button class="shot" type="button" data-tint="#ffb550"><img src="media/photos/bio/b-salle.webp" alt="Minecraft build: Reception hall" loading="lazy" decoding="async"><span>Reception hall</span></button>
+        <button class="shot" type="button" data-tint="#ffbc96"><img src="media/photos/bio/b-dirigeable2.webp" alt="Minecraft build: Inside the Halloween airship" loading="lazy" decoding="async"><span>Inside the Halloween airship</span></button>
+        <button class="shot" type="button" data-tint="#f1cdff"><img src="media/photos/bio/b-noel-neige.webp" alt="Minecraft build: Christmas landscape under the aurora" loading="lazy" decoding="async"><span>Christmas landscape under the aurora</span></button>
+        <button class="shot" type="button" data-tint="#e4ffe3"><img src="media/photos/bio/b-camp.webp" alt="Minecraft build: Enemy camp" loading="lazy" decoding="async"><span>Enemy camp</span></button>
+        <button class="shot" type="button" data-tint="#f2d0ff"><img src="media/photos/bio/b-champ-noel.webp" alt="Minecraft build: Christmas tree under the aurora" loading="lazy" decoding="async"><span>Christmas tree under the aurora</span></button>
+        <button class="shot" type="button" data-tint="#ffe597"><img src="media/photos/bio/b-musee.webp" alt="Minecraft build: Museum gallery" loading="lazy" decoding="async"><span>Museum gallery</span></button>
+        <button class="shot" type="button" data-tint="#fff29f"><img src="media/photos/bio/b-facade.webp" alt="Minecraft build: Street facade" loading="lazy" decoding="async"><span>Street facade</span></button>
+        <button class="shot" type="button" data-tint="#ffe0f6"><img src="media/photos/bio/b-ville-nuit.webp" alt="Minecraft build: City at night" loading="lazy" decoding="async"><span>City at night</span></button>
+      </div>
+      <div class="shots" id="g-dessins" role="tabpanel" aria-labelledby="tab-dessins" hidden>
+        <button class="shot" type="button" data-tint="#ffe949"><img src="media/photos/bio/d-dragkeros.webp" alt="Drawing: Dragkéros, storm dragon" loading="lazy" decoding="async"><span>Dragkéros, storm dragon</span></button>
+        <button class="shot" type="button" data-tint="#ff8fff"><img src="media/photos/bio/d-grizzel.webp" alt="Drawing: Grizzel, lizardfolk" loading="lazy" decoding="async"><span>Grizzel, lizardfolk</span></button>
+        <button class="shot" type="button" data-tint="#84beff"><img src="media/photos/bio/d-katir.webp" alt="Drawing: Adventurer duo" loading="lazy" decoding="async"><span>Adventurer duo</span></button>
+        <button class="shot" type="button" data-tint="#d371ff"><img src="media/photos/bio/d-zephirus-warforged.webp" alt="Drawing: Zephirus, warforged knight" loading="lazy" decoding="async"><span>Zephirus, warforged knight</span></button>
+        <button class="shot" type="button" data-tint="#d277ff"><img src="media/photos/bio/d-zephirus.webp" alt="Drawing: Zephirus, version 2" loading="lazy" decoding="async"><span>Zephirus, version 2</span></button>
+        <button class="shot" type="button" data-tint="#d5daff"><img src="media/photos/bio/d-marshadow.webp" alt="Drawing: Marshadow in a forest at night" loading="lazy" decoding="async"><span>Marshadow in a forest at night</span></button>
+        <button class="shot" type="button" data-tint="#ff5b3c"><img src="media/photos/bio/d-rubilax.webp" alt="Drawing: Rubilax, the sword" loading="lazy" decoding="async"><span>Rubilax, the sword</span></button>
+        <button class="shot" type="button" data-tint="#8f96ff"><img src="media/photos/bio/d-slime.webp" alt="Drawing: Tar slime" loading="lazy" decoding="async"><span>Tar slime</span></button>
+        <button class="shot" type="button" data-tint="#ffa85c"><img src="media/photos/bio/d-spino.webp" alt="Drawing: Cartoon spinosaurus" loading="lazy" decoding="async"><span>Cartoon spinosaurus</span></button>
+        <button class="shot" type="button" data-tint="#ffd4cf"><img src="media/photos/bio/d-tigrou.webp" alt="Drawing: Tigrou" loading="lazy" decoding="async"><span>Tigrou</span></button>
+        <button class="shot" type="button" data-tint="#ffeee9"><img src="media/photos/bio/d-combat.webp" alt="Drawing: Fighter in motion" loading="lazy" decoding="async"><span>Fighter in motion</span></button>
+        <button class="shot" type="button" data-tint="#0aa3ff"><img src="media/photos/bio/d-blueprint.webp" alt="Drawing: Illustrated blueprint sheet" loading="lazy" decoding="async"><span>Illustrated blueprint sheet</span></button>
+        <button class="shot" type="button" data-tint="#ffd1de"><img src="media/photos/bio/d-grizzel2.webp" alt="Drawing: Grizzel, first version" loading="lazy" decoding="async"><span>Grizzel, first version</span></button>
+        <button class="shot" type="button" data-tint="#fffaf7"><img src="media/photos/bio/d-nyx.webp" alt="Drawing: Nyx, tabletop RPG character" loading="lazy" decoding="async"><span>Nyx, tabletop RPG character</span></button>
+        <button class="shot" type="button" data-tint="#ff9b4a"><img src="media/photos/bio/d-belier.webp" alt="Drawing: Demon ram" loading="lazy" decoding="async"><span>Demon ram</span></button>
+        <button class="shot" type="button" data-tint="#feecff"><img src="media/photos/bio/d-chat-casque.webp" alt="Drawing: Cat with headphones" loading="lazy" decoding="async"><span>Cat with headphones</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARCOURS ============ -->
+  <section id="parcours">
+    <div class="sh">
+      <div><span class="mono">(05) — Studies</span><h2>Education</h2></div>
+      <p>From networks and algorithms to multimedia: a path towards creating experiences.</p>
+    </div>
+    <ol class="timeline">
+      <li class="rv">
+        <span class="mono when">2025 — <span class="now">present</span></span>
+        <h3>BUT MMI<small>IUT de Lannion</small></h3>
+        <div>
+          <p>A three-year Bachelor of Technology in Multimedia and Internet: web development, digital communication strategy and video production. What I enjoy most is the focus on UX/UI and multimedia project management, which tie in directly with my passion for game design.</p>
+        </div>
+      </li>
+      <li class="rv">
+        <span class="mono when">2022 — 2025</span>
+        <h3>Bac STI2D, SIN major<small>Lycée Colbert, Lorient</small></h3>
+        <div>
+          <p>French baccalaureate in Science and Technology (Information and Digital Systems): solid foundations in algorithms, networking and sustainable tech design. That's where I truly fell in love with digital technology in all its forms.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="contact" id="contact">
+    <span class="mono">(06) — Contact</span>
+    <h2 id="bigCta">Let's work<br>together?</h2>
+    <p class="lead">Too bad, that's already the end! But I know you want to see more, so drop me a line.</p>
+    <button class="mail" id="mail" type="button" data-mail="leeloup.robert@gmail.com">leeloup.robert@gmail.com <span class="mono">[ copy ]</span></button>
+    <div class="socials mono">
+      <a href="mailto:leeloup.robert@gmail.com">E-mail <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="https://www.linkedin.com/in/leeloup-robert" target="_blank" rel="noopener">LinkedIn <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="https://www.instagram.com/leeloup.rbt" target="_blank" rel="noopener">Instagram <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="https://discord.com/users/712405862156861603" target="_blank" rel="noopener">Discord <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="https://github.com/LucaryTales" target="_blank" rel="noopener">GitHub <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume (FR, PDF) <span class="ms" aria-hidden="true">north_east</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer mono">
+  <span>© 2026 Lee-Loup Robert</span>
+  <a href="#top"><span class="ms" aria-hidden="true">arrow_upward</span> Back to top</a>
+</footer>
+
+<!-- Project hover preview -->
+<div id="preview" class="slides" aria-hidden="true"></div>
+
+<!-- Project detail panel -->
+<div class="dialog-bg" id="dialogBg"></div>
+<aside class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="dialog-bar">
+    <span class="mono tag" id="dCat"></span>
+    <div class="nav">
+      <button class="icon-btn" id="dPrev" type="button" aria-label="Previous project"><span class="ms" aria-hidden="true">arrow_back</span></button>
+      <button class="icon-btn" id="dNext" type="button" aria-label="Next project"><span class="ms" aria-hidden="true">arrow_forward</span></button>
+      <button class="icon-btn" id="dClose" type="button" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
+    </div>
+  </div>
+  <div class="dialog-img slides" id="dImg"></div>
+  <div class="dialog-body">
+    <h2 id="dTitle"></h2>
+    <p class="sub" id="dSub"></p>
+    <p id="dDesc"></p>
+    <h3 class="mono">What I took away</h3>
+    <p class="result" id="dResult"></p>
+    <h3 class="mono">Tools</h3>
+    <ul class="chips" id="dTools"></ul>
+    <div class="links" id="dLinks" hidden></div>
+  </div>
+</aside>
+
+<!-- Gallery viewer -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image" aria-hidden="true">
+  <figure><img id="lbImg" alt=""><p id="lbCap" class="mono"></p></figure>
+  <button class="icon-btn" id="lbClose" type="button" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
+</div>
+
+<script src="js/projects.js"></script>
+<script src="js/site.js"></script>
+<script src="js/fx.js"></script>
 </body>
 </html>

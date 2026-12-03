@@ -1,0 +1,432 @@
+/* =========================================================
+   Lee-Loup Robert · Portfolio · scripts
+   ========================================================= */
+(() => {
+  const LANG = document.documentElement.lang.startsWith('en') ? 'en' : 'fr';
+  const T = {
+    fr: {
+      cats: { all: 'Tout', design: 'Design & jeu', audiovisuel: 'Audiovisuel', com: 'Strat & com', dev: 'Web' },
+      words: ['game designer', 'level designer', 'monteur vidéo', 'builder minecraft', 'doubleur', 'illustrateur', 'dev front-end'],
+      faces: ['Projets', 'Savoir-faire', 'Outils', 'À propos', 'Parcours', 'Contact'],
+      copied: '[ copié <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copier ]', open: 'Voir le projet',
+    },
+    en: {
+      cats: { all: 'All', design: 'Design & games', audiovisuel: 'Video & audio', com: 'Strategy & comms', dev: 'Web' },
+      words: ['game designer', 'level designer', 'video editor', 'minecraft builder', 'voice actor', 'illustrator', 'front-end dev'],
+      faces: ['Projects', 'Skills', 'Tools', 'About', 'Education', 'Contact'],
+      copied: '[ copied <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copy ]', open: 'View project',
+    },
+  }[LANG];
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Menu mobile ---------- */
+  const burger = $('#burger');
+  const setMenu = open => { document.body.classList.toggle('menu-open', open); document.body.classList.toggle('locked', open); burger.setAttribute('aria-expanded', open); };
+  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  $$('.site-nav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+  /* ---------- Changement de langue : garde la section ---------- */
+  const lang = $('.lang');
+  lang.addEventListener('click', () => { lang.href = lang.getAttribute('href').split('#')[0] + location.hash; });
+
+  /* ---------- Barre de progression + scrollspy ---------- */
+  const progress = $('#progress');
+  const navLinks = $$('.site-nav a[href^="#"]');
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      ticking = false;
+    });
+  }, { passive: true });
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  $$('main section[id]').forEach(s => spy.observe(s));
+
+  /* ---------- Texte qui s'écrit ---------- */
+  const tEl = $('#typing');
+  if (tEl) {
+    let wi = 0, ci = 0, del = false;
+    const type = () => {
+      const w = T.words[wi]; tEl.textContent = '> ' + w.slice(0, ci);
+      if (!del && ci === w.length) { del = true; return setTimeout(type, 1500); }
+      if (del && ci === 0) { del = false; wi = (wi + 1) % T.words.length; }
+      ci += del ? -1 : 1; setTimeout(type, del ? 35 : 70);
+    };
+    reduced ? (tEl.textContent = '> ' + T.words[0]) : type();
+  }
+
+  /* ---------- Projets ---------- */
+  const ORDER = [
+    'montage-periado-off', 'trema-identite-atelier', 'creation-logos', 'locfit-location-materiel', 'tregorcine-stop-motion', 'pub-oxxo', 'documentaire-pezh',
+    'gestion-devenement-en-ligne', 'experience-freelance-prestation', 'post-production-montage-strategie-video',
+    'doublage-amateur-interpretation-mixage', 'court-metrage-last-night', 'podcast-radio-lia-face-a-lart',
+    'creation-daffiche-a-lwest-fest', 'infographie-biodiversite-de-la-roche-jagu', 'diaporama-araki', 'site-web-pokedex',
+    'audit-de-marque-diagnostic-digital', 'audit-festival-mmi', 'strategie-marketing-promotion-dune-ville',
+    'simulation-dentreprise-serious-game', 'engagement-associatif-maison-des-lyceens',
+  ];
+  const all = window.PROJECTS[LANG];
+  const projects = ORDER.map(id => all.find(p => p.id === id)).filter(Boolean)
+    .concat(all.filter(p => !ORDER.includes(p.id)));
+
+  const rows = $('#rows');
+  rows.innerHTML = projects.map((p, i) => `
+    <li class="row" data-cat="${p.category}">
+      <button type="button" data-i="${i}" aria-haspopup="dialog">
+        <span class="mono num">${String(i + 1).padStart(2, '0')}</span>
+        <h3>${p.title}</h3>
+        <span class="sub">${p.subtitle}</span>
+        <span class="mono cat"><span class="tag">${T.cats[p.category]}</span></span>
+        <span class="arrow ms" aria-hidden="true">arrow_forward</span>
+      </button>
+    </li>`).join('');
+
+  const statProjects = $('[data-count="projects"]');
+  if (statProjects) statProjects.dataset.to = projects.length;
+
+  const cats = ['all', ...new Set(projects.map(p => p.category))];
+  const filters = $('#filters');
+  filters.innerHTML = cats.map(c => `<button type="button" data-cat="${c}" aria-pressed="${c === 'all'}">${T.cats[c]}<sup>${c === 'all' ? projects.length : projects.filter(p => p.category === c).length}</sup></button>`).join('');
+  filters.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('button', filters).forEach(x => x.setAttribute('aria-pressed', x === b));
+    // les lignes qui sortent se replient, celles qui entrent se déplient l'une après l'autre
+    let k = 0;
+    $$('.row', rows).forEach(r => {
+      const show = b.dataset.cat === 'all' || r.dataset.cat === b.dataset.cat, shown = !r.classList.contains('is-hidden');
+      if (r._anim) { r._anim.cancel(); r._anim = null; }
+      if (reduced) { r.classList.toggle('is-hidden', !show); return; }
+      if (show && (!shown || r._leaving)) {
+        r._leaving = false; r.classList.remove('is-hidden');
+        const h = r.offsetHeight;
+        r._anim = r.animate([{ height: '0px', opacity: 0, transform: 'translateY(16px)' }, { height: h + 'px', opacity: 1, transform: 'none' }],
+          { duration: 480, delay: Math.min(k++, 10) * 45, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'backwards' });
+        r._anim.onfinish = () => { r._anim = null; };
+      } else if (!show && shown) {
+        r._leaving = true;
+        r._anim = r.animate([{ height: r.offsetHeight + 'px', opacity: 1, transform: 'none' }, { height: '0px', opacity: 0, transform: 'translateX(-24px)' }],
+          { duration: 320, easing: 'cubic-bezier(.6,0,.4,1)' });
+        r._anim.onfinish = () => { r.classList.add('is-hidden'); r._leaving = false; r._anim = null; };
+      }
+    });
+  });
+
+  /* diaporama : plusieurs images par projet (champ "images"), fondu enchaîné */
+  const pics = p => p.images && p.images.length ? p.images : [p.image];
+  const slideshow = (box, list, alt, ms, dots) => {
+    clearTimeout(box._t); box._list = list.join('|');
+    box.innerHTML = list.map((src, k) => `<img src="${src}" alt="${k ? '' : alt}" class="${k ? '' : 'is-on'}"${k ? ' loading="lazy"' : ''}>`).join('')
+      + (dots && list.length > 1 ? `<div class="dots">${list.map((_, k) => `<button type="button" class="${k ? '' : 'is-on'}" aria-label="${k + 1} / ${list.length}"></button>`).join('')}</div>` : '');
+    if (list.length < 2) return;
+    let n = 0;
+    const go = k => { n = (k + list.length) % list.length; $$('img', box).forEach((im, j) => im.classList.toggle('is-on', j === n)); $$('.dots button', box).forEach((d, j) => d.classList.toggle('is-on', j === n)); };
+    // une image animée (nom en -anim) reste plus longtemps à l'écran pour être vue en entier
+    const start = () => { clearTimeout(box._t); if (!reduced) box._t = setTimeout(() => { go(n + 1); start(); }, /-anim\./.test(list[n]) ? 9000 : ms); };
+    $$('.dots button', box).forEach((d, j) => d.addEventListener('click', () => { go(j); start(); }));
+    start();
+  };
+
+  /* aperçu qui suit le curseur */
+  const pv = $('#preview');
+  let px = 0, py = 0, tx = 0, ty = 0, raf = 0;
+  const follow = () => { px += (tx - px) * .15; py += (ty - py) * .15; pv.style.left = px + 'px'; pv.style.top = py + 'px'; raf = pv.classList.contains('on') ? requestAnimationFrame(follow) : 0; };
+  rows.addEventListener('mouseover', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const p = projects[b.dataset.i];
+    if (pv._list !== pics(p).join('|')) slideshow(pv, pics(p), '', 1100);
+    if (!pv.classList.contains('on')) { px = tx; py = ty; pv.classList.add('on'); if (!raf) raf = requestAnimationFrame(follow); }
+  });
+  rows.addEventListener('mouseleave', () => { pv.classList.remove('on'); clearTimeout(pv._t); pv._list = ''; });
+  addEventListener('mousemove', e => { tx = e.clientX + 190; ty = e.clientY; }, { passive: true });
+  addEventListener('scroll', () => pv.classList.remove('on'), { passive: true });
+  // précharge les images au survol de la liste
+  rows.addEventListener('mouseenter', () => projects.forEach(p => pics(p).forEach(src => { new Image().src = src; })), { once: true });
+
+  /* fenêtre de détail */
+  const dlg = $('#dialog'), bg = $('#dialogBg');
+  let current = -1, lastFocus = null;
+  const visibleIdx = () => $$('.row:not(.is-hidden) button', rows).map(b => +b.dataset.i);
+  function openProject(i) {
+    const p = projects[i]; current = i;
+    slideshow($('#dImg'), pics(p), p.title, 2600, true);
+    $('#dCat').textContent = T.cats[p.category];
+    $('#dTitle').textContent = p.title;
+    $('#dSub').textContent = p.subtitle;
+    $('#dDesc').textContent = p.description;
+    $('#dResult').textContent = p.bilan;
+    $('#dTools').innerHTML = p.tools.split(',').map(t => `<li>${t.trim()}</li>`).join('');
+    const links = $('#dLinks');
+    links.innerHTML = (p.links || []).map(l => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${l.label} <span class="ms" aria-hidden="true">north_east</span></a>`).join('');
+    links.hidden = !(p.links && p.links.length);
+    if (!dlg.classList.contains('open')) {
+      lastFocus = document.activeElement;
+      dlg.classList.add('open'); bg.classList.add('open'); document.body.classList.add('locked');
+      dlg.removeAttribute('aria-hidden'); dlg.inert = false;
+      setTimeout(() => $('#dClose').focus(), 50);
+    }
+    dlg.scrollTop = 0;
+  }
+  function closeProject() {
+    if (!dlg.classList.contains('open')) return;
+    dlg.classList.remove('open'); bg.classList.remove('open'); document.body.classList.remove('locked');
+    dlg.setAttribute('aria-hidden', 'true'); dlg.inert = true;
+    lastFocus && lastFocus.focus();
+  }
+  const step = d => { const v = visibleIdx(); const k = v.indexOf(current); openProject(v[(k + d + v.length) % v.length]); };
+  rows.addEventListener('click', e => { const b = e.target.closest('button'); if (b) openProject(+b.dataset.i); });
+  $('#dClose').addEventListener('click', closeProject);
+  $('#dPrev').addEventListener('click', () => step(-1));
+  $('#dNext').addEventListener('click', () => step(1));
+  bg.addEventListener('click', closeProject);
+  dlg.inert = true;
+
+  /* ---------- Galerie ---------- */
+  const tabs = $$('.tabs [role="tab"]');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); $('#' + x.getAttribute('aria-controls')).hidden = !on; });
+  }));
+  const lb = $('#lightbox');
+  lb.inert = true;
+  $$('.shot').forEach(s => s.addEventListener('click', () => {
+    const img = $('img', s);
+    $('#lbImg').src = img.src; $('#lbImg').alt = img.alt; $('#lbCap').textContent = $('span', s).textContent;
+    lb.classList.add('open'); lb.removeAttribute('aria-hidden'); lb.inert = false; document.body.classList.add('locked'); lastFocus = s; $('#lbClose').focus();
+  }));
+  const closeLb = () => { if (!lb.classList.contains('open')) return; lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); lb.inert = true; document.body.classList.remove('locked'); lastFocus && lastFocus.focus(); };
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('#lbClose')) closeLb(); });
+
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeProject(); closeLb(); setMenu(false); }
+    if (dlg.classList.contains('open') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) step(e.key === 'ArrowRight' ? 1 : -1);
+  });
+
+  /* ---------- Copier l'adresse mail ---------- */
+  const mail = $('#mail');
+  // les deux libellés sont superposés dans la même case : la taille du bouton ne bouge pas
+  const hint = $('.mono', mail);
+  hint.classList.add('hint');
+  hint.innerHTML = `<span class="h-copy">${T.copy}</span><span class="h-done" aria-hidden="true">${T.copied}</span>`;
+  let copiedT = 0;
+  mail.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(mail.dataset.mail); }
+    catch { location.href = 'mailto:' + mail.dataset.mail; return; }
+    mail.classList.add('is-copied');
+    clearTimeout(copiedT); copiedT = setTimeout(() => mail.classList.remove('is-copied'), 1800);
+  });
+
+  /* ---------- Gros titre contact : vague de lettres à ressort ---------- */
+  const big = $('#bigCta');
+  big.innerHTML = big.innerHTML.split(/(<br>)/).map(s => s === '<br>' ? s : [...s].map(ch => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('')).join('');
+  const L = $$('span', big).map(el => ({ el, y: 0, v: 0, r: 0, vr: 0, x: 0, line: 0 }));
+  // chaque lettre porte le dégradé, recalé sur sa position (offset* : insensible aux transformations en cours)
+  const fitGrad = () => {
+    // mesure sans les transformations en cours (lettres soulevées), puis on les remet
+    const saved = L.map(l => l.el.style.transform); L.forEach(l => { l.el.style.transform = 'none'; });
+    const B = big.getBoundingClientRect();
+    L.forEach((l, k) => {
+      const r = l.el.getBoundingClientRect();
+      l.x = r.left - B.left + r.width / 2; l.line = r.top - B.top + r.height / 2; l.h = r.height;
+      l.el.style.backgroundSize = `${B.width}px ${B.height}px`; l.el.style.backgroundPosition = `${B.left - r.left}px ${B.top - r.top}px`;
+      l.el.style.transform = saved[k];
+    });
+  };
+  fitGrad(); addEventListener('resize', fitGrad); if (document.fonts) document.fonts.ready.then(fitGrad);
+  // entrée : les lettres montent l'une après l'autre ; ensuite le curseur soulève une vague qui le suit
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mx = null, my = 0, enterT = null, bigRaf = 0;
+  L.forEach(l => { l.y = still ? 0 : 90; });
+  const bigTick = t => {
+    bigRaf = 0; let busy = false;
+    L.forEach((l, k) => {
+      let ty = 0, tr = 0;
+      if (!still && (enterT === null || t - enterT < k * 38)) ty = 90;
+      else if (mx !== null && !still) {
+        const dx = mx - l.x, near = Math.abs(my - l.line) < l.h * .55, w = near ? Math.exp(-(dx * dx) / 9000) : 0;
+        ty = -26 * w; tr = Math.max(-8, Math.min(8, -dx / 14)) * w;
+      }
+      l.v = (l.v + (ty - l.y) * .14) * .74; l.y += l.v;
+      l.vr = (l.vr + (tr - l.r) * .14) * .74; l.r += l.vr;
+      l.el.style.transform = `translateY(${l.y.toFixed(2)}px) rotate(${l.r.toFixed(2)}deg) scale(${(1 + Math.max(0, -l.y) / 260).toFixed(3)})`;
+      l.el.style.opacity = Math.max(0, Math.min(1, 1 - l.y / 90)).toFixed(3);
+      if (Math.abs(ty - l.y) > .05 || Math.abs(l.v) > .05 || Math.abs(tr - l.r) > .05) busy = true;
+    });
+    if (busy) bigRaf = requestAnimationFrame(bigTick);
+  };
+  const bigWake = () => { if (!bigRaf) bigRaf = requestAnimationFrame(bigTick); };
+  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { enterT = performance.now(); bigWake(); ob.disconnect(); } }, { threshold: .3 }).observe(big);
+  bigWake();
+  big.addEventListener('pointermove', e => { const r = big.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; bigWake(); });
+  big.addEventListener('pointerleave', () => { mx = null; bigWake(); });
+
+  /* ---------- Métiers créatifs : un mot qui défile ---------- */
+  $$('.cycle').forEach(c => {
+    const words = c.dataset.words.split(' · '), w = c.firstElementChild; let n = 0;
+    c.setAttribute('aria-hidden', 'true');
+    if (still) return;
+    setInterval(() => {
+      w.classList.add('out');
+      setTimeout(() => { n = (n + 1) % words.length; w.textContent = words[n]; w.classList.remove('out'); w.classList.add('in'); void w.offsetWidth; w.classList.remove('in'); }, 280);
+    }, 1900);
+  });
+
+  /* ---------- Apparitions + compteurs ---------- */
+  const countUp = el => {
+    const to = +el.dataset.to, suffix = el.dataset.suffix || '';
+    if (reduced) { el.textContent = to + suffix; return; }
+    const t0 = performance.now(), dur = 1400;
+    const tick = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suffix; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+    $$('[data-to]', e.target).forEach(countUp);
+  }), { threshold: .15 });
+  $$('.rv, .split').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(el); });
+
+  /* ---------- Bloc 3D en fil de fer (canvas 2D, sans librairie) ---------- */
+  const cv = $('#cube');
+  if (!cv) return;
+  const cx = cv.getContext('2d'), label = $('#faceLabel');
+  const targets = ['#projets', '#savoir-faire', '#outils', '#apropos', '#parcours', '#contact'];
+  const FACES = [[0, 0, 1], [1, 0, 0], [0, -1, 0], [-1, 0, 0], [0, 0, -1], [0, 1, 0]]
+    .map((n, i) => {
+      const img = new Image(); img.decoding = 'async'; img.src = `media/cube/face${i}.webp`;
+      return { n, img, label: T.faces[i] + ' <span class="ms" aria-hidden="true">arrow_forward</span>', target: targets[i] };
+    });
+  const N = 3, S = 160;
+  // Orientation : matrice 3x3 tournée dans l'espace écran (trackball), le cube suit toujours le doigt
+  const mul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const Ry = a => { const c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+  const Rx = a => { const c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, s], [0, -s, c]]; };
+  let M = mul(Rx(.5), Ry(.7)), vx = 0, vy = .004, drag = null, hover = -1, W = 0, H = 0, visible = true, mouse = [-1, -1], moved = 0, lastT = 0;
+  const spin = (ax, ay) => { M = mul(mul(Rx(ax), Ry(ay)), M); };
+  const ortho = () => { // évite la dérive numérique
+    const n = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+    const r0 = n(M[0]), d = r0[0] * M[1][0] + r0[1] * M[1][1] + r0[2] * M[1][2];
+    const r1 = n(M[1].map((x, k) => x - d * r0[k]));
+    M = [r0, r1, [r0[1] * r1[2] - r0[2] * r1[1], r0[2] * r1[0] - r0[0] * r1[2], r0[0] * r1[1] - r0[1] * r1[0]]];
+  };
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const resize = () => { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize(); addEventListener('resize', resize);
+  const rot = p => M.map(r => r[0] * p[0] + r[1] * p[1] + r[2] * p[2]);
+  const proj = ([x, y, z]) => { const k = W * .25, f = 6 / (6 - z); return [W / 2 + x * k * f, H / 2 + y * k * f]; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // chaque face : axes « droite » et « bas » vus de l'extérieur, pour que les images soient à l'endroit
+  const grids = FACES.map(({ n }) => {
+    const down = n[1] ? [0, 0, -n[1]] : [0, 1, 0], right = cross(down, n), quads = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const q = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([di, dj]) => {
+        const s = (i + di) / N * 2 - 1, t = (j + dj) / N * 2 - 1;
+        return n.map((v, k) => v + right[k] * s + down[k] * t);
+      });
+      quads.push({ q, i, j });
+    }
+    return quads;
+  });
+  const inside = (pt, poly) => { let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) r = !r; } return r; };
+  const path = pts => { cx.beginPath(); pts.forEach(([x, y], k) => k ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.closePath(); };
+  function tile(img, pts, i, j) { // image plaquée sur la case (transformation affine, la perspective est faible)
+    const [p0, p1, p2] = pts;
+    cx.save(); path(pts); cx.clip();
+    cx.setTransform(dpr * (p1[0] - p0[0]) / S, dpr * (p1[1] - p0[1]) / S, dpr * (p2[0] - p1[0]) / S, dpr * (p2[1] - p1[1]) / S, dpr * p0[0], dpr * p0[1]);
+    cx.drawImage(img, i * S, j * S, S, S, 0, 0, S, S);
+    cx.restore();
+  }
+  const rev = FACES.map(() => Array(N * N).fill(0));
+  let rank = Array(N * N).fill(0), hoverT = 0;
+  const lift = FACES.map(() => 0); // relief de chaque face, animé (plus de saut net)
+  const IDLE = .004;
+  let prevDraw = 0;
+  function draw(t) {
+    if (!visible) return;
+    const dt = Math.min(50, prevDraw ? t - prevDraw : 16); prevDraw = t;
+    // inertie : l'élan du lâcher s'use doucement, puis le bloc retrouve sa rotation tranquille
+    if (!drag && !reduced) { spin(vx, vy); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
+    ortho();
+    cx.clearRect(0, 0, W, H);
+    const order = FACES.map((f, i) => ({ i, z: rot(f.n)[2] })).sort((a, b) => a.z - b.z);
+    let h = -1, ht = null, keep = null;
+    for (const { i, z } of order) {
+      const front = z > 0, F = FACES[i], on = front && i === hover;
+      lift[i] += ((on ? 1 : 0) - lift[i]) * .08;
+      for (const { q, i: gi, j: gj } of grids[i]) {
+        const push = lift[i] * (.04 + .03 * Math.sin(t / 220 + gi + gj));
+        const pts = q.map(p => proj(rot(p.map((v, k) => v + F.n[k] * push))));
+        // révélation case par case : une onde part de la case survolée
+        const k = gi * N + gj;
+        const want = on && t - hoverT > rank[k] * 85 ? 1 : 0; // une case après l'autre, en vague
+        // progression à vitesse constante dans le temps (0,7 s à l'apparition, 0,45 s au retrait), puis adoucie
+        const r = rev[i][k] = want ? Math.min(1, rev[i][k] + dt / 700) : Math.max(0, rev[i][k] - dt / 450);
+        cx.shadowBlur = 0;
+        if (front) {
+          path(pts); cx.fillStyle = 'rgba(15,13,43,.9)'; cx.fill();
+          if (r > .01 && F.img.complete && F.img.naturalWidth) {
+            const e = r * r * r * (r * (r * 6 - 15) + 10), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .88 + .12 * (1 - Math.pow(1 - r, 3)); // fondu très doux, zoom qui se pose
+            cx.globalAlpha = e; tile(F.img, pts.map(p => [c[0] + (p[0] - c[0]) * sc, c[1] + (p[1] - c[1]) * sc]), gi, gj); cx.globalAlpha = 1;
+          }
+          path(pts);
+        } else path(pts);
+        cx.strokeStyle = on ? `rgba(94,231,255,${.5 + .5 * rev[i][k]})` : front ? 'rgba(185,168,255,.9)' : 'rgba(139,108,255,.25)';
+        cx.lineWidth = on ? 1.6 : front ? 1.2 : 1; cx.shadowColor = '#8b6cff'; cx.shadowBlur = front ? 8 : 0;
+        cx.setLineDash(front ? [] : [3, 4]); cx.stroke();
+        // survol testé sur la forme au repos (sans relief) : la face qui bouge ne peut pas se retirer sous le curseur
+        if (front && inside(mouse, q.map(p => proj(rot(p))))) { h = i; ht = [gi, gj]; if (i === hover) keep = ht; }
+      }
+      if (front && i !== hover) { // petits points néon aux sommets, comme avant
+        cx.shadowBlur = 0; cx.fillStyle = 'rgba(94,231,255,.8)';
+        for (const { q } of grids[i]) for (const p of q) { const [x, y] = proj(rot(p)); cx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); }
+      }
+    }
+    cx.setLineDash([]); cx.shadowBlur = 0;
+    if (keep) h = hover; // sur une arête, on garde la face déjà survolée
+    if (h !== hover) {
+      if (h >= 0) { // ordre d'apparition : de la case survolée vers les plus éloignées
+        hoverT = t;
+        const o = [...Array(N * N).keys()].map(k => ({ k, d: Math.hypot((k / N | 0) - ht[0], k % N - ht[1]) + Math.random() * .5 })).sort((a, b) => a.d - b.d);
+        o.forEach((e, r) => { rank[e.k] = r; });
+      }
+      hover = h; label.style.opacity = h < 0 ? 0 : 1;
+      if (h >= 0) label.innerHTML = FACES[h].label;
+      cv.style.cursor = h >= 0 ? 'pointer' : 'grab';
+    }
+    requestAnimationFrame(draw);
+  }
+  new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { prevDraw = 0; requestAnimationFrame(draw); } }).observe(cv);
+  requestAnimationFrame(draw);
+  const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let wx = 0, wy = 0; // vitesse du geste, en radians par image
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = 0; vx = vy = wx = wy = 0; lastT = performance.now(); mouse = local(e); });
+  cv.addEventListener('pointermove', e => {
+    mouse = local(e);
+    if (!drag) return;
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 6 && !cv.hasPointerCapture(e.pointerId)) cv.setPointerCapture(e.pointerId);
+    const k = 2.4 / Math.max(W, 200); // une largeur de cube glissée ≈ un demi-tour
+    spin(dy * k, dx * k); drag = [e.clientX, e.clientY];
+    const now = performance.now(), f = 16.7 / Math.max(now - lastT, 8); lastT = now;
+    wx = wx * .5 + dy * k * f * .5; wy = wy * .5 + dx * k * f * .5;
+  });
+  cv.addEventListener('pointerup', e => {
+    drag = null;
+    // lancé : le bloc garde l'élan du geste (plafonné) ; relâché à l'arrêt, il ne repart pas
+    const c = v => Math.max(-.35, Math.min(.35, v));
+    if (performance.now() - lastT > 90) { vx = 0; vy = 0; } else { vx = c(wx); vy = c(wy); }
+    if (moved < 6) {
+      mouse = local(e);
+      // au toucher, il n'y a pas de survol : on calcule la face sous le doigt à l'image suivante
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (hover >= 0) $(FACES[hover].target).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }));
+    }
+  });
+  cv.addEventListener('pointerleave', () => { if (!drag) mouse = [-1, -1]; });
+  cv.addEventListener('pointercancel', () => { drag = null; });
+})();

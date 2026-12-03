@@ -1,0 +1,90 @@
+<svg
+  class="mon-logo"
+  role="img"
+  aria-label="Logo personnel : la queue se baisse, la tête s’ouvre et une petite flamme apparaît"
+  width="500"
+  height="500"
+  viewBox="0 0 500 500"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <style>
+    .tete {
+      transform-origin: 295px 175px;
+      transform-box: view-box;
+    }
+    .flamme {
+      opacity: 0;
+    }
+    .queue {
+      animation: logo-tip 4s ease-in-out 0.4s both;
+    }
+    .tete {
+      animation: logo-open 4s ease-in-out 0.4s both;
+    }
+    .flamme {
+      animation: logo-spark 4s steps(1, end) 0.4s both;
+    }
+    @keyframes logo-tip {
+      0%,
+      10%,
+      65%,
+      100% {
+        d: path("M360 450H465V365L405 360L415 140L360 100L365 150L295 340Z");
+      }
+      20%,
+      48% {
+        d: path("M360 450H465V365L405 360L405 152L332.5 142L360 183L295 340Z");
+      }
+    }
+    @keyframes logo-open {
+      0%,
+      20%,
+      92%,
+      100% {
+        transform: rotate(0);
+      }
+      32%,
+      76% {
+        transform: rotate(14deg);
+      }
+    }
+    @keyframes logo-spark {
+      0%,
+      36%,
+      76%,
+      100% {
+        opacity: 0;
+      }
+      40%,
+      70% {
+        opacity: 1;
+      }
+    }
+  </style>
+
+  <!-- Coins arrondis avec des courbes de Bézier (C). -->
+  <path fill="#2B3D2E" d="M28 0H472C487.464 0 500 12.536 500 28V472C500 487.464 487.464 500 472 500H28C12.536 500 0 487.464 0 472V28C0 12.536 12.536 0 28 0Z" />
+  <path class="" d="M220 450H295L200 295H145V340" fill="#F2E8CF" />
+  <path class="" d="M45 450L115 405V295L45 340" fill="#F2E8CF" />
+  <path
+    class="queue"
+    d="M360 450H465V365L405 360L415 140L360 100L365 150L295 340"
+    fill="#F2E8CF"
+  />
+  <path
+    class=""
+    d="M60 275L45 250V230L70 205L95 230L120 205L145 230L170 205L195 230L225 192.5L295 175L220 275H60Z"
+    fill="#F2E8CF"
+  />
+  <path
+    class="tete"
+    d="M45 155V100L65 70H90L95 75H220L295 175L225 192.5L195 155L170 180L145 155L120 180L95 155L70 180L45 155ZM160 105L145 135.5H205.5L220 105H160Z"
+    fill="#F2E8CF"
+  />
+  <path
+    class="flamme"
+    transform="translate(0 12)"
+    d="M91 163.5L125 177.5L87 122L62 129L36.5 81L23.5 136L66 177.5L91 163.5Z"
+    fill="#F2E8CF"
+  />
+</svg>
