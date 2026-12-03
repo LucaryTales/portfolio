@@ -345,3 +345,12 @@ body {
 }
 [data-theme="dark"] .navbar-start .navbar-item.is-active-section::after { background-color: #fff; }
 [data-theme="dark"] #backToTop { background-color: #fff; color: #121212; }
+/* BOUTON DE LANGUE */
+.navbar-brand .lang-switch { align-self: center; margin-left: 0.75rem; }
+[data-theme="dark"] .button.is-dark.lang-switch:not(.is-outlined) { background-color: #fff; color: #121212; }
+
+/* Focus clavier sur les projets */
+.project-tile:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Empêche les icônes flottantes de faire déborder la page */
+html, body { overflow-x: clip; }
