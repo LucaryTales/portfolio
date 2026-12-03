@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&icon_names=3d_rotation,arrow_back,arrow_downward,arrow_forward,arrow_upward,check,close,north_east&display=block" rel="stylesheet">
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -29,7 +30,7 @@
     <a href="#savoir-faire">Skills</a>
     <a href="#apropos">About</a>
     <a href="#parcours">Education</a>
-    <a href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume ↗</a>
+    <a href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume <span class="ms" aria-hidden="true">north_east</span></a>
   </nav>
   <div class="header-right">
     <a class="lang mono" href="index.html" hreflang="fr" lang="fr" aria-label="Passer en français">FR</a>
@@ -49,14 +50,14 @@
       <h1><span class="line split"><span>Lee-Loup</span></span><span class="line split"><span>Robert<em>.</em></span></span></h1>
       <p class="intro"><strong>Game & level designer, professional Minecraft builder, video editor and voice actor.</strong> I design experiences that blend aesthetics and technique, always putting myself in the shoes of whoever plays, watches or listens.</p>
       <div class="links mono">
-        <a class="btn full" href="#projets">See projects ↓</a>
-        <a class="btn" href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume (FR) ↗</a>
+        <a class="btn full" href="#projets">See projects <span class="ms" aria-hidden="true">arrow_downward</span></a>
+        <a class="btn" href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume (FR) <span class="ms" aria-hidden="true">north_east</span></a>
       </div>
     </div>
     <div id="cubeWrap">
       <canvas id="cube" role="img" aria-label="Interactive 3D block: each face leads to a section of the site"></canvas>
       <div id="faceLabel" class="mono" aria-hidden="true"></div>
-      <div class="cube-hint mono" aria-hidden="true"><b>↻</b> spin the block · click a face</div>
+      <div class="cube-hint mono" aria-hidden="true"><b><span class="ms" aria-hidden="true">3d_rotation</span></b> spin the block · click a face</div>
     </div>
   </section>
 
@@ -284,12 +285,12 @@
     <p class="lead">Too bad, that's already the end! But I know you want to see more, so drop me a line.</p>
     <button class="mail" id="mail" type="button" data-mail="leeloup.robert@gmail.com">leeloup.robert@gmail.com <span class="mono">[ copy ]</span></button>
     <div class="socials mono">
-      <a href="mailto:leeloup.robert@gmail.com">E-mail ↗</a>
-      <a href="https://www.linkedin.com/in/leeloup-robert" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a href="https://www.instagram.com/leeloup.rbt" target="_blank" rel="noopener">Instagram ↗</a>
-      <a href="https://discord.com/users/712405862156861603" target="_blank" rel="noopener">Discord ↗</a>
-      <a href="https://github.com/LucaryTales" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume (FR, PDF) ↗</a>
+      <a href="mailto:leeloup.robert@gmail.com">E-mail <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="https://www.linkedin.com/in/leeloup-robert" target="_blank" rel="noopener">LinkedIn <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="https://www.instagram.com/leeloup.rbt" target="_blank" rel="noopener">Instagram <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="https://discord.com/users/712405862156861603" target="_blank" rel="noopener">Discord <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="https://github.com/LucaryTales" target="_blank" rel="noopener">GitHub <span class="ms" aria-hidden="true">north_east</span></a>
+      <a href="media/cv/CV_Lee-Loup_Robert.pdf" target="_blank" rel="noopener">Resume (FR, PDF) <span class="ms" aria-hidden="true">north_east</span></a>
     </div>
   </section>
 </main>
@@ -297,7 +298,7 @@
 <footer class="site-footer mono">
   <span>© 2026 Lee-Loup Robert</span>
   <span>Designed and hand-coded in Lannion</span>
-  <a href="#top">↑ Back to top</a>
+  <a href="#top"><span class="ms" aria-hidden="true">arrow_upward</span> Back to top</a>
 </footer>
 
 <!-- Project hover preview -->
@@ -309,9 +310,9 @@
   <div class="dialog-bar">
     <span class="mono tag" id="dCat"></span>
     <div class="nav">
-      <button class="icon-btn" id="dPrev" type="button" aria-label="Previous project">←</button>
-      <button class="icon-btn" id="dNext" type="button" aria-label="Next project">→</button>
-      <button class="icon-btn" id="dClose" type="button" aria-label="Close">✕</button>
+      <button class="icon-btn" id="dPrev" type="button" aria-label="Previous project"><span class="ms" aria-hidden="true">arrow_back</span></button>
+      <button class="icon-btn" id="dNext" type="button" aria-label="Next project"><span class="ms" aria-hidden="true">arrow_forward</span></button>
+      <button class="icon-btn" id="dClose" type="button" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
     </div>
   </div>
   <div class="dialog-img"><img id="dImg" alt=""></div>
@@ -330,7 +331,7 @@
 <!-- Gallery viewer -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image" aria-hidden="true">
   <figure><img id="lbImg" alt=""><p id="lbCap" class="mono"></p></figure>
-  <button class="icon-btn" id="lbClose" type="button" aria-label="Close">✕</button>
+  <button class="icon-btn" id="lbClose" type="button" aria-label="Close"><span class="ms" aria-hidden="true">close</span></button>
 </div>
 
 <script src="js/projects.js"></script>

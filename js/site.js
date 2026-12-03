@@ -8,13 +8,13 @@
       cats: { all: 'Tout', design: 'Design & jeu', audiovisuel: 'Audiovisuel', com: 'Strat & com', dev: 'Web' },
       words: ['game designer', 'level designer', 'monteur vidéo', 'builder minecraft', 'doubleur', 'illustrateur', 'dev front-end'],
       faces: ['Projets', 'Savoir-faire', 'Outils', 'À propos', 'Parcours', 'Contact'],
-      copied: '[ copié ✓ ]', copy: '[ copier ]', open: 'Voir le projet',
+      copied: '[ copié <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copier ]', open: 'Voir le projet',
     },
     en: {
       cats: { all: 'All', design: 'Design & games', audiovisuel: 'Video & audio', com: 'Strategy & comms', dev: 'Web' },
       words: ['game designer', 'level designer', 'video editor', 'minecraft builder', 'voice actor', 'illustrator', 'front-end dev'],
       faces: ['Projects', 'Skills', 'Tools', 'About', 'Education', 'Contact'],
-      copied: '[ copied ✓ ]', copy: '[ copy ]', open: 'View project',
+      copied: '[ copied <span class="ms" aria-hidden="true">check</span> ]', copy: '[ copy ]', open: 'View project',
     },
   }[LANG];
 
@@ -84,7 +84,7 @@
         <h3>${p.title}</h3>
         <span class="sub">${p.subtitle}</span>
         <span class="mono cat"><span class="tag">${T.cats[p.category]}</span></span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span class="arrow ms" aria-hidden="true">arrow_forward</span>
       </button>
     </li>`).join('');
 
@@ -130,7 +130,7 @@
     $('#dResult').textContent = p.bilan;
     $('#dTools').innerHTML = p.tools.split(',').map(t => `<li>${t.trim()}</li>`).join('');
     const links = $('#dLinks');
-    links.innerHTML = (p.links || []).map(l => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('');
+    links.innerHTML = (p.links || []).map(l => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${l.label} <span class="ms" aria-hidden="true">north_east</span></a>`).join('');
     links.hidden = !(p.links && p.links.length);
     if (!dlg.classList.contains('open')) {
       lastFocus = document.activeElement;
@@ -178,7 +178,7 @@
   const mail = $('#mail');
   mail.addEventListener('click', async () => {
     const hint = $('.mono', mail);
-    try { await navigator.clipboard.writeText(mail.dataset.mail); hint.textContent = T.copied; }
+    try { await navigator.clipboard.writeText(mail.dataset.mail); hint.innerHTML = T.copied; }
     catch { location.href = 'mailto:' + mail.dataset.mail; }
     setTimeout(() => hint.textContent = T.copy, 1800);
   });
@@ -221,7 +221,7 @@
   const FACES = [[0, 0, 1], [1, 0, 0], [0, -1, 0], [-1, 0, 0], [0, 0, -1], [0, 1, 0]]
     .map((n, i) => {
       const img = new Image(); img.decoding = 'async'; img.src = `media/cube/face${i}.webp`;
-      return { n, img, label: T.faces[i] + ' →', target: targets[i] };
+      return { n, img, label: T.faces[i] + ' <span class="ms" aria-hidden="true">arrow_forward</span>', target: targets[i] };
     });
   const N = 3, S = 160;
   // Orientation : matrice 3x3 tournée dans l'espace écran (trackball), le cube suit toujours le doigt
@@ -310,7 +310,7 @@
         o.forEach((e, r) => { rank[e.k] = r; });
       }
       hover = h; label.style.opacity = h < 0 ? 0 : 1;
-      if (h >= 0) label.textContent = FACES[h].label;
+      if (h >= 0) label.innerHTML = FACES[h].label;
       cv.style.cursor = h >= 0 ? 'pointer' : 'grab';
     }
     requestAnimationFrame(draw);
