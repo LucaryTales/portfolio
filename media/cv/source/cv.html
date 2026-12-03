@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CV Lee-Loup Robert</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" rel="stylesheet">
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --v: #7a1fe0; --v2: #9b3cf5; --ink: #1d1530; --mute: #4a4458; --side: #f5f0fd; }
+html, body { width: 210mm; height: 297mm; }
+body { font-family: Inter, sans-serif; color: var(--ink); font-size: 10.2px; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; overflow: hidden; }
+.ms { font-family: 'Material Symbols Rounded'; font-weight: 400; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; color: var(--v); }
+
+header { height: 182px; background: linear-gradient(120deg, #8a22f0 0%, #6d12e0 100%); color: #fff; position: relative; overflow: hidden; padding: 26px 0 0 44px; }
+header::before, header::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); }
+header::before { width: 260px; height: 260px; right: -60px; top: -120px; }
+header::after { width: 120px; height: 120px; left: -50px; top: 70px; }
+h1 { font-size: 40px; font-weight: 800; letter-spacing: -.5px; line-height: 1.05; }
+.role { font-size: 17px; font-weight: 500; margin-top: 10px; }
+.tag { font-size: 12.5px; opacity: .85; margin-top: 6px; }
+.photo { position: absolute; right: 44px; top: 18px; width: 146px; height: 146px; border-radius: 50%; border: 5px solid rgba(255,255,255,.25); background: url(photo.png) center/cover; z-index: 1; }
+
+.cols { display: flex; height: calc(297mm - 182px - 6px); }
+aside { zoom: 1.04; width: 248px; background: var(--side); padding: 20px 20px 0 22px; border-right: 2px solid #e6dcf8; position: relative; }
+main { flex: 1; padding: 18px 22px 0 20px; zoom: 1.035; }
+main section { margin-bottom: 14px !important; }
+footer { position: absolute; bottom: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, #8a22f0, #6d12e0); }
+
+aside h2 { font-size: 14.5px; font-weight: 800; color: var(--v); text-transform: uppercase; display: flex; align-items: center; gap: 9px; margin: 0 0 9px; }
+aside h2::before { content: ""; width: 20px; height: 3px; border-radius: 2px; background: var(--v2); }
+aside section { margin-bottom: 17px; }
+.line { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; font-size: 10.4px; }
+.line .ms { font-size: 15px; margin-top: -1px; }
+.skill { margin-bottom: 8px; }
+.skill b { display: flex; align-items: center; gap: 5px; color: var(--v); font-size: 11.5px; font-weight: 700; }
+.skill b .ms { font-size: 15px; }
+.skill p { color: var(--mute); font-size: 9.8px; margin-top: 1px; }
+.qr { position: absolute; left: 22px; bottom: 18px; display: flex; align-items: center; gap: 10px; }
+.qr img { width: 62px; height: 62px; }
+.qr span { font-size: 9.5px; color: var(--mute); line-height: 1.35; }
+.qr span b { color: var(--v); font-size: 10.5px; }
+
+main h2 { font-size: 15.5px; font-weight: 800; color: var(--v); text-transform: uppercase; display: flex; align-items: center; gap: 8px; margin: 0 0 7px; }
+main h2::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--v2); }
+main section { margin-bottom: 13px; }
+.profil { color: var(--mute); text-align: justify; font-size: 10.1px; }
+.job { border-left: 3px solid #d9c6f7; padding: 1px 0 1px 10px; margin-bottom: 8px; }
+.job .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.job .t { font-weight: 700; color: #4c0fa0; font-size: 11px; }
+.job .d { font-weight: 700; color: var(--v); font-size: 10.2px; white-space: nowrap; }
+.job .w { font-style: italic; color: var(--mute); font-size: 10px; margin-bottom: 2px; }
+.job ul { list-style: none; }
+.job li { position: relative; padding-left: 10px; font-size: 9.9px; color: #2d2540; }
+.job li::before { content: ""; position: absolute; left: 1px; top: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--v2); }
+.proj { background: #f8f4fe; border-left: 3px solid var(--v2); border-radius: 0 5px 5px 0; padding: 5px 9px 6px; margin-bottom: 5px; }
+.proj .top { display: flex; justify-content: space-between; align-items: baseline; }
+.proj .t { font-weight: 700; color: #4c0fa0; font-size: 10.6px; }
+.proj .d { color: var(--v); font-size: 9.8px; font-weight: 600; }
+.proj .r { font-style: italic; color: var(--v2); font-size: 9.7px; }
+.proj p { font-size: 9.7px; color: #2d2540; }
+.edu { display: flex; gap: 8px; margin-bottom: 6px; }
+.edu .ms { font-size: 17px; margin-top: 1px; }
+.edu b { color: #4c0fa0; font-size: 10.8px; }
+.edu .d { color: var(--v); font-weight: 600; margin-left: 5px; }
+.edu p { color: var(--mute); font-size: 9.9px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lee-Loup ROBERT</h1>
+  <div class="role">Étudiant en BUT MMI · 2<sup>e</sup> année</div>
+  <div class="tag">Game &amp; level design · Montage vidéo · Design graphique</div>
+  <div class="photo"></div>
+</header>
+
+<div class="cols">
+<aside>
+  <section>
+    <h2>Contact</h2>
+    <div class="line"><span class="ms">call</span>07 82 41 95 46</div>
+    <div class="line"><span class="ms">mail</span>leeloup.robert@gmail.com</div>
+    <div class="line"><span class="ms">location_on</span>Lannion (22)</div>
+    <div class="line"><span class="ms">directions_car</span>Permis B &amp; véhiculé</div>
+  </section>
+  <section>
+    <h2>Liens</h2>
+    <div class="line"><span class="ms">language</span>lucarytales.github.io/portfolio</div>
+    <div class="line"><span class="ms">person</span>linkedin.com/in/leeloup-robert</div>
+    <div class="line"><span class="ms">code</span>github.com/LucaryTales</div>
+  </section>
+  <section>
+    <h2>Compétences</h2>
+    <div class="skill"><b><span class="ms">sports_esports</span>Game &amp; level design</b><p>Minecraft (builder pro), Blockbench, Godot, Notion</p></div>
+    <div class="skill"><b><span class="ms">movie</span>Audiovisuel</b><p>DaVinci Resolve, Premiere Pro, Audacity, OBS · scripting, tournage, stop motion, doublage</p></div>
+    <div class="skill"><b><span class="ms">palette</span>Design &amp; illustration</b><p>Figma, Photoshop, Illustrator, Affinity, Krita, Canva</p></div>
+    <div class="skill"><b><span class="ms">code</span>Web</b><p>HTML, CSS, JavaScript, Bulma, GitHub, maquettes UI/UX</p></div>
+    <div class="skill"><b><span class="ms">groups</span>Savoir-être</b><p>Relation client, autonomie, travail en équipe, souci du détail</p></div>
+  </section>
+  <section>
+    <h2>Intérêts</h2>
+    <div class="line"><span class="ms">stadia_controller</span>Jeux vidéo &amp; game design</div>
+    <div class="line"><span class="ms">brush</span>Dessin &amp; illustration fantasy</div>
+    <div class="line"><span class="ms">mic</span>Doublage</div>
+    <div class="line"><span class="ms">casino</span>Jeux de rôle (D&amp;D)</div>
+    <div class="line"><span class="ms">fitness_center</span>Sport</div>
+  </section>
+  <div class="qr"><img src="qr.png" alt=""><span><b>Portfolio</b><br>Projets, builds<br>et dessins</span></div>
+</aside>
+
+<main>
+  <section>
+    <h2>Profil</h2>
+    <p class="profil">Game et level designer, monteur vidéo et graphiste, je conçois des expériences en me mettant à la place de celui qui joue, regarde ou écoute. En parallèle du BUT MMI, je travaille en freelance avec des vidéastes suivis par des millions de personnes : décors Minecraft, événements en direct et montage de vidéos. Je gère moi-même mes clients, mes devis et mes délais.</p>
+  </section>
+
+  <section>
+    <h2>Expériences</h2>
+    <div class="job">
+      <div class="top"><span class="t">Builder &amp; level designer Minecraft – Freelance</span><span class="d">Depuis 2025</span></div>
+      <div class="w">Auto-entrepreneur · vidéastes, serveurs et particuliers</div>
+      <ul>
+        <li>Décors et cartes sur commande pour FuzeIII (3 M d'abonnés) : des millions de vues</li>
+        <li>Traduction d'un brief narratif ou ludique en environnement jouable et immersif</li>
+        <li>Relation client, négociation, devis et facturation</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="top"><span class="t">Organisation d'événements en direct</span><span class="d">Depuis 2025</span></div>
+      <div class="w">Événements de FuzeIII, Lubo… · plus de 100 joueurs simultanés</div>
+      <ul>
+        <li>Conception du terrain de jeu, coordination des équipes techniques</li>
+        <li>Modération Discord, assistance en direct, captation pour la vidéo finale</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="top"><span class="t">Monteur &amp; scripteur vidéo – Freelance</span><span class="d">Depuis 2025</span></div>
+      <div class="w">Periado (550 k abonnés) et autres créateurs YouTube gaming</div>
+      <ul>
+        <li>Recherche, écriture de la trame narrative, découpage et rythme des séquences</li>
+        <li>Montage, sound design et effets sur DaVinci Resolve jusqu'au rendu final</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Projets marquants</h2>
+    <div class="proj">
+      <div class="top"><span class="t">Identité visuelle – Atelier Tréma</span><span class="d">2026 · en cours</span></div>
+      <div class="r">Graphiste · vrai porteur de projet accompagné par Créa IUT</div>
+      <p>Brief créatif, analyse de la concurrence, recherches de logo à la main puis vectorisation, planning Gantt jusqu'au lancement.</p>
+    </div>
+    <div class="proj">
+      <div class="top"><span class="t">Carte de vœux animée – Trégor Cinéma</span><span class="d">2026</span></div>
+      <div class="r">Stop motion en papier découpé · en trio</div>
+      <p>Concept, fabrication, prise de vue image par image, montage et déclinaisons affiche et GIF pour les réseaux.</p>
+    </div>
+    <div class="proj">
+      <div class="top"><span class="t">Documentaire – le Pezh, monnaie locale du Trégor</span><span class="d">2026</span></div>
+      <div class="r">Note d'intention, contacts, interviews et montage · en trio</div>
+      <p>Repérages, droits à l'image, interviews d'utilisateurs et de commerçants, montage sur Premiere Pro.</p>
+    </div>
+    <div class="proj">
+      <div class="top"><span class="t">LocFit – site de location de matériel de sport</span><span class="d">2026</span></div>
+      <div class="r">Conception et développement · en équipe de trois</div>
+      <p>Fonctionnalités, base de données, direction artistique et maquettes Figma, puis développement HTML/CSS/JS sur GitHub.</p>
+    </div>
+    <div class="proj">
+      <div class="top"><span class="t">Court-métrage « Last Night » – Sécurité routière</span><span class="d">2025</span></div>
+      <div class="r">Scénariste, acteur &amp; monteur</div>
+      <p>Production de bout en bout : écriture, tournage, jeu, montage et étalonnage sur DaVinci Resolve.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Formation</h2>
+    <div class="edu"><span class="ms">school</span><div><b>BUT MMI</b><span class="d">2025 – 2028</span><p>IUT de Lannion · web, communication numérique, audiovisuel</p></div></div>
+    <div class="edu"><span class="ms">school</span><div><b>Bac STI2D, spécialité SIN</b><span class="d">2022 – 2025</span><p>Lycée Colbert, Lorient · algorithmique et réseaux</p></div></div>
+  </section>
+</main>
+</div>
+<footer></footer>
+</body>
+</html>
