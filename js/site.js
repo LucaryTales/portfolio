@@ -451,7 +451,9 @@
     const order = FACES.map((f, i) => ({ i, z: rot(f.n)[2] })).sort((a, b) => a.z - b.z);
     let h = -1, ht = null, keep = null;
     for (const { i, z } of order) {
-      const front = z > 0, F = FACES[i], on = front && i === hover;
+      // face visible si elle regarde la caméra (placée à z = 6) : en perspective il faut z > 1/6, pas seulement z > 0,
+      // sinon une face presque de profil passe pour visible et ses lignes transparaissent
+      const front = z > 1 / 6, F = FACES[i], on = front && i === hover;
       lift[i] += ((on ? 1 : 0) - lift[i]) * .08;
       for (const { q, i: gi, j: gj } of grids[i]) {
         const push = lift[i] * (.04 + .03 * Math.sin(t / 220 + gi + gj));
@@ -463,7 +465,7 @@
         const r = rev[i][k] = want ? Math.min(1, rev[i][k] + dt / 700) : Math.max(0, rev[i][k] - dt / 450);
         cx.shadowBlur = 0;
         if (front) {
-          path(pts); cx.fillStyle = 'rgba(15,13,43,.9)'; cx.fill();
+          path(pts); cx.fillStyle = '#0e0c29'; cx.fill();
           if (r > .01 && F.img.complete && F.img.naturalWidth) {
             const e = r * r * r * (r * (r * 6 - 15) + 10), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .88 + .12 * (1 - Math.pow(1 - r, 3)); // fondu très doux, zoom qui se pose
             cx.globalAlpha = e; tile(F.img, pts.map(p => [c[0] + (p[0] - c[0]) * sc, c[1] + (p[1] - c[1]) * sc]), gi, gj); cx.globalAlpha = 1;
