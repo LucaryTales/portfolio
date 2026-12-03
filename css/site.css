@@ -42,7 +42,6 @@ body::before { /* grille de fond */
     linear-gradient(rgba(139, 108, 255, .07) 1px, transparent 1px),
     linear-gradient(90deg, rgba(139, 108, 255, .07) 1px, transparent 1px);
   background-size: 64px 64px;
-  display: none;
   mask-image: radial-gradient(ellipse at 70% 30%, #000 10%, transparent 70%);
 }
 body.locked { overflow: hidden; }
@@ -108,17 +107,17 @@ button { font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: 0; } }
 .hero-txt { grid-column: 1; grid-row: 2; align-self: center; }
 .status { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: var(--soft); }
-.status i { display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); box-shadow: 0 0 0 4px rgba(94, 231, 255, .2); animation: pulse 2s infinite; }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); box-shadow: 0 0 0 4px rgba(94, 231, 255, .2); animation: pulse 2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(94, 231, 255, 0); } }
 .hero h1 { font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(64px, 10.5vw, 176px); line-height: .84; letter-spacing: -.01em; margin-bottom: 34px; }
-.hero h1 em { font-style: normal; color: var(--acc2); }
+.hero h1 em { font-style: normal; color: var(--acc2); text-shadow: 0 0 24px var(--acc2); }
 .hero .intro { max-width: 480px; font-size: 18px; color: var(--soft); }
 .hero .intro strong { color: var(--ink); font-weight: 600; }
 .hero .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 12px 18px; border: 1px solid var(--line); background: none; cursor: pointer; transition: border-color .2s, color .2s, box-shadow .3s; }
 .btn:hover { border-color: var(--acc2); color: var(--acc2); }
-.btn.full { background: var(--acc); color: #fff; border-color: transparent; }
-.btn.full:hover { color: #fff; background: #7a5af0; }
+.btn.full { background: var(--grad); color: #fff; border-color: transparent; box-shadow: var(--glow); }
+.btn.full:hover { color: #fff; box-shadow: 0 0 40px rgba(139, 108, 255, .75); }
 
 #cubeWrap { grid-column: 2; grid-row: 2; position: relative; display: grid; place-items: center; min-height: 380px; }
 #cubeWrap::before { content: ""; position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(139, 108, 255, .35), transparent 65%); filter: blur(30px); animation: breathe 5s ease-in-out infinite; }
