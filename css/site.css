@@ -211,7 +211,7 @@ section { padding: 120px 0 40px; }
     linear-gradient(rgba(139, 108, 255, .08) 1px, transparent 1px) 0 0 / 32px 32px,
     linear-gradient(90deg, rgba(139, 108, 255, .08) 1px, transparent 1px) 0 0 / 32px 32px; }
 .portrait { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.portrait img { position: relative; z-index: 1; width: min(250px, 55%); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 1px var(--acc), 0 0 60px rgba(139, 108, 255, .55); transition: transform .8s var(--ease); pointer-events: none; -webkit-user-drag: none; }
+.portrait img { position: relative; z-index: 1; width: min(281px, 62%); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 1px var(--acc), 0 0 60px rgba(139, 108, 255, .55); transition: transform .8s var(--ease); pointer-events: none; -webkit-user-drag: none; }
 .portrait:hover img { transform: scale(1.04); }
 .portrait .ring { position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; border: 1px dashed rgba(94, 231, 255, .45); transition: border-color .3s; }
 .portrait .ring::before { content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); box-shadow: 0 0 12px var(--acc2); transition: transform .3s var(--ease); }
