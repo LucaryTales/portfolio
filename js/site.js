@@ -118,21 +118,35 @@
     });
   });
 
+  /* diaporama : plusieurs images par projet (champ "images"), fondu enchaîné */
+  const pics = p => p.images && p.images.length ? p.images : [p.image];
+  const slideshow = (box, list, alt, ms, dots) => {
+    clearInterval(box._t); box._list = list.join('|');
+    box.innerHTML = list.map((src, k) => `<img src="${src}" alt="${k ? '' : alt}" class="${k ? '' : 'is-on'}"${k ? ' loading="lazy"' : ''}>`).join('')
+      + (dots && list.length > 1 ? `<div class="dots">${list.map((_, k) => `<button type="button" class="${k ? '' : 'is-on'}" aria-label="${k + 1} / ${list.length}"></button>`).join('')}</div>` : '');
+    if (list.length < 2) return;
+    let n = 0;
+    const go = k => { n = (k + list.length) % list.length; $$('img', box).forEach((im, j) => im.classList.toggle('is-on', j === n)); $$('.dots button', box).forEach((d, j) => d.classList.toggle('is-on', j === n)); };
+    const start = () => { clearInterval(box._t); if (!reduced) box._t = setInterval(() => go(n + 1), ms); };
+    $$('.dots button', box).forEach((d, j) => d.addEventListener('click', () => { go(j); start(); }));
+    start();
+  };
+
   /* aperçu qui suit le curseur */
-  const pv = $('#preview'), pvImg = $('img', pv);
+  const pv = $('#preview');
   let px = 0, py = 0, tx = 0, ty = 0, raf = 0;
   const follow = () => { px += (tx - px) * .15; py += (ty - py) * .15; pv.style.left = px + 'px'; pv.style.top = py + 'px'; raf = pv.classList.contains('on') ? requestAnimationFrame(follow) : 0; };
   rows.addEventListener('mouseover', e => {
     const b = e.target.closest('button'); if (!b) return;
     const p = projects[b.dataset.i];
-    if (pvImg.getAttribute('src') !== p.image) pvImg.src = p.image;
+    if (pv._list !== pics(p).join('|')) slideshow(pv, pics(p), '', 1100);
     if (!pv.classList.contains('on')) { px = tx; py = ty; pv.classList.add('on'); if (!raf) raf = requestAnimationFrame(follow); }
   });
-  rows.addEventListener('mouseleave', () => pv.classList.remove('on'));
+  rows.addEventListener('mouseleave', () => { pv.classList.remove('on'); clearInterval(pv._t); pv._list = ''; });
   addEventListener('mousemove', e => { tx = e.clientX + 190; ty = e.clientY; }, { passive: true });
   addEventListener('scroll', () => pv.classList.remove('on'), { passive: true });
   // précharge les images au survol de la liste
-  rows.addEventListener('mouseenter', () => projects.forEach(p => { new Image().src = p.image; }), { once: true });
+  rows.addEventListener('mouseenter', () => projects.forEach(p => pics(p).forEach(src => { new Image().src = src; })), { once: true });
 
   /* fenêtre de détail */
   const dlg = $('#dialog'), bg = $('#dialogBg');
@@ -140,7 +154,7 @@
   const visibleIdx = () => $$('.row:not(.is-hidden) button', rows).map(b => +b.dataset.i);
   function openProject(i) {
     const p = projects[i]; current = i;
-    $('#dImg').src = p.image; $('#dImg').alt = p.title;
+    slideshow($('#dImg'), pics(p), p.title, 2600, true);
     $('#dCat').textContent = T.cats[p.category];
     $('#dTitle').textContent = p.title;
     $('#dSub').textContent = p.subtitle;
@@ -324,6 +338,7 @@
   }
   const rev = FACES.map(() => Array(N * N).fill(0));
   let rank = Array(N * N).fill(0), hoverT = 0;
+  const lift = FACES.map(() => 0); // relief de chaque face, animé (plus de saut net)
   const IDLE = .004;
   function draw(t) {
     if (!visible) return;
@@ -332,11 +347,12 @@
     ortho();
     cx.clearRect(0, 0, W, H);
     const order = FACES.map((f, i) => ({ i, z: rot(f.n)[2] })).sort((a, b) => a.z - b.z);
-    let h = -1, ht = null;
+    let h = -1, ht = null, keep = null;
     for (const { i, z } of order) {
       const front = z > 0, F = FACES[i], on = front && i === hover;
+      lift[i] += ((on ? 1 : 0) - lift[i]) * .08;
       for (const { q, i: gi, j: gj } of grids[i]) {
-        const push = on ? .04 + .03 * Math.sin(t / 220 + gi + gj) : 0;
+        const push = lift[i] * (.04 + .03 * Math.sin(t / 220 + gi + gj));
         const pts = q.map(p => proj(rot(p.map((v, k) => v + F.n[k] * push))));
         // révélation case par case : une onde part de la case survolée
         const k = gi * N + gj;
@@ -354,7 +370,8 @@
         cx.strokeStyle = on ? `rgba(94,231,255,${.5 + .5 * rev[i][k]})` : front ? 'rgba(185,168,255,.9)' : 'rgba(139,108,255,.25)';
         cx.lineWidth = on ? 1.6 : front ? 1.2 : 1; cx.shadowColor = '#8b6cff'; cx.shadowBlur = front ? 8 : 0;
         cx.setLineDash(front ? [] : [3, 4]); cx.stroke();
-        if (front && inside(mouse, pts)) { h = i; ht = [gi, gj]; }
+        // survol testé sur la forme au repos (sans relief) : la face qui bouge ne peut pas se retirer sous le curseur
+        if (front && inside(mouse, q.map(p => proj(rot(p))))) { h = i; ht = [gi, gj]; if (i === hover) keep = ht; }
       }
       if (front && i !== hover) { // petits points néon aux sommets, comme avant
         cx.shadowBlur = 0; cx.fillStyle = 'rgba(94,231,255,.8)';
@@ -362,6 +379,7 @@
       }
     }
     cx.setLineDash([]); cx.shadowBlur = 0;
+    if (keep) h = hover; // sur une arête, on garde la face déjà survolée
     if (h !== hover) {
       if (h >= 0) { // ordre d'apparition : de la case survolée vers les plus éloignées
         hoverT = t;
