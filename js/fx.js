@@ -18,7 +18,9 @@
       [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(([a, b]) => { grid[idx(x + a * f, y + b * g)] = 1; });
     };
     const resize = () => {
-      const r = sec.getBoundingClientRect(); W = r.width; H = r.height;
+      // le canvas déborde de la colonne centrale pour couvrir toute la largeur de la fenêtre
+      const r = sec.getBoundingClientRect(); W = document.documentElement.clientWidth; H = r.height;
+      cv.style.left = -r.left + 'px'; cv.style.width = W + 'px';
       cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cols = Math.ceil(W / C); rows = Math.ceil(H / C);
       grid = new Uint8Array(cols * rows); age = new Uint8Array(cols * rows); heat = new Float32Array(cols * rows);
@@ -56,7 +58,7 @@
       render(); requestAnimationFrame(loop);
     };
     resize(); render();
-    new ResizeObserver(() => { const r = sec.getBoundingClientRect(); if (Math.abs(r.width - W) > 2 || Math.abs(r.height - H) > 40) { resize(); render(); } }).observe(sec);
+    new ResizeObserver(() => { const r = sec.getBoundingClientRect(); if (Math.abs(document.documentElement.clientWidth - W) > 2 || Math.abs(r.height - H) > 40) { resize(); render(); } }).observe(sec);
     if (!reduced) new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) requestAnimationFrame(loop); }).observe(sec);
     // le curseur sème des cellules, un clic lance des planeurs
     let prev = -1;
