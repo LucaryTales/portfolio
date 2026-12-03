@@ -120,17 +120,28 @@
 
   /* diaporama : plusieurs images par projet (champ "images"), fondu enchaîné */
   const pics = p => p.images && p.images.length ? p.images : [p.image];
+  const isVid = src => /\.(mp4|webm)$/.test(src);
   const slideshow = (box, list, alt, ms, dots) => {
     clearTimeout(box._t); box._list = list.join('|');
-    box.innerHTML = list.map((src, k) => `<img src="${src}" alt="${k ? '' : alt}" class="${k ? '' : 'is-on'}"${k ? ' loading="lazy"' : ''}>`).join('')
+    if (box._media) box._media.forEach(m => { m.onended = null; });
+    box.innerHTML = list.map((src, k) => isVid(src)
+      ? `<video src="${src}" muted playsinline preload="${k ? 'metadata' : 'auto'}" class="${k ? '' : 'is-on'}"${alt && !k ? ` aria-label="${alt}"` : ''}></video>`
+      : `<img src="${src}" alt="${k ? '' : alt}" class="${k ? '' : 'is-on'}"${k ? ' loading="lazy"' : ''}>`).join('')
       + (dots && list.length > 1 ? `<div class="dots">${list.map((_, k) => `<button type="button" class="${k ? '' : 'is-on'}" aria-label="${k + 1} / ${list.length}"></button>`).join('')}</div>` : '');
-    if (list.length < 2) return;
+    const media = box._media = [...box.querySelectorAll('img, video')];
     let n = 0;
-    const go = k => { n = (k + list.length) % list.length; $$('img', box).forEach((im, j) => im.classList.toggle('is-on', j === n)); $$('.dots button', box).forEach((d, j) => d.classList.toggle('is-on', j === n)); };
-    // une image animée (nom en -anim) reste plus longtemps à l'écran pour être vue en entier
-    const start = () => { clearTimeout(box._t); if (!reduced) box._t = setTimeout(() => { go(n + 1); start(); }, /-anim\./.test(list[n]) ? 9000 : ms); };
+    // une vidéo repart du début quand elle s'affiche ; le diaporama attend qu'elle soit finie
+    const play = () => media.forEach((m, j) => { if (m.tagName !== 'VIDEO') return; if (j === n && !reduced) { m.currentTime = 0; m.play().catch(() => {}); } else m.pause(); });
+    const go = k => { n = (k + list.length) % list.length; media.forEach((m, j) => m.classList.toggle('is-on', j === n)); $$('.dots button', box).forEach((d, j) => d.classList.toggle('is-on', j === n)); play(); };
+    const start = () => {
+      clearTimeout(box._t); media.forEach(m => { m.onended = null; });
+      if (reduced || list.length < 2) return;
+      const m = media[n];
+      if (m.tagName === 'VIDEO') m.onended = () => { go(n + 1); start(); };
+      else box._t = setTimeout(() => { go(n + 1); start(); }, ms);
+    };
     $$('.dots button', box).forEach((d, j) => d.addEventListener('click', () => { go(j); start(); }));
-    start();
+    play(); start();
   };
 
   /* aperçu qui suit le curseur */
@@ -143,7 +154,7 @@
     if (pv._list !== pics(p).join('|')) slideshow(pv, pics(p), '', 1100);
     if (!pv.classList.contains('on')) { px = tx; py = ty; pv.classList.add('on'); if (!raf) raf = requestAnimationFrame(follow); }
   });
-  rows.addEventListener('mouseleave', () => { pv.classList.remove('on'); clearTimeout(pv._t); pv._list = ''; });
+  rows.addEventListener('mouseleave', () => { pv.classList.remove('on'); clearTimeout(pv._t); pv._list = ''; $$('video', pv).forEach(v => { v.onended = null; v.pause(); }); });
   addEventListener('mousemove', e => { tx = e.clientX + 190; ty = e.clientY; }, { passive: true });
   addEventListener('scroll', () => pv.classList.remove('on'), { passive: true });
   // précharge les images au survol de la liste
@@ -175,6 +186,7 @@
   }
   function closeProject() {
     if (!dlg.classList.contains('open')) return;
+    clearTimeout($('#dImg')._t); $$('video', dlg).forEach(v => { v.onended = null; v.pause(); });
     dlg.classList.remove('open'); bg.classList.remove('open'); document.body.classList.remove('locked');
     dlg.setAttribute('aria-hidden', 'true'); dlg.inert = true;
     lastFocus && lastFocus.focus();
