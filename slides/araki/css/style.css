@@ -1,0 +1,672 @@
+@charset "UTF-8";
+
+/* Base et styles partagés */
+:root {
+  --ink: #211626;
+  --paper: #f3eedf;
+  --pink: #e63295;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: #17101e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+figure { margin: 0; }
+
+.fond-intro, .image-mode img, .resume img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heros figcaption, .case h3, .resume figcaption {
+  background: var(--ink);
+  color: #fff;
+}
+
+.heros, .resume {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+img { display: block; }
+
+.step {
+  width: 1400px;
+  height: 788px;
+  position: relative;
+  opacity: 0.12;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.step.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.slide {
+  padding: 58px 64px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  isolation: isolate;
+}
+
+.rubrique {
+  font-size: 13px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.slide h2 {
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: 82px;
+  line-height: 1;
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  margin: 25px 0;
+}
+
+.accroche {
+  font-size: 27px;
+  line-height: 1.38;
+}
+
+.famille::before,
+.style-araki::before,
+.fin::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.14;
+}
+
+.fleche {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+/* Slide 1 — Introduction */
+.intro {
+  padding: 0;
+  background: #21151b;
+  border: 0;
+}
+
+.bloc-logo {
+  position: absolute;
+  inset: 140px 255px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 10px 9px #140b19);
+}
+
+.logo-titre {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Le logo grandit au premier passage, puis révèle la slide suivante. */
+.zoom-intro {
+  position: fixed;
+  z-index: 20;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.zoom-fond {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zoom-titre {
+  position: absolute;
+  top: 50%;
+  left: 18.214%;
+  width: 63.572%;
+  height: auto;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 10px 9px #140b19);
+}
+
+.zoom-intro.en-cours { visibility: visible; }
+.en-cours .zoom-titre { animation: zoom-titre 1.4s linear both; }
+.en-cours .zoom-fond { animation: fond-intro 1.4s ease both; }
+.passage-intro:not(.retour-intro) .debuts.active { animation: fondu-debuts 1.4s ease both; }
+.passage-intro #impress { pointer-events: none; }
+.passage-intro .intro .logo-titre { visibility: hidden; }
+.en-cours.retour .zoom-titre,
+.en-cours.retour .zoom-fond { animation-direction: reverse; }
+.retour-intro .debuts.active { animation: fondu-debuts 1.4s ease reverse both; }
+
+@keyframes zoom-titre {
+  0% { transform: translateY(-50%) scale(1); opacity: 1; }
+  30% { opacity: 0.7; }
+  65% { opacity: 0; }
+  100% { transform: translateY(-50%) scale(9); opacity: 0; }
+}
+@keyframes fond-intro {
+  0%, 25% { opacity: 1; }
+  85%, 100% { opacity: 0; }
+}
+
+@keyframes fondu-debuts {
+  0%, 20% { opacity: 0; }
+  80%, 100% { opacity: 1; }
+}
+
+/* Slide 2 */
+
+.debuts { background: #a5e3d2 url("../images/Decor_Origines.svg") center / 100% 100%; }
+
+.photo-araki {
+  position: absolute;
+  left: 25px;
+  bottom: 125px;
+  width: 560px;
+  height: 585px;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.nom-araki {
+  position: absolute;
+  left: 65px;
+  bottom: 45px;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.nom-araki span {
+  display: block;
+  font-size: 17px;
+  font-weight: 400;
+  margin-top: 8px;
+}
+
+.texte-debuts {
+  position: absolute;
+  left: 660px;
+  right: 55px;
+  top: 60px;
+}
+
+.texte-debuts h2 {
+  font-size: 70px;
+  margin: 22px 0;
+}
+
+.mangas {
+  display: flex;
+  gap: 40px;
+  margin-top: 30px;
+}
+
+.mangas figure {
+  flex: 1;
+  min-width: 0;
+}
+
+.mangas img {
+  width: 100%;
+  height: 310px;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(8px 9px 0 #21162630);
+}
+
+.mangas figcaption { margin-top: 20px; }
+
+.mangas strong {
+  font-size: 24px;
+  display: block;
+}
+
+.mangas span {
+  display: block;
+  margin-top: 8px;
+  font-size: 17px;
+}
+
+/* Slide 3 */
+
+.famille { background: #e1d1ef; }
+
+.famille::before {
+  top: -25px;
+  right: 10px;
+  width: 370px;
+  height: 1000px;
+  background-image: url("../images/DIO_Silhouette.svg");
+}
+
+.famille h2 {
+  font-size: 68px;
+  margin: 20px 0;
+}
+
+.famille h2 br { display: none; }
+
+.famille h2 span {
+  color: var(--pink);
+  margin-left: 16px;
+}
+
+.heros {
+  gap: 35px;
+  margin-top: 30px;
+}
+
+.heros figure {
+  height: 460px;
+  background: #f7efdb;
+  border: 3px solid;
+  overflow: hidden;
+}
+
+.heros figure:nth-child(2) { background: #b9e6cd; }
+
+.heros figure:nth-child(3) { background: #f2b8d1; }
+
+.heros img {
+  height: 370px;
+  width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 10px 20px 0;
+}
+
+.heros figcaption {
+  height: 90px;
+  padding: 15px 18px;
+}
+
+.heros figcaption span {
+  font-size: 12px;
+  letter-spacing: 1px;
+  display: block;
+}
+
+.heros strong {
+  display: block;
+  font-size: 27px;
+  margin-top: 7px;
+}
+
+.parente {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 23px;
+  text-align: center;
+  margin: 24px 0;
+}
+
+/* Slide 4 */
+.style-araki { background: #f6eedc; }
+
+.style-araki::before {
+  top: -35px;
+  right: 0;
+  width: 390px;
+  height: 887px;
+  background-image: url("../images/Jotaro_Silhouette.svg");
+}
+
+.style-araki h2 {
+  font-size: 68px;
+  margin: 22px 0 30px;
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.1fr;
+  gap: 20px;
+  height: 520px;
+}
+
+.case {
+  border: 3px solid;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+
+.case h3 {
+  margin: 0;
+  
+  font-size: 20px;
+  padding: 16px;
+  letter-spacing: 1px;
+  height: 57px;
+}
+
+.case > p {
+  position: absolute;
+  bottom: 0;
+  margin: 0;
+  padding: 18px 16px;
+  width: 100%;
+  min-height: 95px;
+  background: #fff;
+  border-top: 3px solid;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.case small {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 400;
+  margin-top: 8px;
+}
+
+.poses > img {
+  width: 100%;
+  height: 370px;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+.palettes {
+  display: flex;
+  height: 365px;
+  background: #c8e4ae;
+  overflow: hidden;
+}
+
+.palettes img {
+  width: 50%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 49% top;
+}
+
+.palettes img + img { border-left: 3px solid; }
+
+.duo-musique {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 365px;
+  padding: 15px;
+  background: #ecc8e5;
+}
+
+.album {
+  width: 145px;
+  height: 145px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.album img {
+  position: absolute;
+  width: 128%;
+  height: auto;
+  left: -14%;
+  top: -30%;
+}
+
+.killer {
+  min-width: 0;
+  flex: 1;
+  width: 170px;
+  height: 310px;
+  object-fit: contain;
+}
+
+/* Slide 5 */
+.louvre { background: repeating-linear-gradient(90deg, transparent 0 175px, #6a665818 176px 177px), #eae3d2; }
+
+.louvre .texte-louvre {
+  position: absolute;
+  top: 125px;
+  left: 75px;
+  width: 610px;
+}
+
+.date {
+  font-size: 12px;
+  border-block: 1px solid #665e4c;
+  padding: 9px 0;
+  letter-spacing: 3px;
+}
+
+.louvre h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  text-transform: none;
+  font-weight: 400;
+  font-size: 111px;
+  line-height: 1.02;
+  margin-top: 38px;
+  letter-spacing: -5px;
+}
+
+.louvre h2 i { color: #643d76; }
+
+.louvre .accroche { margin: 22px 0; }
+
+.texte {
+  font-size: 19px;
+  line-height: 1.65;
+  width: 450px;
+}
+
+.infos-livre {
+  margin-top: 25px;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.livre {
+  position: absolute;
+  right: 85px;
+  top: 98px;
+  width: 450px;
+  transform: rotate(-3deg);
+}
+
+.cadre {
+  padding: 18px;
+  background: #f8f4e9;
+  border: 1px solid #fff;
+  box-shadow: 17px 20px 30px #3e2f3433;
+}
+
+.cadre img {
+  width: 100%;
+  height: auto;
+}
+
+.livre figcaption {
+  font-size: 10px;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  margin-top: 17px;
+}
+
+.livre figcaption span {
+  font-size: 9px;
+  color: #6c625e;
+}
+
+/* Slide 6 */
+
+.mode { background: #f0ecd8 url("../images/Decor_Gucci.svg") center / 100% 100%; }
+
+.mode .rubrique { font-size: 11px; }
+
+.mode .annee {
+  position: absolute;
+  right: 65px;
+  top: 50px;
+  text-align: right;
+  font-size: 11px;
+  letter-spacing: 3px;
+  line-height: 1.6;
+}
+
+.mode h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 83px;
+  letter-spacing: -4px;
+  line-height: 1;
+  margin: 35px 0 23px;
+}
+
+.mode h2 span {
+  font-size: 55px;
+  color: #a62c48;
+  vertical-align: 8px;
+  padding: 0 22px;
+}
+
+.image-mode {
+  position: absolute;
+  left: 65px;
+  top: 238px;
+  width: 750px;
+  height: 450px;
+  background: #222;
+}
+
+.image-mode img { object-position: 50% 12%; }
+
+.image-mode figcaption {
+  position: absolute;
+  bottom: -19px;
+  right: -14px;
+  background: #252336;
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 13px 20px;
+  transform: rotate(-3deg);
+}
+
+.mode .texte-mode {
+  position: absolute;
+  top: 270px;
+  left: 885px;
+  right: 75px;
+}
+
+.petit-titre {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #784334;
+}
+
+.texte-mode h3 {
+  font-family: Georgia, serif;
+  font-size: 48px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: -2px;
+  margin: 25px 0;
+}
+
+.texte-mode h3 i { color: #a62c48; }
+
+.texte-mode p {
+  font-size: 20px;
+  line-height: 1.7;
+}
+
+.signature-mode {
+  display: block;
+  border-top: 1px solid;
+  padding-top: 20px;
+  margin-top: 35px;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+/* Slide 7 */
+.fin { background: #f4eddb; }
+
+.fin::before {
+  top: -35px;
+  right: 5px;
+  width: 520px;
+  height: 844px;
+  background-image: url("../images/Giorno_Silhouette.svg");
+}
+
+.fin h2 {
+  font-family: Georgia, serif;
+  text-transform: none;
+  font-size: 78px;
+  font-weight: 400;
+  letter-spacing: -3px;
+  line-height: 1.02;
+  margin: 16px 0 24px;
+}
+
+.fin h2 em { color: #a42f67; }
+
+.resume { gap: 22px; }
+
+.resume figure {
+  position: relative;
+  height: 290px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  background: #dfd3e2;
+}
+
+.resume img { object-position: 50% 25%; }
+
+.resume figure:nth-child(2) img { object-position: 50% 15%; }
+
+.resume figcaption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 18px;
+  font-size: 15px;
+  letter-spacing: 3px;
+}
+
+.bas-fin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 170px;
+  margin-top: 22px;
+  padding: 0 20px;
+}
+
+.a-suivre {
+  width: 620px;
+  height: auto;
+}
+
+.mon-logo {
+  width: 160px;
+  height: 160px;
+  overflow: visible;
+}

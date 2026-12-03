@@ -1,6 +1,29 @@
 // Données des projets (FR / EN)
 const projectEntriesFr = [
 {
+        "id": "diaporama-araki",
+        "title": "Diaporama interactif : l'histoire d'Hirohiko Araki",
+        "subtitle": "BUT MMI 2 · Traitement de l'information",
+        "image": "media/photos/araki.webp",
+        "images": [
+            "media/photos/araki.webp",
+            "media/photos/araki-2.webp",
+            "media/photos/araki-3.webp",
+            "media/photos/araki-4.webp"
+        ],
+        "category": "dev",
+        "summary": "Une présentation codée à la main avec impress.js sur le parcours du mangaka Hirohiko Araki.",
+        "description": "Plutôt qu'un diaporama classique, j'ai codé une présentation web avec impress.js qui retrace le parcours d'Hirohiko Araki, l'auteur de JoJo's Bizarre Adventure : ses premiers mangas, la saga des Joestar, sa signature graphique (poses, couleurs, références musicales), puis ses ponts vers le musée avec Rohan au Louvre et vers la mode avec Gucci. Chaque slide a sa propre direction artistique, avec des logos SVG animés en CSS et une transition de zoom sur mesure entre l'intro et la suite.",
+        "bilan": "Coder une présentation oblige à penser comme un site : mise en page, rythme des transitions, poids des images. J'ai appris à piloter impress.js par son API pour créer mes propres transitions, et à animer des SVG pour donner du mouvement sans vidéo.",
+        "tools": "HTML, CSS, JavaScript, impress.js, SVG animé",
+        "links": [
+            {
+                "label": "Voir le diaporama",
+                "url": "slides/araki/index.html"
+            }
+        ]
+    },
+{
     "id": "documentaire-pezh",
     "title": "Documentaire : le Pezh, une monnaie qui circule",
     "subtitle": "R3.11 · en trio",
@@ -235,6 +258,29 @@ const projectEntriesFr = [
 ];
 
 const projectEntriesEn = [
+{
+        "id": "diaporama-araki",
+        "title": "Interactive slideshow: the story of Hirohiko Araki",
+        "subtitle": "BUT MMI year 2 · Information design",
+        "image": "media/photos/araki.webp",
+        "images": [
+            "media/photos/araki.webp",
+            "media/photos/araki-2.webp",
+            "media/photos/araki-3.webp",
+            "media/photos/araki-4.webp"
+        ],
+        "category": "dev",
+        "summary": "A hand-coded impress.js presentation on the career of manga artist Hirohiko Araki.",
+        "description": "Instead of a regular slide deck, I coded a web presentation with impress.js about Hirohiko Araki, the author of JoJo's Bizarre Adventure: his first manga, the Joestar saga, his graphic signature (poses, colours, music references), then his bridges to the museum with Rohan at the Louvre and to fashion with Gucci. Each slide has its own art direction, with CSS-animated SVG logos and a custom zoom transition between the intro and the rest.",
+        "bilan": "Coding a presentation means thinking like a website: layout, transition pacing, image weight. I learned to drive impress.js through its API to build my own transitions, and to animate SVGs to add motion without video.",
+        "tools": "HTML, CSS, JavaScript, impress.js, Animated SVG",
+        "links": [
+            {
+                "label": "Open the slideshow",
+                "url": "slides/araki/index.html"
+            }
+        ]
+    },
 {
     "id": "documentaire-pezh",
     "title": "Documentary: the Pezh, a currency that circulates",

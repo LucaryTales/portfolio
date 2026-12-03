@@ -68,7 +68,7 @@
     'montage-periado-off', 'trema-identite-atelier', 'locfit-location-materiel', 'tregorcine-stop-motion', 'pub-oxxo', 'documentaire-pezh',
     'gestion-devenement-en-ligne', 'experience-freelance-prestation', 'post-production-montage-strategie-video',
     'doublage-amateur-interpretation-mixage', 'court-metrage-last-night', 'podcast-radio-lia-face-a-lart',
-    'creation-daffiche-a-lwest-fest', 'infographie-biodiversite-de-la-roche-jagu', 'site-web-pokedex',
+    'creation-daffiche-a-lwest-fest', 'infographie-biodiversite-de-la-roche-jagu', 'diaporama-araki', 'site-web-pokedex',
     'audit-de-marque-diagnostic-digital', 'audit-festival-mmi', 'strategie-marketing-promotion-dune-ville',
     'simulation-dentreprise-serious-game', 'engagement-associatif-maison-des-lyceens',
   ];
@@ -345,8 +345,10 @@
   let rank = Array(N * N).fill(0), hoverT = 0;
   const lift = FACES.map(() => 0); // relief de chaque face, animé (plus de saut net)
   const IDLE = .004;
+  let prevDraw = 0;
   function draw(t) {
     if (!visible) return;
+    const dt = Math.min(50, prevDraw ? t - prevDraw : 16); prevDraw = t;
     // inertie : l'élan du lâcher s'use doucement, puis le bloc retrouve sa rotation tranquille
     if (!drag && !reduced) { spin(vx, vy); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
     ortho();
@@ -361,13 +363,14 @@
         const pts = q.map(p => proj(rot(p.map((v, k) => v + F.n[k] * push))));
         // révélation case par case : une onde part de la case survolée
         const k = gi * N + gj;
-        const want = on && t - hoverT > rank[k] * 150 ? 1 : 0; // une case après l'autre
-        const r = rev[i][k] += (want - rev[i][k]) * (want ? .05 : .08);
+        const want = on && t - hoverT > rank[k] * 85 ? 1 : 0; // une case après l'autre, en vague
+        // progression à vitesse constante dans le temps (0,7 s à l'apparition, 0,45 s au retrait), puis adoucie
+        const r = rev[i][k] = want ? Math.min(1, rev[i][k] + dt / 700) : Math.max(0, rev[i][k] - dt / 450);
         cx.shadowBlur = 0;
         if (front) {
           path(pts); cx.fillStyle = 'rgba(15,13,43,.9)'; cx.fill();
           if (r > .01 && F.img.complete && F.img.naturalWidth) {
-            const e = r * r * (3 - 2 * r), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .82 + .18 * e; // fondu doux, léger zoom
+            const e = r * r * r * (r * (r * 6 - 15) + 10), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .88 + .12 * (1 - Math.pow(1 - r, 3)); // fondu très doux, zoom qui se pose
             cx.globalAlpha = e; tile(F.img, pts.map(p => [c[0] + (p[0] - c[0]) * sc, c[1] + (p[1] - c[1]) * sc]), gi, gj); cx.globalAlpha = 1;
           }
           path(pts);
@@ -397,7 +400,7 @@
     }
     requestAnimationFrame(draw);
   }
-  new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) requestAnimationFrame(draw); }).observe(cv);
+  new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { prevDraw = 0; requestAnimationFrame(draw); } }).observe(cv);
   requestAnimationFrame(draw);
   const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   let wx = 0, wy = 0; // vitesse du geste, en radians par image
