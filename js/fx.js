@@ -10,7 +10,7 @@
     cv.className = 'life'; cv.setAttribute('aria-hidden', 'true');
     sec.prepend(cv);
     const cx = cv.getContext('2d'), C = 12;
-    let cols = 0, rows = 0, grid, age, heat, W = 0, H = 0, run = false, last = 0;
+    let cols = 0, rows = 0, grid, age, heat, fade, W = 0, H = 0, run = false, last = 0;
     const idx = (x, y) => ((y + rows) % rows) * cols + ((x + cols) % cols);
     const seed = d => { for (let i = 0; i < grid.length; i++) if (Math.random() < d) grid[i] = 1; };
     const glider = (x, y) => {
@@ -24,6 +24,14 @@
       cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cols = Math.ceil(W / C); rows = Math.ceil(H / C);
       grid = new Uint8Array(cols * rows); age = new Uint8Array(cols * rows); heat = new Float32Array(cols * rows);
+      // fondu sur les bords et centre adouci, calculé une fois par case (bien moins coûteux qu'un masque CSS redessiné à chaque image)
+      fade = new Float32Array(cols * rows);
+      const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const nx = (x + .5) * C / W, ny = (y + .5) * C / H, d = Math.hypot((nx - .5) / .42, (ny - .58) / .58);
+        const mid = d < .6 ? .1 + .25 * d / .6 : .35 + .65 * Math.min(1, (d - .6) / .4);
+        fade[y * cols + x] = ss(0, .32, ny) * ss(1, .7, ny) * ss(0, .22, nx) * ss(1, .78, nx) * mid;
+      }
       seed(.16);
     };
     const step = () => {
@@ -40,26 +48,33 @@
     };
     // chaque cellule grandit à la naissance et rétrécit en mourant : pas de clignotement sec
     const PAL = [[94, 231, 255], [176, 108, 255], [109, 91, 255]];
-    const render = () => {
+    const COL = PAL.map(([r, g, b]) => `rgb(${r},${g},${b})`);
+    let prevT = 0;
+    const render = t => {
+      // vitesse indépendante de la fréquence d'affichage (60, 120 ou 144 Hz)
+      const k = Math.min(3, prevT ? (t - prevT) / 16.7 : 1); prevT = t || 0;
+      const up = 1 - Math.pow(1 - .09, k), down = 1 - Math.pow(1 - .045, k);
       cx.clearRect(0, 0, W, H);
+      let cur = -1;
       for (let i = 0; i < grid.length; i++) {
-        heat[i] += ((grid[i] ? 1 : 0) - heat[i]) * (grid[i] ? .09 : .045);
-        const v = heat[i];
-        if (v < .03) continue;
+        heat[i] += ((grid[i] ? 1 : 0) - heat[i]) * (grid[i] ? up : down);
+        const v = heat[i], a = v * fade[i];
+        if (a < .02) continue;
         const x = (i % cols) * C + C / 2, y = (i / cols | 0) * C + C / 2, s = (C - 3) * (.35 + .65 * v);
-        const [r, g, b] = PAL[age[i] < 3 ? 0 : age[i] < 10 ? 1 : 2];
-        cx.fillStyle = `rgba(${r},${g},${b},${v})`;
-        cx.fillRect(x - s / 2, y - s / 2, s, s);
+        const p = age[i] < 3 ? 0 : age[i] < 10 ? 1 : 2;
+        if (p !== cur) { cx.fillStyle = COL[p]; cur = p; }
+        cx.globalAlpha = a; cx.fillRect(x - s / 2, y - s / 2, s, s);
       }
+      cx.globalAlpha = 1;
     };
     const loop = t => {
       if (!run) return;
       if (t - last > 280) { step(); last = t; }
-      render(); requestAnimationFrame(loop);
+      render(t); requestAnimationFrame(loop);
     };
     resize(); render();
     new ResizeObserver(() => { const r = sec.getBoundingClientRect(); if (Math.abs(document.documentElement.clientWidth - W) > 2 || Math.abs(r.height - H) > 40) { resize(); render(); } }).observe(sec);
-    if (!reduced) new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) requestAnimationFrame(loop); }).observe(sec);
+    if (!reduced) new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) { prevT = 0; requestAnimationFrame(loop); } }).observe(sec);
     // le curseur sème des cellules, un clic lance des planeurs
     let prev = -1;
     sec.addEventListener('pointermove', e => {

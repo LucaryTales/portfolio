@@ -304,13 +304,13 @@
         const pts = q.map(p => proj(rot(p.map((v, k) => v + F.n[k] * push))));
         // révélation case par case : une onde part de la case survolée
         const k = gi * N + gj;
-        const want = on && t - hoverT > rank[k] * 110 ? 1 : 0; // une case après l'autre
-        const r = rev[i][k] += (want - rev[i][k]) * (want ? .13 : .16);
+        const want = on && t - hoverT > rank[k] * 150 ? 1 : 0; // une case après l'autre
+        const r = rev[i][k] += (want - rev[i][k]) * (want ? .05 : .08);
         cx.shadowBlur = 0;
         if (front) {
           path(pts); cx.fillStyle = 'rgba(15,13,43,.9)'; cx.fill();
           if (r > .01 && F.img.complete && F.img.naturalWidth) {
-            const e = 1 - Math.pow(1 - r, 3), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .5 + .5 * e;
+            const e = r * r * (3 - 2 * r), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .82 + .18 * e; // fondu doux, léger zoom
             cx.globalAlpha = e; tile(F.img, pts.map(p => [c[0] + (p[0] - c[0]) * sc, c[1] + (p[1] - c[1]) * sc]), gi, gj); cx.globalAlpha = 1;
           }
           path(pts);

@@ -359,12 +359,7 @@ section { padding: 120px 0 40px; }
 
 /* ---------- Effets : jeu de la vie (contact) et pixels tramés (galerie) ---------- */
 .contact { position: relative; isolation: isolate; }
-.contact .life { position: absolute; top: 0; left: 0; height: 100%; z-index: -1; pointer-events: none; opacity: .75;
-  /* fondu sur les quatre bords (plus de cadre net) et centre adouci pour garder le texte lisible */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 70%, transparent), linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), radial-gradient(ellipse 42% 58% at 50% 58%, rgba(0, 0, 0, .1), rgba(0, 0, 0, .35) 60%, #000 100%);
-  -webkit-mask-composite: source-in, source-in;
-  mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 70%, transparent), linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), radial-gradient(ellipse 42% 58% at 50% 58%, rgba(0, 0, 0, .1), rgba(0, 0, 0, .35) 60%, #000 100%);
-  mask-composite: intersect; }
+.contact .life { position: absolute; top: 0; left: 0; height: 100%; z-index: -1; pointer-events: none; opacity: .75; }
 .shot canvas.px { position: absolute; top: 0; left: 0; pointer-events: none; image-rendering: pixelated; }
 
 /* ---------- Icônes Google (Material Symbols) ---------- */
