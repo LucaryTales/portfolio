@@ -379,7 +379,8 @@ section { padding: 120px 0 40px; }
 .row .arrow.ms { font-size: 26px; }
 
 /* ---------- Bouton e-mail : « copier » / « copié » en fondu, sans changer de taille ---------- */
-.mail .hint { display: inline-grid; overflow: hidden; }
+.mail .hint { display: inline-grid; overflow: hidden; white-space: nowrap; flex: none; }
+@media (max-width: 480px) { .mail { font-size: 15px; padding: 14px 16px; gap: 10px; } }
 .mail .hint > span { grid-area: 1 / 1; text-align: center; transition: transform .45s var(--ease), opacity .3s; }
 .mail .h-done { transform: translateY(110%); opacity: 0; color: var(--acc2); }
 .mail.is-copied .h-copy { transform: translateY(-110%); opacity: 0; }
