@@ -2,7 +2,7 @@
 const projectEntriesFr = [
 {
         "id": "creation-logos",
-        "title": "Création de logos : Kaïros et monogramme RL",
+        "title": "Logos pour Kaïros et mon monogramme RL",
         "subtitle": "Identité visuelle · Figma",
         "image": "media/photos/logos.webp",
         "images": [
@@ -18,7 +18,7 @@ const projectEntriesFr = [
     },
 {
         "id": "diaporama-araki",
-        "title": "Diaporama interactif : l'histoire d'Hirohiko Araki",
+        "title": "Hirohiko Araki, un diaporama codé à la main",
         "subtitle": "BUT MMI 2 · Traitement de l'information",
         "image": "media/photos/araki.webp",
         "images": [
@@ -41,7 +41,7 @@ const projectEntriesFr = [
     },
 {
     "id": "documentaire-pezh",
-    "title": "Documentaire : le Pezh, une monnaie qui circule",
+    "title": "Le Pezh, documentaire sur une monnaie locale",
     "subtitle": "R3.11 · en trio",
     "image": "media/photos/pezh.webp",
     "category": "audiovisuel",
@@ -73,7 +73,7 @@ const projectEntriesFr = [
 },
 {
     "id": "trema-identite-atelier",
-    "title": "Identité visuelle : Atelier Tréma",
+    "title": "L'identité visuelle de l'Atelier Tréma",
     "subtitle": "Créa IUT · en cours",
     "image": "media/photos/trema.webp",
     "category": "design",
@@ -84,7 +84,7 @@ const projectEntriesFr = [
 },
 {
     "id": "locfit-location-materiel",
-    "title": "LocFit : site de location de matériel de sport",
+    "title": "LocFit, location de matériel de sport",
     "subtitle": "SAE 3.01 · de l'idée au code",
     "image": "media/photos/locfit.webp",
     "images": ["media/photos/locfit.webp", "media/photos/locfit-2.webp", "media/photos/locfit-3.webp"],
@@ -96,7 +96,7 @@ const projectEntriesFr = [
 },
 {
     "id": "pub-oxxo",
-    "title": "Publicité OxxO : écriture, tournage, jeu",
+    "title": "Un spot pub pour OxxO",
     "subtitle": "Spot pub · acteur",
     "image": "media/photos/oxxo.webp",
     "images": ["media/photos/oxxo.webp", "media/photos/oxxo-2.webp", "media/photos/oxxo-3.webp", "media/photos/oxxo-4.webp"],
@@ -108,7 +108,7 @@ const projectEntriesFr = [
 },
 {
     "id": "tregorcine-stop-motion",
-    "title": "Stop motion : vœux de Trégor Cinéma",
+    "title": "Les vœux de Trégor Cinéma en stop motion",
     "subtitle": "Animation · papier découpé",
     "image": "media/photos/tregorcine.webp",
     "images": ["media/photos/tregorcine-anim.mp4", "media/photos/tregorcine.webp", "media/photos/tregorcine-2.webp", "media/photos/tregorcine-3.webp"],
@@ -120,7 +120,7 @@ const projectEntriesFr = [
 },
 {
     "id": "podcast-radio-lia-face-a-lart",
-    "title": "Podcast radio : l'IA face à l'art",
+    "title": "L'IA face à l'art, en direct à la radio",
     "subtitle": "Émission Radio en Direct",
     "image": "media/photos/podcast.webp",
     "summary": "Réalisé dans le cadre de ma formation universitaire, ce projet consistait à imaginer, organiser et animer une véritable émission de radio en direct.",
@@ -142,7 +142,7 @@ const projectEntriesFr = [
 },
 {
     "id": "court-metrage-last-night",
-    "title": "Court-métrage : Last Night",
+    "title": "Last Night, un court-métrage",
     "subtitle": "Sécurité routière",
     "image": "media/photos/lastnight.webp",
     "summary": "Projet de production audiovisuelle de bout en bout, de l'idéation à l'étalonnage.",
@@ -159,7 +159,7 @@ const projectEntriesFr = [
 },
 {
     "id": "audit-festival-mmi",
-    "title": "Audit : Festival MMI",
+    "title": "Audit du Festival MMI",
     "subtitle": "Campagne 360°",
     "image": "media/photos/audit_alwestfest.webp",
     "summary": "Pour ce projet de communication institutionnelle, nous avons dû élaborer de zéro la stratégie globale d'un festival étudiant.",
@@ -170,7 +170,7 @@ const projectEntriesFr = [
 },
 {
     "id": "infographie-biodiversite-de-la-roche-jagu",
-    "title": "Infographie : biodiversité de la Roche-Jagu",
+    "title": "La biodiversité de la Roche-Jagu en infographie",
     "subtitle": "Biodiversité",
     "image": "media/photos/infographie.webp",
     "summary": "Suite à l'intervention d'un expert scientifique en préservation naturelle, le défi était de concevoir un support de vulgarisation efficace.",
@@ -181,7 +181,7 @@ const projectEntriesFr = [
 },
 {
     "id": "strategie-marketing-promotion-dune-ville",
-    "title": "Stratégie marketing : promotion d'une ville",
+    "title": "Promouvoir une ville",
     "subtitle": "Promotion de ville",
     "image": "media/photos/affiche_cavan.webp",
     "summary": "Projet ancré dans le marketing territorial avec un cas pratique bien réel : la ville de Cavan.",
@@ -192,7 +192,7 @@ const projectEntriesFr = [
 },
 {
     "id": "audit-de-marque-diagnostic-digital",
-    "title": "Audit de marque : diagnostic digital",
+    "title": "Audit digital d'une marque",
     "subtitle": "Diagnostic UX",
     "image": "media/photos/audit_marque.webp",
     "summary": "Exercice d'analyse digitale poussé pour l'entreprise Édicolor.",
@@ -203,7 +203,7 @@ const projectEntriesFr = [
 },
 {
     "id": "simulation-dentreprise-serious-game",
-    "title": "Simulation d'entreprise : « serious game »",
+    "title": "Simulation d'entreprise en serious game",
     "subtitle": "Simu management",
     "image": "media/photos/serious_game_battimix.webp",
     "summary": "Plongée dans le grand bain lors d'un séminaire intensif de trois jours conçu comme un « serious game » de gestion d'entreprise.",
@@ -214,7 +214,7 @@ const projectEntriesFr = [
 },
 {
     "id": "creation-daffiche-a-lwest-fest",
-    "title": "Création d'affiche « A L'West Fest »",
+    "title": "L'affiche du A L'West Fest",
     "subtitle": "Design print",
     "image": "media/photos/affiche_alwestfest.webp",
     "summary": "Ce projet de design graphique visait à créer le visuel clé d'un festival étudiant.",
@@ -225,7 +225,7 @@ const projectEntriesFr = [
 },
 {
     "id": "engagement-associatif-maison-des-lyceens",
-    "title": "Engagement associatif : Maison des lycéens",
+    "title": "Maison des lycéens",
     "subtitle": "Événements associatifs",
     "image": "media/photos/mdl.webp",
     "summary": "Bien plus qu'un simple passe-temps, mon engagement bénévole m'a placé au cœur du dynamisme de mon lycée.",
@@ -236,7 +236,7 @@ const projectEntriesFr = [
 },
 {
     "id": "experience-freelance-prestation",
-    "title": "Expérience freelance & prestations",
+    "title": "Builds Minecraft en freelance",
     "subtitle": "Builder Minecraft",
     "image": "media/photos/builds.webp",
     "summary": "Activité professionnelle indépendante menée en parallèle de mes études, où je collabore avec de gros créateurs de contenu et des administrateurs de serveurs.",
@@ -247,7 +247,7 @@ const projectEntriesFr = [
 },
 {
     "id": "post-production-montage-strategie-video",
-    "title": "Post-production : montage & stratégie vidéo",
+    "title": "Montage et stratégie vidéo",
     "subtitle": "Montage & timing",
     "image": "media/photos/montagevideo.webp",
     "summary": "Repéré grâce à mes travaux de Level Design, j'ai été intégré dans l'équipe de post-production d'un vidéaste majeur.",
@@ -258,7 +258,7 @@ const projectEntriesFr = [
 },
 {
     "id": "gestion-devenement-en-ligne",
-    "title": "Gestion d'événement en ligne",
+    "title": "Organiser un événement en ligne",
     "subtitle": "Plus de 100 joueurs",
     "image": "media/photos/events.webp",
     "summary": "Je participe à l'organisation d'événements en ligne de créateurs comme FuzeIII ou Lubo, qui rassemblent plus d'une centaine de joueurs simultanés.",
@@ -269,7 +269,7 @@ const projectEntriesFr = [
 },
 {
     "id": "doublage-amateur-interpretation-mixage",
-    "title": "Doublage amateur : interprétation & mixage",
+    "title": "Doublage amateur",
     "subtitle": "Voix & mixage",
     "image": "media/photos/doublage.webp",
     "summary": "Pratique artistique et technique passionnée, je prête ma voix à divers projets créatifs (animations, fictions sonores).",
@@ -283,7 +283,7 @@ const projectEntriesFr = [
 const projectEntriesEn = [
 {
         "id": "creation-logos",
-        "title": "Logo design: Kaïros and RL monogram",
+        "title": "Logos for Kaïros and my RL monogram",
         "subtitle": "Visual identity · Figma",
         "image": "media/photos/logos.webp",
         "images": [
@@ -299,7 +299,7 @@ const projectEntriesEn = [
     },
 {
         "id": "diaporama-araki",
-        "title": "Interactive slideshow: the story of Hirohiko Araki",
+        "title": "Hirohiko Araki, a hand-coded slideshow",
         "subtitle": "BUT MMI year 2 · Information design",
         "image": "media/photos/araki.webp",
         "images": [
@@ -322,7 +322,7 @@ const projectEntriesEn = [
     },
 {
     "id": "documentaire-pezh",
-    "title": "Documentary: the Pezh, a currency that circulates",
+    "title": "The Pezh, a documentary on a local currency",
     "subtitle": "R3.11 · team of three",
     "image": "media/photos/pezh.webp",
     "category": "audiovisuel",
@@ -354,7 +354,7 @@ const projectEntriesEn = [
 },
 {
     "id": "trema-identite-atelier",
-    "title": "Visual identity: Atelier Tréma",
+    "title": "A visual identity for Atelier Tréma",
     "subtitle": "Créa IUT · in progress",
     "image": "media/photos/trema.webp",
     "category": "design",
@@ -365,7 +365,7 @@ const projectEntriesEn = [
 },
 {
     "id": "locfit-location-materiel",
-    "title": "LocFit: sports equipment rental website",
+    "title": "LocFit, sports gear rental",
     "subtitle": "SAE 3.01 · from idea to code",
     "image": "media/photos/locfit.webp",
     "images": ["media/photos/locfit.webp", "media/photos/locfit-2.webp", "media/photos/locfit-3.webp"],
@@ -377,7 +377,7 @@ const projectEntriesEn = [
 },
 {
     "id": "pub-oxxo",
-    "title": "OxxO commercial: writing, shooting, acting",
+    "title": "An ad for OxxO",
     "subtitle": "Commercial · actor",
     "image": "media/photos/oxxo.webp",
     "images": ["media/photos/oxxo.webp", "media/photos/oxxo-2.webp", "media/photos/oxxo-3.webp", "media/photos/oxxo-4.webp"],
@@ -389,7 +389,7 @@ const projectEntriesEn = [
 },
 {
     "id": "tregorcine-stop-motion",
-    "title": "Stop motion: Trégor Cinéma greetings",
+    "title": "Trégor Cinéma's greetings in stop motion",
     "subtitle": "Animation · paper cut-out",
     "image": "media/photos/tregorcine.webp",
     "images": ["media/photos/tregorcine-anim.mp4", "media/photos/tregorcine.webp", "media/photos/tregorcine-2.webp", "media/photos/tregorcine-3.webp"],
@@ -401,7 +401,7 @@ const projectEntriesEn = [
 },
 {
     "id": "podcast-radio-lia-face-a-lart",
-    "title": "Radio Podcast: AI vs. Art",
+    "title": "AI vs. art, live on the radio",
     "subtitle": "Live radio show",
     "image": "media/photos/podcast.webp",
     "summary": "A university project where we had to come up with, organize and host a real live radio show.",
@@ -412,7 +412,7 @@ const projectEntriesEn = [
 },
 {
     "id": "site-web-pokedex",
-    "title": "Pokédex Website",
+    "title": "Pokédex website",
     "subtitle": "Responsive with Bulma",
     "image": "media/photos/pokedex.webp",
     "summary": "A web development project to design an interactive, responsive web app from scratch.",
@@ -423,7 +423,7 @@ const projectEntriesEn = [
 },
 {
     "id": "court-metrage-last-night",
-    "title": "Short Film: Last Night",
+    "title": "Last Night, a short film",
     "subtitle": "Road safety",
     "image": "media/photos/lastnight.webp",
     "summary": "An end-to-end video production project, from first idea to color grading.",
@@ -440,7 +440,7 @@ const projectEntriesEn = [
 },
 {
     "id": "audit-festival-mmi",
-    "title": "Audit: MMI Festival",
+    "title": "Auditing the MMI Festival",
     "subtitle": "360° campaign",
     "image": "media/photos/audit_alwestfest.webp",
     "summary": "For this corporate communication project, we built the full strategy of a student festival from scratch.",
@@ -451,7 +451,7 @@ const projectEntriesEn = [
 },
 {
     "id": "infographie-biodiversite-de-la-roche-jagu",
-    "title": "Infographic: Biodiversity of La Roche-Jagu",
+    "title": "La Roche-Jagu's biodiversity as an infographic",
     "subtitle": "Biodiversity",
     "image": "media/photos/infographie.webp",
     "summary": "After a talk by a nature conservation expert, the challenge was to design an effective piece of science communication.",
@@ -462,7 +462,7 @@ const projectEntriesEn = [
 },
 {
     "id": "strategie-marketing-promotion-dune-ville",
-    "title": "Marketing Strategy: Promoting a Town",
+    "title": "Promoting a town",
     "subtitle": "Place marketing",
     "image": "media/photos/affiche_cavan.webp",
     "summary": "A place marketing project based on a real case: the town of Cavan, in Brittany.",
@@ -473,7 +473,7 @@ const projectEntriesEn = [
 },
 {
     "id": "audit-de-marque-diagnostic-digital",
-    "title": "Brand Audit: Digital Review",
+    "title": "A brand's digital audit",
     "subtitle": "UX review",
     "image": "media/photos/audit_marque.webp",
     "summary": "An in-depth digital analysis for the company Édicolor.",
@@ -484,7 +484,7 @@ const projectEntriesEn = [
 },
 {
     "id": "simulation-dentreprise-serious-game",
-    "title": "Business Simulation: Serious Game",
+    "title": "Business simulation serious game",
     "subtitle": "Management sim",
     "image": "media/photos/serious_game_battimix.webp",
     "summary": "Thrown in at the deep end during an intensive three-day seminar designed as a business management serious game.",
@@ -495,7 +495,7 @@ const projectEntriesEn = [
 },
 {
     "id": "creation-daffiche-a-lwest-fest",
-    "title": "Poster Design: A L'West Fest",
+    "title": "The A L'West Fest poster",
     "subtitle": "Print design",
     "image": "media/photos/affiche_alwestfest.webp",
     "summary": "A graphic design project to create the key visual of a student festival.",
@@ -506,7 +506,7 @@ const projectEntriesEn = [
 },
 {
     "id": "engagement-associatif-maison-des-lyceens",
-    "title": "Volunteering: High School Student Union",
+    "title": "High school student union",
     "subtitle": "Student events",
     "image": "media/photos/mdl.webp",
     "summary": "Much more than a hobby, my volunteer work put me at the heart of my high school's community life.",
@@ -517,7 +517,7 @@ const projectEntriesEn = [
 },
 {
     "id": "experience-freelance-prestation",
-    "title": "Freelance Work & Commissions",
+    "title": "Freelance Minecraft builds",
     "subtitle": "Minecraft builder",
     "image": "media/photos/builds.webp",
     "summary": "A freelance business I run alongside my studies, working with major content creators and server owners.",
@@ -528,7 +528,7 @@ const projectEntriesEn = [
 },
 {
     "id": "post-production-montage-strategie-video",
-    "title": "Post-Production: Video Editing & Strategy",
+    "title": "Video editing and strategy",
     "subtitle": "Editing & pacing",
     "image": "media/photos/montagevideo.webp",
     "summary": "Spotted thanks to my level design work, I joined the post-production team of a major YouTuber.",
@@ -539,7 +539,7 @@ const projectEntriesEn = [
 },
 {
     "id": "gestion-devenement-en-ligne",
-    "title": "Online Event Management",
+    "title": "Running an online event",
     "subtitle": "100+ players",
     "image": "media/photos/events.webp",
     "summary": "I help organise online events for creators such as FuzeIII and Lubo, bringing together over a hundred players at once.",
@@ -550,7 +550,7 @@ const projectEntriesEn = [
 },
 {
     "id": "doublage-amateur-interpretation-mixage",
-    "title": "Amateur Voice Acting: Performance & Mixing",
+    "title": "Amateur voice acting",
     "subtitle": "Voice & mixing",
     "image": "media/photos/doublage.webp",
     "summary": "A creative and technical passion: I lend my voice to various projects (animations, audio dramas).",
