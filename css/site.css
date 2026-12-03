@@ -107,10 +107,9 @@ button { font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: 0; } }
 .hero-txt { grid-column: 1; grid-row: 2; align-self: center; }
 .status { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: var(--soft); }
-.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc2); box-shadow: 0 0 0 4px rgba(94, 231, 255, .2); animation: pulse 2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(94, 231, 255, 0); } }
 .hero h1 { font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(64px, 10.5vw, 176px); line-height: .84; letter-spacing: -.01em; margin-bottom: 34px; }
-.hero h1 em { font-style: normal; color: var(--acc2); text-shadow: 0 0 24px var(--acc2); }
+.hero h1 em { font-style: normal; color: var(--acc2); }
 .hero .intro { max-width: 480px; font-size: 18px; color: var(--soft); }
 .hero .intro strong { color: var(--ink); font-weight: 600; }
 .hero .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
