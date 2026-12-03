@@ -30,7 +30,7 @@
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         const nx = (x + .5) * C / W, ny = (y + .5) * C / H, d = Math.hypot((nx - .5) / .42, (ny - .58) / .58);
         const mid = d < .6 ? .1 + .25 * d / .6 : .35 + .65 * Math.min(1, (d - .6) / .4);
-        fade[y * cols + x] = ss(0, .32, ny) * ss(1, .7, ny) * ss(0, .22, nx) * ss(1, .78, nx) * mid;
+        fade[y * cols + x] = ss(0, .32, ny) * ss(1, .7, ny) * ss(0, .08, nx) * ss(1, .92, nx) * mid;
       }
       seed(.16);
     };
@@ -77,14 +77,17 @@
     if (!reduced) new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) { prevT = 0; requestAnimationFrame(loop); } }).observe(sec);
     // le curseur sème des cellules, un clic lance des planeurs
     let prev = -1;
-    sec.addEventListener('pointermove', e => {
-      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / C | 0, y = (e.clientY - r.top) / C | 0;
+    // écoute sur toute la page : le canvas déborde de la section sur toute la largeur de l'écran
+    const cell = e => { const r = cv.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom ? [(e.clientX - r.left) / C | 0, (e.clientY - r.top) / C | 0] : null; };
+    addEventListener('pointermove', e => {
+      if (!run) return;
+      const c = cell(e); if (!c) return; const [x, y] = c;
       if (idx(x, y) === prev) return; prev = idx(x, y); // seulement quand le curseur change de case
       for (let k = 0; k < 2; k++) { const i = idx(x + (Math.random() * 3 | 0) - 1, y + (Math.random() * 3 | 0) - 1); grid[i] = 1; age[i] = 0; }
     });
-    sec.addEventListener('click', e => {
-      if (e.target.closest('a, button')) return;
-      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / C | 0, y = (e.clientY - r.top) / C | 0;
+    addEventListener('click', e => {
+      if (!run || e.target.closest('a, button, input, textarea')) return;
+      const c = cell(e); if (!c) return; const [x, y] = c;
       for (let k = 0; k < 4; k++) glider(x + (Math.random() * 10 | 0) - 5, y + (Math.random() * 10 | 0) - 5);
     });
   }
