@@ -21,12 +21,7 @@ const projectEntriesFr = [
         "title": "Hirohiko Araki, un diaporama codé à la main",
         "subtitle": "BUT MMI 2 · Traitement de l'information",
         "image": "media/photos/araki.webp",
-        "images": [
-            "media/photos/araki.webp",
-            "media/photos/araki-2.webp",
-            "media/photos/araki-3.webp",
-            "media/photos/araki-4.webp"
-        ],
+        "images": ["media/photos/araki-anim.mp4", "media/photos/araki-2.webp", "media/photos/araki-3.webp", "media/photos/araki-4.webp", "media/photos/araki-5.webp", "media/photos/araki-6.webp", "media/photos/araki-7.webp"],
         "category": "dev",
         "summary": "Une présentation codée à la main avec impress.js sur le parcours du mangaka Hirohiko Araki.",
         "description": "Plutôt qu'un diaporama classique, j'ai codé une présentation web avec impress.js qui retrace le parcours d'Hirohiko Araki, l'auteur de JoJo's Bizarre Adventure : ses premiers mangas, la saga des Joestar, sa signature graphique (poses, couleurs, références musicales), puis ses ponts vers le musée avec Rohan au Louvre et vers la mode avec Gucci. Chaque slide a sa propre direction artistique, avec des logos SVG animés en CSS et une transition de zoom sur mesure entre l'intro et la suite.",
@@ -302,12 +297,7 @@ const projectEntriesEn = [
         "title": "Hirohiko Araki, a hand-coded slideshow",
         "subtitle": "BUT MMI year 2 · Information design",
         "image": "media/photos/araki.webp",
-        "images": [
-            "media/photos/araki.webp",
-            "media/photos/araki-2.webp",
-            "media/photos/araki-3.webp",
-            "media/photos/araki-4.webp"
-        ],
+        "images": ["media/photos/araki-anim.mp4", "media/photos/araki-2.webp", "media/photos/araki-3.webp", "media/photos/araki-4.webp", "media/photos/araki-5.webp", "media/photos/araki-6.webp", "media/photos/araki-7.webp"],
         "category": "dev",
         "summary": "A hand-coded impress.js presentation on the career of manga artist Hirohiko Araki.",
         "description": "Instead of a regular slide deck, I coded a web presentation with impress.js about Hirohiko Araki, the author of JoJo's Bizarre Adventure: his first manga, the Joestar saga, his graphic signature (poses, colours, music references), then his bridges to the museum with Rohan at the Louvre and to fashion with Gucci. Each slide has its own art direction, with CSS-animated SVG logos and a custom zoom transition between the intro and the rest.",
