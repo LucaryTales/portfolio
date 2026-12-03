@@ -30,7 +30,7 @@
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         const nx = (x + .5) * C / W, ny = (y + .5) * C / H, d = Math.hypot((nx - .5) / .42, (ny - .58) / .58);
         const mid = d < .6 ? .1 + .25 * d / .6 : .35 + .65 * Math.min(1, (d - .6) / .4);
-        fade[y * cols + x] = ss(0, .32, ny) * ss(1, .7, ny) * ss(0, .08, nx) * ss(1, .92, nx) * mid;
+        fade[y * cols + x] = ss(0, .32, ny) * ss(1, .7, ny) * mid;
       }
       seed(.16);
     };
