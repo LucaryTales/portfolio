@@ -301,6 +301,76 @@
     }, 1900);
   });
 
+  /* ---------- Portrait : anneaux à attraper, comme des engrenages ----------
+     Les deux anneaux tournent à la même vitesse, en sens opposés. On peut en saisir un pour le retenir
+     ou le lancer ; la photo, entraînée comme un pignon, prend de l'élan et ralentit une fois lâchée. */
+  (() => {
+    const fig = $('.portrait');
+    if (!fig) return;
+    const img = $('img', fig), rings = $$('.ring', fig);
+    const BASE = reduced ? 0 : 360 / 50, MAX = 1800;
+    let a = 0, w = BASE, pa = 0, pw = 0, drag = null, last = 0, run = false, seen = false;
+    const geo = e => {
+      const r = fig.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+      return { ang: Math.atan2(y, x) * 180 / Math.PI, d: Math.hypot(x, y) };
+    };
+    // quel anneau est sous le doigt ? (0 = aucun)
+    const near = g => { const k = rings.findIndex(r => Math.abs(g.d - r.offsetWidth / 2) < 22); return k + 1; };
+    const hot = k => rings.forEach((r, i) => r.classList.toggle('hot', i + 1 === k));
+    const paint = () => {
+      rings[0].style.transform = `rotate(${a}deg)`;
+      rings[1].style.transform = `rotate(${-a}deg)`;
+      img.style.rotate = `${pa}deg`;
+    };
+    const tick = now => {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (drag) {
+        if (now - drag.t > 60) w *= Math.exp(-dt * 12); // tenu sans bouger : il s'arrête
+        pw += (w - pw) * (1 - Math.exp(-dt * .9)); // la photo prend peu à peu la vitesse des anneaux
+      } else {
+        a += w * dt;
+        w += (BASE - w) * (1 - Math.exp(-dt * .7)); // les anneaux reviennent à leur vitesse normale
+        // tant que les anneaux tournent plus vite que d'habitude, ils entraînent encore la photo ;
+        // ensuite elle garde son élan puis ralentit
+        const push = w - BASE;
+        if (Math.abs(push) > Math.abs(pw)) pw += (push - pw) * (1 - Math.exp(-dt * .9));
+        else pw *= Math.exp(-dt * .45);
+        if (Math.abs(pw) < .5) pw = 0;
+      }
+      pa = (pa + pw * dt) % 360; a %= 360;
+      paint();
+      if (run || drag || pw) requestAnimationFrame(tick); else last = 0;
+    };
+    const start = () => { if (!last) { last = performance.now(); requestAnimationFrame(tick); } };
+    new IntersectionObserver(([e]) => { run = e.isIntersecting && BASE > 0; if (e.isIntersecting) start(); }).observe(fig);
+
+    fig.addEventListener('pointermove', e => {
+      const g = geo(e);
+      if (!drag) { const k = near(g); hot(k); fig.style.cursor = k ? 'grab' : ''; return; }
+      let d = g.ang - drag.ang; d -= Math.round(d / 360) * 360; // plus court chemin (passage de -180 à 180)
+      if (drag.k === 2) d = -d;
+      const now = performance.now(), dt = Math.max(8, now - drag.t);
+      a += d;
+      w = Math.max(-MAX, Math.min(MAX, w * .55 + d / dt * 1000 * .45));
+      drag.ang = g.ang; drag.t = now;
+    });
+    fig.addEventListener('pointerdown', e => {
+      const g = geo(e), k = near(g);
+      if (!k) return;
+      e.preventDefault();
+      fig.setPointerCapture(e.pointerId);
+      drag = { k, ang: g.ang, t: performance.now() };
+      seen = true; hot(k); fig.style.cursor = 'grabbing'; fig.classList.add('grabbing'); start();
+    });
+    const release = () => { if (!drag) return; drag = null; fig.style.cursor = ''; fig.classList.remove('grabbing'); hot(0); start(); };
+    fig.addEventListener('pointerup', release);
+    fig.addEventListener('pointercancel', release);
+    fig.addEventListener('pointerleave', () => { if (!drag) hot(0); });
+    // au doigt : empêcher le défilement de la page seulement quand on attrape un anneau
+    fig.addEventListener('touchstart', e => { const t = e.touches[0]; if (near(geo(t))) e.preventDefault(); }, { passive: false });
+    paint();
+  })();
+
   /* ---------- Apparitions + compteurs ---------- */
   const countUp = el => {
     const to = +el.dataset.to, suffix = el.dataset.suffix || '';

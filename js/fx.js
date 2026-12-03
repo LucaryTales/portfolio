@@ -254,4 +254,54 @@
     mq.addEventListener('pointerup', release);
     mq.addEventListener('pointercancel', release);
   });
+
+  /* ---------- Filaments lumineux qui filent de gauche à droite derrière la galerie ---------- */
+  (() => {
+    const gal = document.querySelector('.gallery');
+    if (!gal) return;
+    const cv = document.createElement('canvas');
+    cv.className = 'filaments'; cv.setAttribute('aria-hidden', 'true'); gal.prepend(cv);
+    const cx = cv.getContext('2d'), cols = ['139,108,255', '94,231,255', '255,128,214'];
+    let W = 0, H = 0, run = false, last = 0;
+    const mk = (f, start) => Object.assign(f, {
+      x: start ? Math.random() : 0, y: .04 + Math.random() * .92, len: .2 + Math.random() * .35, v: .03 + Math.random() * .05,
+      amp: 10 + Math.random() * 30, fq: 1 + Math.random() * 2.5, ph: Math.random() * 6.3, w: .8 + Math.random() * 1.2, al: .35 + Math.random() * .4,
+    });
+    const F = Array.from({ length: 34 }, (_, k) => mk({ c: cols[k % 3] }, true));
+    const size = () => {
+      const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+      W = r.width; H = r.height; cv.width = W * d | 0; cv.height = H * d | 0; cx.setTransform(d, 0, 0, d, 0, 0);
+    };
+    const N = 36, fadeX = x => Math.max(0, Math.min(1, x / (W * .1), (W - x) / (W * .1)));
+    const draw = t => {
+      cx.clearRect(0, 0, W, H); cx.lineCap = 'round';
+      for (const f of F) {
+        const L = f.len * W, head = f.x * (W + L);
+        const yAt = x => f.y * H + Math.sin(x / W * f.fq * 6.283 + f.ph + t * .0005) * f.amp + Math.sin(x / W * 11 - t * .0009 + f.ph) * f.amp * .2;
+        cx.lineWidth = f.w;
+        let px = head - L, py = yAt(px);
+        for (let i = 1; i <= N; i++) {
+          // la traîne s'efface vers l'arrière, la tête est la partie la plus lumineuse
+          const k = i / N, x = head - L + L * k, y = yAt(x), a = f.al * k * k * fadeX(x);
+          if (a > .004) { cx.strokeStyle = `rgba(${f.c},${a.toFixed(3)})`; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke(); }
+          px = x; py = y;
+        }
+        const a = f.al * 1.6 * fadeX(head);
+        if (a > .01) { cx.fillStyle = `rgba(${f.c},${Math.min(1, a).toFixed(3)})`; cx.beginPath(); cx.arc(head, py, f.w + .9, 0, 6.283); cx.fill(); }
+      }
+    };
+    const frame = now => {
+      if (!run) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      for (const f of F) { f.x += f.v * dt; if (f.x > 1) mk(f, false); }
+      draw(now); requestAnimationFrame(frame);
+    };
+    // la hauteur change avec l'onglet builds/dessins : on suit la taille de la galerie
+    new ResizeObserver(() => { size(); if (!run) draw(performance.now()); }).observe(gal);
+    if (reduced) return;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !run) { run = true; last = performance.now(); size(); requestAnimationFrame(frame); }
+      else if (!e.isIntersecting) run = false;
+    }).observe(gal);
+  })();
 })();
