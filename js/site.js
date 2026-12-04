@@ -744,6 +744,7 @@
   // surchauffe : quand on le fait tourner trop vite, le bloc chauffe et ses 8 sommets laissent des traînées de lueur
   const CORNERS = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z])));
   const trails = CORNERS.map(() => []);
+  let embers = [];
   const HOT = { dark: ['200,120,255', '215,250,255'], light: ['240,120,165', '255,228,238'] }; // plasma violet et blanc bleuté, ou rose et blanc
   // en deux temps : les traînées avant les faces (le bloc cache celles qui passent derrière),
   // puis le halo et les têtes lumineuses des sommets visibles par-dessus
@@ -761,16 +762,20 @@
       cx.restore();
       return;
     }
-    if (heat < .03) return;
+    if (heat < .03) { embers = []; return; }
     const g = cx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * .42);
-    g.addColorStop(0, `rgba(${warm},${.28 * heat})`); g.addColorStop(1, `rgba(${warm},0)`);
+    g.addColorStop(0, `rgba(${warm},${.5 * heat})`); g.addColorStop(1, `rgba(${warm},0)`);
     cx.save(); cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.restore();
     // un sommet se voit si au moins une des trois faces qui le touchent regarde la caméra
     const seen = c => [[c[0], 0, 0], [0, c[1], 0], [0, 0, c[2]]].some(n => rot(n)[2] > 1 / 6);
     cx.save(); cx.shadowColor = `rgb(${warm})`; cx.shadowBlur = 14 * heat;
+    // braises : plus il chauffe, plus il en sort
+    embers.forEach(e => { e.t++; e.x += e.vx; e.y += e.vy; e.vy -= .04; cx.fillStyle = `rgba(${e.t < 8 ? white : warm},${heat * (1 - e.t / e.l)})`; cx.fillRect(e.x - 2, e.y - 2, 4, 4); });
+    embers = embers.filter(e => e.t < e.l);
     trails.forEach((tr, k) => {
       if (!seen(CORNERS[k])) return;
       const [x, y] = tr[tr.length - 1];
+      if (!reduced && Math.random() < heat * .8) embers.push({ x, y, vx: (Math.random() - .5) * 1.6, vy: -Math.random() * 1.5, t: 0, l: 30 + Math.random() * 30 });
       cx.fillStyle = `rgba(${white},${heat})`; cx.beginPath(); cx.arc(x, y, 2 + 2.5 * heat, 0, Math.PI * 2); cx.fill();
     });
     cx.restore();
@@ -784,12 +789,15 @@
     else if (!drag && !reduced) { spin(vx, vy); dizzy += Math.abs(vx) + Math.abs(vy - IDLE); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
     dizzy *= .985;
     const nowT = performance.now();
-    if (dizzy > 9 && nowT > dizzyCool) { dizzy = 0; dizzyUntil = nowT + 3500; dizzyCool = nowT + 12000; window.secret('cube', SEC.dizzy); }
-    if (nowT < dizzyUntil) spin(Math.sin(nowT / 90) * .02, Math.cos(nowT / 130) * .025); // il titube
+    if (dizzy > 9 && nowT > dizzyCool) { dizzy = 0; dizzyUntil = nowT + 3500; dizzyCool = nowT + 12000; window.secret('cube', SEC.dizzy); if (!reduced) trails.forEach(tr => { const [x, y] = tr[tr.length - 1] || [W / 2, H / 2]; for (let n = 0; n < 9; n++) { const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3.5; embers.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, t: 0, l: 40 + Math.random() * 40 }); } }); }
+    if (nowT < dizzyUntil) { const k = (dizzyUntil - nowT) / 3500; spin(Math.sin(nowT / 170) * .06 * k, Math.cos(nowT / 230) * .07 * k); } // il titube, de moins en moins
     // chaleur : monte avec la vitesse, reste au maximum pendant la surchauffe puis retombe
-    const heat = nowT < dizzyUntil ? Math.min(1, (dizzyUntil - nowT) / 1200) : Math.min(.55, Math.max(0, dizzy - 1.5) / 8);
+    const heat = nowT < dizzyUntil ? Math.min(1, (dizzyUntil - nowT) / 1200) : Math.min(.85, Math.max(0, dizzy - .6) / 9);
     moreEl.classList.toggle('on', dizzy > 4.5 && nowT > dizzyCool); // indice : il faut aller encore plus vite
     ortho();
+    const bump = Math.max(0, 1 - (nowT - (dizzyUntil - 3500)) / 500); // 0,5 s après la surchauffe : le bloc gonfle puis revient
+    cx.canvas.style.translate = heat > .2 && !reduced ? `${Math.sin(nowT / (34 - 18 * heat)) * 4 * heat}px 0` : '';
+    cx.canvas.style.scale = bump > 0 && !reduced ? String(1 + .14 * Math.sin(bump * Math.PI) ) : '';
     cx.clearRect(0, 0, W, H);
     cx.lineJoin = 'round'; cx.lineCap = 'round'; // pointes et coins des traits arrondis
     heatFx(heat, C === CUBE.light, false);
@@ -811,14 +819,15 @@
         cx.shadowBlur = 0;
         if (front) {
           path(pts); cx.fillStyle = C.face; cx.fill();
+          if (heat > .05) { cx.fillStyle = `rgba(${HOT[C === CUBE.light ? 'light' : 'dark'][0]},${.5 * heat})`; cx.fill(); }
           if (r > .01 && F.img.complete && F.img.naturalWidth) {
             const e = r * r * r * (r * (r * 6 - 15) + 10), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .88 + .12 * (1 - Math.pow(1 - r, 3)); // fondu très doux, zoom qui se pose
             cx.globalAlpha = e; tile(F.img, pts.map(p => [c[0] + (p[0] - c[0]) * sc, c[1] + (p[1] - c[1]) * sc]), gi, gj); cx.globalAlpha = 1;
           }
           path(pts);
         } else path(pts);
-        cx.strokeStyle = heat > .05 && front ? `rgba(${HOT[C === CUBE.light ? 'light' : 'dark'][0]},${.6 + .4 * heat})` : on ? `rgba(${C.on},${.5 + .5 * rev[i][k]})` : front ? C.front : C.back;
-        cx.lineWidth = on ? 2.6 : front ? 2 : 1.6; cx.shadowColor = heat > .05 ? `rgb(${HOT[C === CUBE.light ? 'light' : 'dark'][0]})` : C.glow; cx.shadowBlur = front ? 8 + 16 * heat : 0;
+        cx.strokeStyle = heat > .05 && front ? `rgba(${HOT[C === CUBE.light ? 'light' : 'dark'][heat > .6 ? 1 : 0]},${.6 + .4 * heat})` : on ? `rgba(${C.on},${.5 + .5 * rev[i][k]})` : front ? C.front : C.back;
+        cx.lineWidth = on ? 2.6 : front ? 2 : 1.6; cx.shadowColor = heat > .05 ? `rgb(${HOT[C === CUBE.light ? 'light' : 'dark'][0]})` : C.glow; cx.shadowBlur = front ? 8 + 30 * heat : 0;
         cx.setLineDash(front ? [] : [3, 4]); cx.stroke();
         // survol testé sur la forme au repos (sans relief) : la face qui bouge ne peut pas se retirer sous le curseur
         if (front && inside(mouse, q.map(p => proj(rot(p))))) { h = i; ht = [gi, gj]; if (i === hover) keep = ht; lastTile = ht; }
