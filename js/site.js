@@ -23,10 +23,10 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Secrets : petit message en bas de l'écran, et compteur des secrets trouvés ---------- */
-  const SECRETS = 5;
+  const SECRETS = 6;
   const SEC = LANG === 'fr'
-    ? { found: 'Secrets', again: 'Celui-là, tu l’avais déjà', all: 'Les cinq. Tu as fouillé partout.', dizzy: 'Doucement, il va fondre.', hot: 'Ça sent le cramé.', more: 'Encore un peu…', rpm: 'tr/min' }
-    : { found: 'Secrets', again: 'You already had this one', all: 'All five. You checked everywhere.', dizzy: 'Easy, it’s going to melt.', hot: 'Something’s burning.', more: 'A bit more…', rpm: 'rpm' };
+    ? { found: 'Secrets', again: 'Celui-là, tu l’avais déjà', all: 'Les six. Tu as fouillé partout.', dizzy: 'Doucement, il va fondre.', hot: 'Ça sent le cramé.', more: 'Encore un peu…', rpm: 'tr/min' }
+    : { found: 'Secrets', again: 'You already had this one', all: 'All six. You checked everywhere.', dizzy: 'Easy, it’s going to melt.', hot: 'Something’s burning.', more: 'A bit more…', rpm: 'rpm' };
   const toastEl = document.createElement('div');
   toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
   document.body.append(toastEl);
@@ -46,8 +46,8 @@
     toast(msg, isNew ? (got.length >= SECRETS ? SEC.all : `${SEC.found} · ${got.length}/${SECRETS}`) : SEC.again);
   };
   console.log(LANG === 'fr'
-    ? '%cIDDQD%c\nBien tenté, mais pas de mode dieu ici. Il faudra trouver les 5 secrets à la main.\nIndice : les vrais joueurs connaissent un autre code… regarde tout en bas de la page.'
-    : '%cIDDQD%c\nNice try, but there is no god mode here. You will have to find the 5 secrets by hand.\nHint: real gamers know another code… look at the very bottom of the page.',
+    ? '%cIDDQD%c\nBien tenté, mais pas de mode dieu ici. Il faudra trouver les 6 secrets à la main.\nIndice : les vrais joueurs connaissent un autre code… regarde tout en bas de la page.'
+    : '%cIDDQD%c\nNice try, but there is no god mode here. You will have to find the 6 secrets by hand.\nHint: real gamers know another code… look at the very bottom of the page.',
   'font: 900 28px Archivo, sans-serif; letter-spacing: .1em; color: #e0362c; text-shadow: 0 0 8px #ff7a1a', 'font: 13px Archivo, sans-serif; color: inherit');
 
   /* ---------- Menu mobile ---------- */
@@ -124,6 +124,7 @@
   let termEl = null;
   const openTerm = () => {
     if (termEl) return;
+    window.secret('console', LANG === 'fr' ? 'Tu as trouvé la console.' : 'You found the console.');
     let got = []; try { got = JSON.parse(localStorage.getItem('secrets')) || []; } catch {}
     termEl = document.createElement('div');
     termEl.className = 'term'; termEl.setAttribute('role', 'dialog'); termEl.setAttribute('aria-label', 'Console');
