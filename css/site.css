@@ -346,7 +346,7 @@ section { padding: 120px 0 40px; }
   .burger { display: block; }
   .cta { display: none; }
   .hero { grid-template-columns: 1fr; grid-template-rows: auto auto auto; padding-top: 86px; }
-  .hero-top-r { display: none; }
+  .hero-top-l { grid-row: 1; } .hero-top-r { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; }
   .hero-txt { margin-top: 30px; }
   #cubeWrap { grid-column: 1; grid-row: 3; min-height: 0; margin-top: 20px; }
   #cube { width: min(360px, 90vw); }
@@ -580,3 +580,4 @@ p, li, dd { text-wrap: pretty; }
 .mc-l { display: inline-block; }
 html.mining .mc-l, html.mining #bigCta span { cursor: none; }
 .mi-letter { display: grid; place-items: center; width: 26px; height: 26px; font: 900 20px/1 var(--disp); color: var(--acc2); }
+@media (max-width: 900px) { .term { top: 80px; bottom: auto; } }

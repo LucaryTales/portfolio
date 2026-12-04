@@ -71,10 +71,11 @@ window.jeuKonami = (FR, onClose) => {
   };
 
   /* ---------- écran, décor ---------- */
-  let W, H, SIDE, cols, rows, life, born, stars;
+  let W, H, SIDE, FK, cols, rows, life, born, stars;
   const C = 6, LIFE_MS = 3200;
   const resize = () => {
     W = innerWidth; H = innerHeight; SIDE = Math.max(36, W * .1);
+    FK = Math.min(1, (W - 2 * SIDE) / 620); // petits écrans : formations et ennemis rétrécis pour tenir dans la zone de jeu
     cv.width = W * dpr; cv.height = H * dpr;
     cols = Math.ceil(W / C); rows = Math.ceil(H / C);
     life = new Uint8Array(cols * rows); born = new Float64Array(cols * rows);
@@ -252,8 +253,8 @@ window.jeuKonami = (FR, onClose) => {
   const NEW_PW = () => ({ triple: 0, rapid: 0, laser: 0, missile: 0, slow: 0, x2: 0 });
 
   const spawnEnemy = (slot, i, n) => {
-    const t = Math.min(3, slot.t), g = SPR['e' + t], s = 6;
-    return { slot, t, g, m: MIRROR['e' + t], w: g[0].length * s, h: g.length * s, hp: t === 0 ? 2 : 1, flash: 0, alive: true,
+    const t = Math.min(3, slot.t), g = SPR['e' + t], s = Math.max(3, Math.round(6 * FK));
+    return { slot, t, g, s, m: MIRROR['e' + t], w: g[0].length * s, h: g.length * s, hp: t === 0 ? 2 : 1, flash: 0, alive: true,
       state: 'enter', delay: i * .035 + Math.random() * .2, x: W / 2 + (Math.random() - .5) * W * .8, y: -60 - Math.random() * 120, fired: false, n };
   };
   const newWave = () => {
@@ -400,11 +401,11 @@ window.jeuKonami = (FR, onClose) => {
   const slotPos = (e, t) => {
     const s = e.slot, top = 90 + drop + Math.min(wave - 1, 6) * 8 + (boss ? 90 : 0);
     if (s.ring !== undefined) {
-      if (!s.ring) return [W / 2 + fx - e.w / 2, top + 130 - e.h / 2];
+      if (!s.ring) return [W / 2 + fx - e.w / 2, top + 130 * FK - e.h / 2];
       const a = s.a + rot * (s.ring === 1 ? -1 : 1);
-      return [W / 2 + fx + Math.cos(a) * s.R - e.w / 2, top + 130 + Math.sin(a) * s.R * .62 - e.h / 2];
+      return [W / 2 + fx + Math.cos(a) * s.R * FK - e.w / 2, top + (130 + Math.sin(a) * s.R * .62) * FK - e.h / 2];
     }
-    return [W / 2 + fx + s.dx - e.w / 2, top + s.dy + (s.sine ? Math.sin(t * 2.2 + s.dx * .02) * 18 : 0)];
+    return [W / 2 + fx + s.dx * FK - e.w / 2, top + s.dy * FK + (s.sine ? Math.sin(t * 2.2 + s.dx * .02) * 18 * FK : 0)];
   };
 
   /* ---------- logique ---------- */
@@ -608,7 +609,7 @@ window.jeuKonami = (FR, onClose) => {
       if (!e.alive) continue;
       e.flash = Math.max(0, e.flash - dt);
       const g = flip ? e.m : e.g;
-      blit(sprite(g, 6, e.flash ? '#fff' : e.state === 'dive' ? PINK : 'grad'), e.x, e.y + (flip && e.t % 2 ? 2 : 0));
+      blit(sprite(g, e.s, e.flash ? '#fff' : e.state === 'dive' ? PINK : 'grad'), e.x, e.y + (flip && e.t % 2 ? 2 : 0));
     }
     if (boss) {
       const g = flip ? MIRROR[boss.kind] : boss.g;
