@@ -230,7 +230,8 @@
     q = ALIAS[q] || q;
     if (q === 'indice') {
       const left = Object.keys(HINTS).filter(k => !gotSecrets().includes(k)), i = hintI++;
-      if (!left.length) return TIPS[i % TIPS.length];
+      // tout trouvé : on peut relire la solution de chaque secret
+      if (!left.length) return Object.values(HINTS).map(h => '· ' + h[2]).join('\n') + '\n' + TIPS[i % TIPS.length];
       const h = HINTS[left[i % left.length]][Math.min(2, Math.floor(i / left.length))];
       return `${h}\n(${FR ? 'encore' : 'still'} ${left.length} secret${left.length > 1 ? 's' : ''} ${FR ? 'à trouver' : 'to find'})`;
     }
