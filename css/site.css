@@ -109,7 +109,6 @@ button { font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: 0; } }
 .hero-txt { grid-column: 1; grid-row: 2; align-self: start; } /* calé en haut : le nom ne bouge pas quand on change de langue (résumé plus ou moins long) */
 .status { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: var(--soft); }
-@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(94, 231, 255, 0); } }
 .hero h1 { font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(64px, 10.5vw, 176px); line-height: .84; letter-spacing: -.01em; margin-bottom: 34px; }
 .hero h1 em { font-style: normal; color: var(--acc2); }
 .hero .intro { max-width: 480px; font-size: 18px; color: var(--soft); }
@@ -220,7 +219,6 @@ section { padding: 120px 0 40px; }
 .portrait .ring.hot { border-color: rgba(94, 231, 255, .85); }
 .portrait .ring.r2.hot { border-color: rgba(139, 108, 255, .6); }
 .portrait .ring.hot::before { transform: scale(1.5); }
-@keyframes spin { to { transform: rotate(360deg); } }
 .portrait figcaption { position: absolute; left: 16px; bottom: 14px; z-index: 2; color: var(--soft); }
 .portrait .dot { position: absolute; top: 14px; right: 14px; z-index: 2; width: 14px; height: 14px; background: var(--grad); box-shadow: 0 0 16px var(--acc); }
 .about-txt .big { font-size: clamp(21px, 2.1vw, 30px); line-height: 1.3; font-weight: 500; margin-bottom: 22px; }

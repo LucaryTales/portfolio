@@ -335,7 +335,7 @@
     if (!fig) return;
     const img = $('img', fig), rings = $$('.ring', fig);
     const BASE = reduced ? 0 : 360 / 50, MAX = 1800;
-    let a = 0, w = BASE, pa = 0, pw = 0, drag = null, last = 0, run = false, seen = false;
+    let a = 0, w = BASE, pa = 0, pw = 0, drag = null, last = 0, run = false;
     const geo = e => {
       const r = fig.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
       return { ang: Math.atan2(y, x) * 180 / Math.PI, d: Math.hypot(x, y) };
@@ -386,7 +386,7 @@
       e.preventDefault();
       fig.setPointerCapture(e.pointerId);
       drag = { k, ang: g.ang, t: performance.now() };
-      seen = true; hot(k); fig.style.cursor = 'grabbing'; fig.classList.add('grabbing'); start();
+      hot(k); fig.style.cursor = 'grabbing'; fig.classList.add('grabbing'); start();
     });
     const release = () => { if (!drag) return; drag = null; fig.style.cursor = ''; fig.classList.remove('grabbing'); hot(0); start(); };
     fig.addEventListener('pointerup', release);
