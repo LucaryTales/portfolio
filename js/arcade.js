@@ -131,21 +131,28 @@ window.arcade = (game, FR, onClose) => {
     const mus = music(132, BASS, LEAD);
     let level = 1, attempt = 0, best = +localStorage.getItem('dash.best') || 0, stars = 0, totalStars = +localStorage.getItem('dash.stars') || 0;
     let dist, y, vy, rot, onGround, obs, dead, deadT, won, wonT, seed, introT = 3.5, squash, trail, mile, combo, comboT, bestShown;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // même niveau à chaque essai
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let zones = [], hueR = 0, deco = [];
     const build = () => {
-      seed = 1234 + level * 99; obs = [];
-      let x = 1000;
+      // un nouveau parcours à chaque essai : motifs, écarts, zones rapides et couleurs tirés au hasard
+      seed = (Math.random() * 2147483645 | 0) + 1; obs = []; zones = [];
+      hueR = rnd() * 360;
+      deco = Array.from({ length: 12 }, () => ({ s: 70 + rnd() * 140, x: rnd(), y: rnd(), r: rnd() * 6, w: 50 + rnd() * 90, h: 70 + rnd() * 200 }));
+      let x = 1000, zoneEnd = 0;
       while (x < LEN - 300) {
         const p = PAT[Math.min(PAT.length, 4 + level * 2) * rnd() | 0];
-        for (const [t, dx, lv] of p) obs.push({ t, x: x + dx * S, lv, got: false, used: false });
-        x += (Math.max(...p.map(q => q[1])) + 1) * S + (6 + rnd() * 6) * S;
+        if (x > zoneEnd + 1500 && x < LEN - 2500 && rnd() < .22) { zoneEnd = x + 1600 + rnd() * 1400; zones.push({ from: x - S * 4, to: zoneEnd, hit: 0 }); }
+        const fast = x < zoneEnd ? 1.3 : 1;
+        for (const [t, dx, lv] of p) obs.push({ t, x: x + dx * S * fast, lv, got: false, used: false });
+        x += ((Math.max(...p.map(q => q[1])) + 1) * S + (5 + rnd() * 7) * S) * fast;
       }
     };
-    const restart = () => { attempt++; dist = 0; y = 0; vy = 0; rot = 0; onGround = true; dead = false; deadT = 0; won = false; squash = 0; trail = []; mile = 0; stars = 0; combo = 0; comboT = 0; bestShown = false; obs?.forEach(o => { o.got = false; o.used = false; }); };
-    build(); restart();
-    const speed = () => 360 + level * 40;
+    const restart = () => { attempt++; dist = 0; y = 0; vy = 0; rot = 0; onGround = true; dead = false; deadT = 0; won = false; squash = 0; trail = []; mile = 0; stars = 0; combo = 0; comboT = 0; bestShown = false; build(); };
+    restart();
+    const inZone = () => zones.some(z => dist >= z.from && dist < z.to);
+    const speed = () => (360 + level * 40) * (inZone() ? 1.3 : 1);
     const g0 = () => Math.round(H * .7), PX = () => Math.round(W * .25);
-    const hue = () => (level * 47) % 360;
+    const hue = () => hueR;
     const die = () => {
       dead = true; deadT = 0; shake = .6; flashA = .5; flashC = C.hit;
       beep(160, .45, 'sawtooth', .08, 35); noise(.3, .08, 600);
@@ -162,7 +169,7 @@ window.arcade = (game, FR, onClose) => {
         introT -= dt; mus.tick(); fxUpdate(dt);
         squash += (0 - squash) * Math.min(1, dt * 14); comboT -= dt; if (comboT <= 0) combo = 0;
         if (dead) { deadT += dt; if (deadT > 1) restart(); pressed = false; return; }
-        if (won) { wonT += dt; if (Math.random() < .5) burst(Math.random() * W, -10, 3, [C.a, C.b, C.gold, C.hit], 200, 2, 8); if (wonT > 3) { level++; build(); attempt = 0; restart(); } return; }
+        if (won) { wonT += dt; if (Math.random() < .5) burst(Math.random() * W, -10, 3, [C.a, C.b, C.gold, C.hit], 200, 2, 8); if (wonT > 3) { level++; attempt = 0; restart(); } return; }
         const hold = keys.has(' ') || keys.has('arrowup') || keys.has('pointer');
         const prev = y;
         dist += speed() * dt;
@@ -194,6 +201,7 @@ window.arcade = (game, FR, onClose) => {
         if (onGround) rot += (Math.round(rot / (Math.PI / 2)) * (Math.PI / 2) - rot) * Math.min(1, dt * 20);
         else rot += Math.PI * dt / .42;
         trail.unshift({ x: PX(), y: g0() - y - S / 2, r: rot }); trail.length = Math.min(trail.length, 8);
+        for (const z of zones) if (!z.hit && dist >= z.from) { z.hit = 1; pop(FR ? 'Vitesse x1,3 !' : 'Speed x1.3!', W / 2, H * .3, C.gold, 30); beep(440, .25, 'sawtooth', .04, 1760); }
         const pc = dist / LEN * 100;
         if (pc >= (mile + 1) * 25 && mile < 3) { mile++; pop(`${mile * 25}%`, W / 2, H * .32, C.a, 46); beep(784, .12, 'square', .04); beep(1047, .2, 'square', .04, 0, .1); }
         if (!bestShown && best > 5 && pc > best && attempt > 1) { bestShown = true; pop(T.newBest, W / 2, H * .22, C.gold, 26); }
@@ -216,13 +224,13 @@ window.arcade = (game, FR, onClose) => {
         cx.fillStyle = sky; cx.fillRect(-30, -30, W + 60, g + 30);
         // décor lointain : grands carrés qui tournent doucement
         cx.strokeStyle = C.c; cx.lineWidth = 3;
-        for (let i = 0; i < 9; i++) {
-          const s = 90 + (i * 53) % 120, x = ((i * 260 - dist * .12) % (W + 400) + W + 400) % (W + 400) - 200, yy = 80 + (i * 97) % (g - 260);
-          cx.globalAlpha = .1 + pulse * .1; cx.save(); cx.translate(x, yy); cx.rotate(dist * .0004 * (i % 2 ? 1 : -1) + i); cx.strokeRect(-s / 2, -s / 2, s, s); cx.restore();
-        }
+        deco.forEach((d, i) => {
+          const x = ((d.x * (W + 400) - dist * .12) % (W + 400) + W + 400) % (W + 400) - 200, yy = 60 + d.y * Math.max(60, g - 240);
+          cx.globalAlpha = .1 + pulse * .1; cx.save(); cx.translate(x, yy); cx.rotate(dist * .0004 * (i % 2 ? 1 : -1) + d.r); cx.strokeRect(-d.s / 2, -d.s / 2, d.s, d.s); cx.restore();
+        });
         // décor proche : piliers en silhouette
         cx.globalAlpha = LIGHT ? .25 : .45; cx.fillStyle = C.bg2;
-        for (let i = 0; i < 12; i++) { const w = 60 + (i * 37) % 70, hh = 80 + (i * 61) % 180, x = ((i * 190 - dist * .45) % (W + 300) + W + 300) % (W + 300) - 150; cx.fillRect(x, g - hh, w, hh); }
+        deco.forEach(d => { const x = ((d.x * 2.3 * (W + 300) - dist * .45) % (W + 300) + W + 300) % (W + 300) - 150; cx.fillRect(x, g - d.h, d.w, d.h); });
         cx.globalAlpha = 1;
         // sol : dalles qui défilent et ligne lumineuse qui pulse
         const gr = cx.createLinearGradient(0, g, 0, H); gr.addColorStop(0, C.bg2); gr.addColorStop(1, C.bg);
@@ -261,6 +269,12 @@ window.arcade = (game, FR, onClose) => {
             cx.save(); cx.translate(sx + S / 2, cyy); cx.rotate(t * 2); cx.shadowColor = C.gold; cx.shadowBlur = 16; cx.fillStyle = C.gold;
             cx.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 6 : 14, a = k * Math.PI / 5; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.fill(); cx.restore(); cx.shadowBlur = 0;
           }
+        }
+        // portails : entrée (doré) et sortie (bleu) des zones rapides
+        for (const z of zones) for (const [zx, col] of [[z.from, C.gold], [z.to, C.a]]) {
+          const sx = zx - dist + px; if (sx < -60 || sx > W + 60) continue;
+          cx.shadowColor = col; cx.shadowBlur = 20; cx.strokeStyle = col; cx.lineWidth = 5;
+          cx.beginPath(); cx.ellipse(sx, g - S * 1.6, S * .45, S * 1.6, 0, 0, Math.PI * 2); cx.stroke(); cx.shadowBlur = 0;
         }
         // ligne d'arrivée
         const fx = LEN - dist + px;
@@ -303,25 +317,30 @@ window.arcade = (game, FR, onClose) => {
     const T = FR
       ? { help: touchOnly ? 'Glisse pour bouger et tourner · touche pour tirer' : 'ZQSD / WASD : bouger · ← → ou souris : tourner · Espace ou clic : tirer', hp: 'Vie', kills: 'Monstres', score: 'Score', dead: 'Tu es mort', again: touchOnly ? 'Touche pour recommencer' : 'Entrée ou clic pour recommencer', clear: 'Zone nettoyée !', lvl: 'Niveau', streak: ['', '', 'Doublé !', 'Triplé !', 'Carnage !', 'Inarrêtable !'], heal: '+20 vie' }
       : { help: touchOnly ? 'Drag to move and turn · tap to shoot' : 'WASD / ZQSD: move · ← → or mouse: turn · Space or click: shoot', hp: 'Health', kills: 'Monsters', score: 'Score', dead: 'You died', again: touchOnly ? 'Tap to restart' : 'Enter or click to restart', clear: 'Area cleared!', lvl: 'Level', streak: ['', '', 'Double kill!', 'Triple kill!', 'Rampage!', 'Unstoppable!'], heal: '+20 health' };
-    const MAP = [
-      '################',
-      '#P....#........#',
-      '#.....#..E.....#',
-      '#..##.#....##..#',
-      '#..#.......#...#',
-      '#..#..E....#.E.#',
-      '#.....###......#',
-      '####....#..#####',
-      '#.......#......#',
-      '#.E..#.....E...#',
-      '#....#..####...#',
-      '#.####.........#',
-      '#......#..E....#',
-      '#..E...#....#..#',
-      '#......#....#..#',
-      '################',
-    ];
-    const wall = (x, y) => { const ch = MAP[y | 0]?.[x | 0]; return ch !== '.' && ch !== 'P' && ch !== 'E'; };
+    // labyrinthe tiré au hasard à chaque niveau : couloirs creusés en profondeur, puis des boucles et quelques salles
+    let MAP = [];
+    const genMap = () => {
+      const N = 6 + Math.min(4, level), M = N * 2 + 1;
+      const g = Array.from({ length: M }, () => Array(M).fill('#'));
+      const st = [[1, 1]]; g[1][1] = '.';
+      while (st.length) {
+        const [x, y] = st[st.length - 1];
+        const nb = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => [x + dx, y + dy, x + dx / 2, y + dy / 2]).filter(([nx, ny]) => nx > 0 && ny > 0 && nx < M - 1 && ny < M - 1 && g[ny][nx] === '#');
+        if (!nb.length) { st.pop(); continue; }
+        const [nx, ny, wx, wy] = nb[Math.random() * nb.length | 0];
+        g[wy][wx] = g[ny][nx] = '.'; st.push([nx, ny]);
+      }
+      for (let i = 0; i < M * 2; i++) {
+        const x = 1 + Math.random() * (M - 2) | 0, y = 1 + Math.random() * (M - 2) | 0;
+        if (g[y][x] === '#' && ((g[y][x - 1] === '.' && g[y][x + 1] === '.') || (g[y - 1][x] === '.' && g[y + 1][x] === '.'))) g[y][x] = '.';
+      }
+      for (let r = 0; r < 2 + level % 3; r++) {
+        const w = 2 + Math.random() * 3 | 0, h = 2 + Math.random() * 3 | 0, x0 = 1 + Math.random() * (M - w - 2) | 0, y0 = 1 + Math.random() * (M - h - 2) | 0;
+        for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) g[y][x] = '.';
+      }
+      return g.map(r => r.join(''));
+    };
+    const wall = (x, y) => MAP[y | 0]?.[x | 0] !== '.';
     const RW = 320, RH = 200, TX = 16, off = document.createElement('canvas'); off.width = RW; off.height = RH;
     const oc = off.getContext('2d'), zbuf = new Float32Array(RW);
     // texture de briques 16 x 16 : 1 = joint, 0 = brique, avec un peu de grain
@@ -335,14 +354,24 @@ window.arcade = (game, FR, onClose) => {
     const GUN = ['....11....', '...1221...', '...1221...', '...1221...', '..133331..', '.13333331.', '1333333331', '1334444331', '1333333331', '.11111111.'];
     const BASS = [41.2, 0, 41.2, 41.2, 0, 41.2, 49, 0, 41.2, 0, 41.2, 41.2, 0, 55, 49, 46.2];
     const mus = music(150, BASS, null);
-    let p, foes, shots, items, level = 1, kills, score = 0, best = +localStorage.getItem('doom.best') || 0, fireT, bob, introT = 4, over, hitT, streak, streakT, recoil, muzzle;
+    let p, foes, shots, items, rapid = 0, level = 1, kills, score = 0, best = +localStorage.getItem('doom.best') || 0, fireT, bob, introT = 4, over, hitT, streak, streakT, recoil, muzzle;
     const reset = keepScore => {
-      foes = []; shots = []; items = []; kills = 0; fireT = 0; bob = 0; over = false; hitT = 0; streak = 0; streakT = 0; recoil = 0; muzzle = 0;
+      foes = []; shots = []; items = []; rapid = 0; kills = 0; fireT = 0; bob = 0; over = false; hitT = 0; streak = 0; streakT = 0; recoil = 0; muzzle = 0;
       if (!keepScore) score = 0;
-      MAP.forEach((r, y) => [...r].forEach((ch, x) => {
-        if (ch === 'P') p = { x: x + .5, y: y + .5, a: 0, hp: p?.hp && keepScore ? p.hp : 100 };
-        if (ch === 'E') { const kind = (x + y + level) % 3 === 0 ? 1 : 0; foes.push({ x: x + .5, y: y + .5, hp: (kind ? 2 : 3) + level, kind, cool: 1 + Math.random(), hit: 0, alive: true, ph: Math.random() * 6, sx: -1, sy: 0, ss: 0 }); }
-      }));
+      MAP = genMap();
+      p = { x: 1.5, y: 1.5, a: MAP[1][2] === '.' ? 0 : Math.PI / 2, hp: p?.hp && keepScore ? p.hp : 100 };
+      // cases libres loin du joueur, mélangées
+      const free = [];
+      MAP.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.' && Math.hypot(x - 1, y - 1) > 4) free.push([x + .5, y + .5]); }));
+      free.sort(() => Math.random() - .5);
+      // 0 marcheur, 1 tireur, 2 coureur (petit et rapide), 3 brute (lente et solide) ; les plus durs arrivent avec les niveaux
+      const pool = [0, 0, 0, 1, 2, ...(level > 1 ? [1, 3] : []), ...(level > 2 ? [2, 3] : [])];
+      const HP = [3, 2, 1, 8];
+      for (let i = 0; i < Math.min(free.length - 3, 5 + level * 2, 18); i++) {
+        const [x, y] = free.pop(), kind = pool[Math.random() * pool.length | 0];
+        foes.push({ x, y, hp: HP[kind] + level, kind, cool: 1 + Math.random(), hit: 0, alive: true, ph: Math.random() * 6, sx: -1, sy: 0, ss: 0 });
+      }
+      for (const type of ['hp', 'hp', 'rapid']) if (free.length) { const [x, y] = free.pop(); items.push({ x, y, t: 0, type }); }
     };
     reset();
     const see = (x0, y0, x1, y1) => { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d * 8); for (let i = 1; i < n; i++) if (wall(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; };
@@ -351,7 +380,7 @@ window.arcade = (game, FR, onClose) => {
     const shoot = () => {
       if (over) { restart(); return; }
       if (fireT > 0) return;
-      fireT = .28; muzzle = .07; recoil = 1; shake = Math.max(shake, .12);
+      fireT = rapid > 0 ? .09 : .28; muzzle = .07; recoil = 1; shake = Math.max(shake, .12);
       beep(220, .14, 'sawtooth', .07, 50); noise(.12, .09, 900);
       // la cible : le monstre le plus proche dans l'axe, s'il n'y a pas de mur devant
       let best = null;
@@ -366,12 +395,12 @@ window.arcade = (game, FR, onClose) => {
       if (f.ss) burst(f.sx, f.sy, 8, [C.hit, '#fff'], 260, .4, 6);
       if (f.hp > 0) return;
       f.alive = false; kills++; streak++; streakT = 1.6;
-      const pts = 100 * streak;
+      const pts = [100, 150, 120, 300][f.kind] * streak;
       score += pts;
       if (f.ss) { burst(f.sx, f.sy, 40, [C.hit, C.b, C.ink, '#fff'], 560, .9, 9); pop(`+${pts}`, f.sx, f.sy - f.ss * .4, C.gold, 20 + streak * 3); }
       if (T.streak[Math.min(streak, 5)]) pop(T.streak[Math.min(streak, 5)], W / 2, H * .3, C.hit, 34);
       [0, 5, 9].forEach((s, i) => beep(330 * 2 ** ((s + streak * 2) / 12), .1, 'square', .04, 0, i * .05));
-      if (Math.random() < .35) items.push({ x: f.x, y: f.y, t: 0 }); // trousse de soin
+      if (Math.random() < .35) items.push({ x: f.x, y: f.y, t: 0, type: Math.random() < .75 ? 'hp' : 'rapid' }); // trousse de soin ou tir rapide
     };
     // souris : on garde le pointeur pour tourner, comme dans un vrai jeu de tir
     let drag = null;
@@ -393,7 +422,7 @@ window.arcade = (game, FR, onClose) => {
       tup: () => { if (drag && !drag.moved) shoot(); drag = null; },
       cleanup: () => { removeEventListener('mousemove', onMouse); if (document.pointerLockElement === cv) document.exitPointerLock(); },
       update(dt) {
-        introT -= dt; fireT -= dt; muzzle -= dt; hitT -= dt; streakT -= dt; recoil = Math.max(0, recoil - dt * 6);
+        introT -= dt; fireT -= dt; rapid -= dt; muzzle -= dt; hitT -= dt; streakT -= dt; recoil = Math.max(0, recoil - dt * 6);
         if (streakT <= 0) streak = 0;
         mus.tick(); fxUpdate(dt);
         if (over) return;
@@ -412,10 +441,10 @@ window.arcade = (game, FR, onClose) => {
           e.hit -= dt; e.cool -= dt; e.ph += dt * 5;
           const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
           if (d < 10 && see(e.x, e.y, p.x, p.y)) {
-            const keep = e.kind ? 3 : .8; // les violets gardent leurs distances et tirent
-            if (d > keep) { const v = (1.15 + level * .15) * dt; const nx = e.x + dx / d * v, ny = e.y + dy / d * v; if (!wall(nx, e.y)) e.x = nx; if (!wall(e.x, ny)) e.y = ny; }
-            if (e.kind && e.cool <= 0) { e.cool = 1.8 - Math.min(.8, level * .1); shots.push({ x: e.x, y: e.y, vx: dx / d * 4, vy: dy / d * 4 }); beep(500, .15, 'square', .025, 200); }
-            else if (!e.kind && d <= .9 && e.cool <= 0) { e.cool = .9; hurt(8 + level * 2); }
+            const keep = e.kind === 1 ? 3 : .8; // les tireurs gardent leurs distances
+            if (d > keep) { const v = (1.15 + level * .15) * [1, 1, 2.1, .65][e.kind] * dt; const nx = e.x + dx / d * v, ny = e.y + dy / d * v; if (!wall(nx, e.y)) e.x = nx; if (!wall(e.x, ny)) e.y = ny; }
+            if (e.kind === 1 && e.cool <= 0) { e.cool = 1.8 - Math.min(.8, level * .1); shots.push({ x: e.x, y: e.y, vx: dx / d * 4, vy: dy / d * 4 }); beep(500, .15, 'square', .025, 200); }
+            else if (e.kind !== 1 && d <= .9 && e.cool <= 0) { e.cool = e.kind === 2 ? .6 : .9; hurt([8, 0, 5, 18][e.kind] + level * 2); }
           }
         }
         for (const s of shots) {
@@ -424,7 +453,12 @@ window.arcade = (game, FR, onClose) => {
           else if (Math.hypot(s.x - p.x, s.y - p.y) < .35) { s.dead = true; hurt(10 + level * 2); }
         }
         shots = shots.filter(s => !s.dead);
-        for (const it of items) { it.t += dt; if (!it.got && Math.hypot(it.x - p.x, it.y - p.y) < .5 && p.hp < 100) { it.got = true; p.hp = Math.min(100, p.hp + 20); pop(T.heal, W / 2, H * .62, C.green, 22); beep(660, .1, 'triangle', .06, 990); flashA = .25; flashC = C.green; } }
+        for (const it of items) {
+          it.t += dt;
+          if (it.got || Math.hypot(it.x - p.x, it.y - p.y) > .5) continue;
+          if (it.type === 'rapid') { it.got = true; rapid = 7; pop(FR ? 'Tir rapide !' : 'Rapid fire!', W / 2, H * .62, C.gold, 26); beep(523, .1, 'square', .05); beep(1047, .2, 'square', .05, 0, .08); flashA = .25; flashC = C.gold; }
+          else if (p.hp < 100) { it.got = true; p.hp = Math.min(100, p.hp + 20); pop(T.heal, W / 2, H * .62, C.green, 22); beep(660, .1, 'triangle', .06, 990); flashA = .25; flashC = C.green; }
+        }
         items = items.filter(it => !it.got);
         if (foes.every(e => !e.alive)) {
           level++; introT = 0; score += 500;
@@ -473,7 +507,7 @@ window.arcade = (game, FR, onClose) => {
           if (ty <= .15) { if (o.e) o.e.ss = 0; continue; }
           const fog = Math.min(.85, Math.sqrt(o.d) / 11);
           if (o.kind === 'foe') {
-            const e = o.e, size = Math.abs(RH / ty) * .72, x0 = sxc - size / 2, y0 = RH / 2 - size / 2 + size * .18 + Math.sin(e.ph) * size * .05, px = size / 8, spr = MON[e.kind];
+            const e = o.e, hh = Math.abs(RH / ty), size = hh * [.72, .72, .48, .95][e.kind], x0 = sxc - size / 2, y0 = RH / 2 + hh * .5 - size + Math.sin(e.ph * (e.kind === 2 ? 2 : 1)) * size * .05, px = size / 8, spr = MON[e.kind === 1 ? 1 : 0];
             e.sx = ox + sxc * sc; e.sy = oy + (RH / 2 + size * .2) * sc; e.ss = size * sc;
             for (let c = 0; c < 8; c++) {
               const c0 = Math.floor(x0 + c * px), c1 = Math.ceil(x0 + (c + 1) * px);
@@ -482,7 +516,7 @@ window.arcade = (game, FR, onClose) => {
                 for (let r = 0; r < 8; r++) {
                   const ch = spr[r][c]; if (ch === '.') continue;
                   oc.globalAlpha = 1 - fog * .6;
-                  oc.fillStyle = e.hit > 0 ? '#fff' : ch === '2' ? (e.kind ? C.gold : C.ink) : ch === '3' ? C.bg : ch === '4' ? C.gold : e.kind ? C.b : C.hit;
+                  oc.fillStyle = e.hit > 0 ? '#fff' : ch === '2' ? (e.kind === 3 ? C.hit : e.kind ? C.gold : C.ink) : ch === '3' ? C.bg : ch === '4' ? (e.kind === 3 ? C.hit : C.gold) : [C.hit, C.b, C.gold, C.c][e.kind];
                   oc.fillRect(col, Math.floor(y0 + r * px), 1, Math.ceil(px));
                 }
               }
@@ -492,7 +526,7 @@ window.arcade = (game, FR, onClose) => {
             const size = Math.abs(RH / ty) * (o.kind === 'shot' ? .18 : .26), cxp = sxc, cyp = RH / 2 + (o.kind === 'item' ? RH / ty * .3 : 0);
             const col = Math.round(cxp); if (col < 0 || col >= RW || ty >= zbuf[col]) continue;
             if (o.kind === 'shot') { oc.fillStyle = C.gold; oc.beginPath(); oc.arc(cxp, cyp, size / 2, 0, Math.PI * 2); oc.fill(); oc.fillStyle = '#fff'; oc.beginPath(); oc.arc(cxp, cyp, size / 4, 0, Math.PI * 2); oc.fill(); }
-            else { const s = size, bob2 = Math.sin(o.it.t * 4) * s * .15; oc.fillStyle = C.green; oc.fillRect(cxp - s / 2, cyp - s / 2 + bob2, s, s); oc.fillStyle = '#fff'; oc.fillRect(cxp - s / 8, cyp - s * .35 + bob2, s / 4, s * .7); oc.fillRect(cxp - s * .35, cyp - s / 8 + bob2, s * .7, s / 4); }
+            else { const s = size, bob2 = Math.sin(o.it.t * 4) * s * .15; oc.fillStyle = o.it.type === 'rapid' ? C.gold : C.green; oc.fillRect(cxp - s / 2, cyp - s / 2 + bob2, s, s); oc.fillStyle = '#fff'; oc.fillRect(cxp - s / 8, cyp - s * .35 + bob2, s / 4, s * .7); oc.fillRect(cxp - s * .35, cyp - s / 8 + bob2, s * .7, s / 4); }
           }
         }
         cx.save();
@@ -521,7 +555,7 @@ window.arcade = (game, FR, onClose) => {
         const ms = Math.max(4, Math.min(7, W / 180)), mx0 = 16, my0 = 60;
         cx.globalAlpha = .75;
         MAP.forEach((r, y) => [...r].forEach((c, x) => { if (wall(x, y)) { cx.fillStyle = C.c; cx.fillRect(mx0 + x * ms, my0 + y * ms, ms, ms); } }));
-        foes.forEach(e => { if (e.alive) { cx.fillStyle = e.kind ? C.b : C.hit; cx.fillRect(mx0 + e.x * ms - 2, my0 + e.y * ms - 2, 4, 4); } });
+        foes.forEach(e => { if (e.alive) { cx.fillStyle = [C.hit, C.b, C.gold, C.c][e.kind]; cx.fillRect(mx0 + e.x * ms - 2, my0 + e.y * ms - 2, 4, 4); } });
         cx.fillStyle = C.a; cx.beginPath(); cx.arc(mx0 + p.x * ms, my0 + p.y * ms, 3, 0, Math.PI * 2); cx.fill();
         cx.strokeStyle = C.a; cx.beginPath(); cx.moveTo(mx0 + p.x * ms, my0 + p.y * ms); cx.lineTo(mx0 + (p.x + dx * 1.2) * ms, my0 + (p.y + dy * 1.2) * ms); cx.stroke();
         cx.globalAlpha = 1;
@@ -534,6 +568,7 @@ window.arcade = (game, FR, onClose) => {
         text(`${T.score} ${score}`, W / 2, H - 19, 18, C.gold, 'center', 10);
         text(`${T.kills} ${kills}/${foes.length}`, W - 24, H - 19, 15, '#fff', 'right');
         text(`${T.lvl} ${level}`, 16, 40, 14, C.soft, 'left');
+        if (rapid > 0) text(`${FR ? 'Tir rapide' : 'Rapid fire'} ${Math.ceil(rapid)}`, W / 2, H - 62, 14, C.gold, 'center', 10);
         if (streak > 1) text(`x${streak}`, W / 2, H / 2 + 60, 18 + streak * 3, C.hit, 'center', 14);
         if (introT > 0) { cx.globalAlpha = Math.min(1, introT); text(T.help, W / 2, H * .22, Math.min(14, W / 52), LIGHT ? C.ink : '#fff', 'center', LIGHT ? 0 : 8); cx.globalAlpha = 1; }
         if (over) {
