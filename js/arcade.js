@@ -1,6 +1,7 @@
 // Deux mini-jeux cachés, chargés seulement quand on les lance :
 // « dash » : un cube qui saute en rythme par-dessus des pics (clin d'œil à Geometry Dash), lancé par le point bleu après mon nom ;
 // « doom » : un petit jeu de tir en vue subjective dans un labyrinthe (raycasting), lancé par le code idkfa.
+// Tout est dessiné et joué ici : pas d'image ni de fichier son, la musique est synthétisée en direct.
 window.arcade = (game, FR, onClose) => {
   if (!document.querySelector('link[data-pixel-font]')) {
     const l = document.createElement('link');
@@ -11,9 +12,10 @@ window.arcade = (game, FR, onClose) => {
   const PF = '"Silkscreen", monospace';
   const LIGHT = document.documentElement.dataset.theme === 'light';
   const C = LIGHT
-    ? { bg: '#fbf3f1', bg2: '#f4e4e4', ink: '#3a2b29', soft: '#8f7a75', a: '#ec7fa6', b: '#d96a97', c: '#f5a8c4', hit: '#e0607a', wall: [236, 150, 182] }
-    : { bg: '#07061a', bg2: '#110f33', ink: '#ece9ff', soft: '#a9a4d4', a: '#5ee7ff', b: '#b06cff', c: '#6d5bff', hit: '#ff6cd9', wall: [120, 96, 255] };
+    ? { bg: '#fbf3f1', bg2: '#f6e3e6', ink: '#3a2b29', soft: '#8f7a75', a: '#ec7fa6', b: '#d96a97', c: '#f5a8c4', hit: '#e0607a', gold: '#e8a33c', green: '#5fae63', wall: [236, 150, 182], fog: [251, 243, 241] }
+    : { bg: '#07061a', bg2: '#141039', ink: '#ece9ff', soft: '#a9a4d4', a: '#5ee7ff', b: '#b06cff', c: '#6d5bff', hit: '#ff6cd9', gold: '#ffd34e', green: '#7dffb2', wall: [120, 96, 255], fog: [7, 6, 26] };
   const touchOnly = !matchMedia('(hover: hover)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const box = document.createElement('div');
   box.className = 'egg'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
@@ -29,140 +31,269 @@ window.arcade = (game, FR, onClose) => {
   const resize = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   resize();
 
-  // sons synthétisés, sans fichier
-  let ac = null;
-  const beep = (f, d = .08, type = 'square', vol = .04, to) => {
-    try {
-      ac ??= new (window.AudioContext || window.webkitAudioContext)();
-      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-      o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
-    } catch {}
+  /* ---------- son : effets et musique synthétisés, coupés avec M ---------- */
+  let ac = null, muted = localStorage.getItem('arcade.muted') === '1', master = null;
+  const audio = () => {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ac.destination); } catch { return null; } }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
   };
-  const text = (s, x, y, size, col, align = 'center') => { cx.font = `700 ${size}px ${PF}`; cx.textAlign = align; cx.fillStyle = col; cx.fillText(s, x, y); };
+  const beep = (f, d = .08, type = 'square', vol = .04, to, at = 0) => {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(master); o.start(t); o.stop(t + d + .02);
+  };
+  let noiseBuf = null;
+  const noise = (d = .1, vol = .05, hp = 4000, at = 0) => {
+    const a = audio(); if (!a) return;
+    noiseBuf ??= (() => { const b = a.createBuffer(1, a.sampleRate * .5, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; return b; })();
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + at;
+    s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + d + .02);
+  };
+  // musique : grosse caisse, charleston et basse, programmés un peu en avance sur l'horloge audio
+  const music = (bpm, bass, lead) => {
+    let next = 0, step = 0, t0 = 0;
+    const st = 60 / bpm / 2; // croches
+    return {
+      tick() {
+        const a = audio(); if (!a) return;
+        if (!next) { next = a.currentTime + .05; t0 = next; }
+        while (next < a.currentTime + .12) {
+          const at = next - a.currentTime;
+          if (step % 4 === 0) beep(150, .16, 'sine', .22, 40, at);
+          if (step % 8 === 4) noise(.12, .06, 1500, at);
+          if (step % 2 === 1) noise(.04, .025, 7000, at);
+          const n = bass[step % bass.length]; if (n) beep(n, st * .9, 'triangle', .07, 0, at);
+          const m = lead?.[step % lead.length]; if (m) beep(m, st * .7, 'square', .018, 0, at);
+          next += st; step++;
+        }
+      },
+      beat() { return ac && t0 ? ((ac.currentTime - t0) / (st * 2)) % 1 : 0; }, // 0 au temps, puis monte jusqu'au suivant
+    };
+  };
 
+  /* ---------- outils partagés : texte, secousse, flash, textes qui sautent, éclats ---------- */
+  const text = (s, x, y, size, col, align = 'center', glow = 0) => {
+    cx.font = `700 ${size}px ${PF}`; cx.textAlign = align; cx.fillStyle = col;
+    if (glow) { cx.shadowColor = col; cx.shadowBlur = glow; }
+    cx.fillText(s, x, y); cx.shadowBlur = 0;
+  };
+  let shake = 0, flashA = 0, flashC = '#fff';
+  const pops = [], parts = [];
+  const pop = (s, x, y, col, size = 22) => pops.push({ s, x, y, col, size, t: 0 });
+  const burst = (x, y, n, cols, sp = 420, life = .8, size = 6) => {
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (.3 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .3, t: 0, l: life * (.6 + Math.random() * .6), c: cols[i % cols.length], s: size * (.5 + Math.random()) }); }
+  };
+  const fxUpdate = dt => {
+    shake = Math.max(0, shake - dt * 2.5); flashA = Math.max(0, flashA - dt * 3);
+    for (const p of parts) { p.t += dt; p.vy += 900 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; }
+    for (let i = parts.length - 1; i >= 0; i--) if (parts[i].t > parts[i].l) parts.splice(i, 1);
+    for (const p of pops) p.t += dt;
+    for (let i = pops.length - 1; i >= 0; i--) if (pops[i].t > 1.1) pops.splice(i, 1);
+  };
+  const fxDraw = () => {
+    for (const p of parts) { cx.globalAlpha = Math.max(0, 1 - p.t / p.l); cx.fillStyle = p.c; cx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
+    cx.globalAlpha = 1;
+    for (const p of pops) {
+      const k = p.t < .12 ? p.t / .12 * 1.35 : Math.max(1, 1.35 - (p.t - .12) * 2); // jaillit puis se pose
+      cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, (1.1 - p.t) / .35));
+      cx.translate(p.x, p.y - p.t * 36); cx.scale(k, k); text(p.s, 0, 0, p.size, p.col, 'center', 14); cx.restore();
+    }
+    if (flashA > 0) { cx.globalAlpha = flashA; cx.fillStyle = flashC; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
+  };
   const keys = new Set();
   let paused = false;
 
   /* ================= DASH ================= */
   const dash = () => {
-    const T = FR ? { help: touchOnly ? 'Touche l\'écran pour sauter' : 'Espace, ↑ ou clic : sauter · P : pause', attempt: 'Essai', done: 'Niveau terminé !', lvl: 'Niveau', best: 'Record' }
-      : { help: touchOnly ? 'Tap to jump' : 'Space, ↑ or click: jump · P: pause', attempt: 'Attempt', done: 'Level complete!', lvl: 'Level', best: 'Best' };
-    const S = 36, G = 3760, V0 = 790, LEN = 9000;
-    // motifs d'obstacles : [type, décalage en cubes, étage] ; s = pic, b = bloc
+    const T = FR ? { help: touchOnly ? 'Touche l\'écran pour sauter · maintiens pour enchaîner' : 'Espace, ↑ ou clic : sauter · maintiens pour enchaîner', attempt: 'Essai', done: 'Niveau terminé !', lvl: 'Niveau', best: 'Record', newBest: 'Nouveau record !', coins: 'Étoiles' }
+      : { help: touchOnly ? 'Tap to jump · hold to keep jumping' : 'Space, ↑ or click: jump · hold to keep jumping', attempt: 'Attempt', done: 'Level complete!', lvl: 'Level', best: 'Best', newBest: 'New best!', coins: 'Stars' };
+    const S = 38, G = 3900, V0 = 820, LEN = 10000;
+    // motifs : [type, décalage en cubes, étage] ; s pic, b bloc, p tremplin, o anneau de saut, c étoile à ramasser
     const PAT = [
-      [['s', 0, 0]],
-      [['s', 0, 0], ['s', 1, 0]],
-      [['s', 0, 0], ['s', 1, 0], ['s', 2, 0]],
-      [['b', 0, 0], ['b', 1, 0], ['b', 2, 0], ['s', 5, 0]],
-      [['b', 0, 0], ['b', 1, 0], ['b', 3, 1], ['b', 4, 1]],
-      [['b', 0, 0], ['s', 1, 0], ['s', 2, 0], ['b', 3, 0]],
+      [['s', 0, 0], ['c', 0, 3]],
+      [['s', 0, 0], ['s', 1, 0], ['c', .5, 3]],
+      [['b', 0, 0], ['b', 1, 0], ['b', 2, 0], ['c', 1, 2], ['s', 5, 0]],
+      [['s', 0, 0], ['s', 1, 0], ['s', 2, 0], ['c', 1, 3]],
+      [['b', 0, 0], ['b', 1, 0], ['b', 3, 1], ['b', 4, 1], ['c', 4, 3]],
+      [['p', 0, 0], ['s', 2, 0], ['s', 3, 0], ['s', 4, 0], ['s', 5, 0], ['c', 3.5, 5]],
+      [['b', 0, 0], ['s', 1, 0], ['s', 2, 0], ['b', 3, 0], ['c', 2, 2]],
       [['s', 0, 0], ['b', 3, 0], ['b', 4, 0], ['s', 4, 1]],
-      [['b', 0, 0], ['b', 1, 1], ['b', 2, 2], ['s', 3, 0], ['s', 4, 0], ['s', 5, 0]],
+      [['s', 0, 0], ['s', 1, 0], ['o', 3, 2], ['s', 3, 0], ['s', 4, 0], ['s', 5, 0], ['s', 6, 0], ['c', 5, 4]],
+      [['b', 0, 0], ['b', 1, 1], ['b', 2, 2], ['s', 3, 0], ['s', 4, 0], ['s', 5, 0], ['c', 2, 4]],
     ];
-    let level = 1, attempt = 0, best = +localStorage.getItem('dash.best') || 0;
-    let dist, y, vy, rot, ground, obs, parts, dead, deadT, won, wonT, seed, introT = 3;
+    const BASS = [55, 0, 55, 0, 65.4, 0, 73.4, 0, 55, 0, 55, 0, 82.4, 0, 73.4, 65.4];
+    const LEAD = [440, 0, 523, 0, 659, 523, 0, 440, 0, 587, 0, 523, 494, 0, 440, 0];
+    const mus = music(132, BASS, LEAD);
+    let level = 1, attempt = 0, best = +localStorage.getItem('dash.best') || 0, stars = 0, totalStars = +localStorage.getItem('dash.stars') || 0;
+    let dist, y, vy, rot, onGround, obs, dead, deadT, won, wonT, seed, introT = 3.5, squash, trail, mile, combo, comboT, bestShown;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // même niveau à chaque essai
     const build = () => {
       seed = 1234 + level * 99; obs = [];
-      let x = 900;
-      while (x < LEN - 200) {
-        const p = PAT[Math.min(PAT.length, 3 + level * 2) * rnd() | 0];
-        for (const [t, dx, lv] of p) obs.push({ t, x: x + dx * S, lv });
+      let x = 1000;
+      while (x < LEN - 300) {
+        const p = PAT[Math.min(PAT.length, 4 + level * 2) * rnd() | 0];
+        for (const [t, dx, lv] of p) obs.push({ t, x: x + dx * S, lv, got: false, used: false });
         x += (Math.max(...p.map(q => q[1])) + 1) * S + (6 + rnd() * 6) * S;
       }
     };
-    const restart = () => { attempt++; dist = 0; y = 0; vy = 0; rot = 0; ground = true; parts = []; dead = false; deadT = 0; won = false; };
+    const restart = () => { attempt++; dist = 0; y = 0; vy = 0; rot = 0; onGround = true; dead = false; deadT = 0; won = false; squash = 0; trail = []; mile = 0; stars = 0; combo = 0; comboT = 0; bestShown = false; obs?.forEach(o => { o.got = false; o.used = false; }); };
     build(); restart();
-    const speed = () => 330 + level * 40;
+    const speed = () => 360 + level * 40;
     const g0 = () => Math.round(H * .7), PX = () => Math.round(W * .25);
+    const hue = () => (level * 47) % 360;
     const die = () => {
-      dead = true; deadT = 0; beep(140, .35, 'sawtooth', .06, 40);
-      for (let i = 0; i < 26; i++) parts.push({ x: PX() + S / 2, y: g0() - y - S / 2, vx: (Math.random() - .5) * 600, vy: (Math.random() - .8) * 600, t: 0, c: [C.a, C.b, C.c][i % 3] });
+      dead = true; deadT = 0; shake = .6; flashA = .5; flashC = C.hit;
+      beep(160, .45, 'sawtooth', .08, 35); noise(.3, .08, 600);
+      burst(PX() + S / 2, g0() - y - S / 2, 46, [C.a, C.b, C.c, C.ink], 620, 1, 9);
       const pc = Math.floor(dist / LEN * 100);
       if (pc > best) { best = pc; localStorage.setItem('dash.best', best); }
     };
-    const jump = () => { if (ground && !dead && !won) { vy = V0; ground = false; beep(520, .07, 'square', .03, 780); } };
+    const jump = (v = V0) => { vy = v; onGround = false; squash = -.25; beep(520, .07, 'square', .035, 860); };
+    let pressed = false; // un nouvel appui, pour les anneaux
     return {
-      key: k => { if (k === ' ' || k === 'arrowup' || k === 'z' || k === 'w') jump(); },
-      tap: jump,
+      key: k => { if (k === ' ' || k === 'arrowup' || k === 'z' || k === 'w') pressed = true; },
+      tap: () => { pressed = true; },
       update(dt) {
-        introT -= dt;
-        for (const p of parts) { p.t += dt; p.vy += 1400 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
-        if (dead) { deadT += dt; if (deadT > .9) restart(); return; }
-        if (won) { wonT += dt; if (wonT > 2.4) { level++; build(); attempt = 0; restart(); } return; }
-        if (keys.has(' ') || keys.has('arrowup') || keys.has('pointer')) jump(); // maintenir = sauter dès qu'on retouche le sol
+        introT -= dt; mus.tick(); fxUpdate(dt);
+        squash += (0 - squash) * Math.min(1, dt * 14); comboT -= dt; if (comboT <= 0) combo = 0;
+        if (dead) { deadT += dt; if (deadT > 1) restart(); pressed = false; return; }
+        if (won) { wonT += dt; if (Math.random() < .5) burst(Math.random() * W, -10, 3, [C.a, C.b, C.gold, C.hit], 200, 2, 8); if (wonT > 3) { level++; build(); attempt = 0; restart(); } return; }
+        const hold = keys.has(' ') || keys.has('arrowup') || keys.has('pointer');
         const prev = y;
         dist += speed() * dt;
         vy -= G * dt; y += vy * dt; // y : hauteur du bas du cube au-dessus du sol
-        ground = false;
+        let ground = false;
         if (y <= 0) { y = 0; vy = 0; ground = true; }
         for (const o of obs) {
-          if (o.x > dist + S || o.x + S < dist) continue;
-          const bot = o.lv * S, top = bot + S;
-          if (o.t === 'b') {
-            if (dist + S > o.x + 3 && dist < o.x + S - 3) {
-              if (prev >= top - 2 && y <= top) { y = top; vy = 0; ground = true; }
-              else if (y < top - 6 && y + S > bot + 4) return die();
-            }
-          } else if (dist + S > o.x + S * .3 && dist < o.x + S * .7 && y < top - S * .45 && y + S > bot) return die();
+          if (o.x > dist + S * 1.5 || o.x + S * 1.5 < dist) continue;
+          const bot = o.lv * S, top = bot + S, over = dist + S > o.x + 3 && dist < o.x + S - 3;
+          if (o.t === 'b' && over) {
+            if (prev >= top - 2 && y <= top) { y = top; vy = 0; ground = true; }
+            else if (y < top - 6 && y + S > bot + 4) return die();
+          } else if (o.t === 's' && dist + S > o.x + S * .3 && dist < o.x + S * .7 && y < top - S * .45 && y + S > bot) return die();
+          else if (o.t === 'p' && over && y < 8 && !o.used) { o.used = true; jump(V0 * 1.32); burst(PX() + S / 2, g0(), 16, [C.gold], 300, .5, 5); beep(330, .2, 'square', .05, 990); }
+          else if (o.t === 'o' && !o.used && Math.abs(dist + S / 2 - (o.x + S / 2)) < S * .9 && Math.abs(y + S / 2 - (bot + S / 2)) < S * 1.1 && pressed) {
+            o.used = true; jump(V0 * 1.05); burst(o.x - dist + PX() + S / 2, g0() - bot - S / 2, 22, [C.gold, C.ink], 380, .6, 6); beep(660, .15, 'square', .05, 1320);
+          } else if (o.t === 'c' && !o.got && Math.abs(dist + S / 2 - (o.x + S / 2)) < S * .8 && Math.abs(y + S / 2 - (bot + S / 2)) < S * .9) {
+            o.got = true; stars++; combo++; comboT = 1.6;
+            const sx = o.x - dist + PX() + S / 2, sy = g0() - bot - S / 2;
+            burst(sx, sy, 18, [C.gold, '#fff'], 300, .6, 5);
+            pop(combo > 1 ? `+${combo}` : '+1', sx, sy - 20, C.gold, 18 + Math.min(combo, 6) * 3);
+            [0, 4, 7].forEach((st, i) => beep(880 * 2 ** ((st + combo) / 12), .09, 'square', .03, 0, i * .05)); // arpège qui monte avec le combo
+          }
         }
-        if (ground) rot = Math.round(rot / (Math.PI / 2)) * (Math.PI / 2);
+        if (ground && !onGround) { squash = .3; burst(PX() + S / 2, g0() - y, 6, [C.soft], 160, .35, 4); }
+        onGround = ground;
+        if (onGround && hold) jump(); // maintenir = sauter dès qu'on retouche le sol
+        pressed = false;
+        if (onGround) rot += (Math.round(rot / (Math.PI / 2)) * (Math.PI / 2) - rot) * Math.min(1, dt * 20);
         else rot += Math.PI * dt / .42;
-        if (dist >= LEN) { won = true; wonT = 0; best = Math.max(best, 100); localStorage.setItem('dash.best', best); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .15, 'square', .04), i * 110)); }
-        if (Math.random() < .5) parts.push({ x: PX(), y: g0() - y - 4, vx: -speed() * .4, vy: -40 * Math.random(), t: .5, c: C.a, small: 1 });
-        parts = parts.filter(p => p.t < 1);
+        trail.unshift({ x: PX(), y: g0() - y - S / 2, r: rot }); trail.length = Math.min(trail.length, 8);
+        const pc = dist / LEN * 100;
+        if (pc >= (mile + 1) * 25 && mile < 3) { mile++; pop(`${mile * 25}%`, W / 2, H * .32, C.a, 46); beep(784, .12, 'square', .04); beep(1047, .2, 'square', .04, 0, .1); }
+        if (!bestShown && best > 5 && pc > best && attempt > 1) { bestShown = true; pop(T.newBest, W / 2, H * .22, C.gold, 26); }
+        if (dist >= LEN) {
+          won = true; wonT = 0; best = Math.max(best, 100); localStorage.setItem('dash.best', best);
+          totalStars += stars; localStorage.setItem('dash.stars', totalStars);
+          burst(W / 2, H / 2, 140, [C.a, C.b, C.gold, C.hit, '#fff'], 900, 2, 10); flashA = .6; flashC = '#fff';
+          [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .22, 'square', .05, 0, i * .1));
+        }
       },
       draw() {
-        const g = g0(), px = PX(), beat = (dist / (S * 8)) % 1;
-        cx.fillStyle = C.bg; cx.fillRect(0, 0, W, H);
-        // décor : grandes cases qui défilent lentement et pulsent sur le rythme
-        cx.strokeStyle = C.c; cx.globalAlpha = .12 + (1 - beat) * .08; cx.lineWidth = 2;
-        const B = 120, off = (dist * .25) % B;
-        for (let x = -off; x < W; x += B) for (let yy = g - B * 4; yy < g; yy += B) cx.strokeRect(x + 6, yy + 6, B - 12, B - 12);
+        const g = g0(), px = PX(), b = mus.beat(), pulse = reduced ? 0 : Math.max(0, 1 - b * 3);
+        cx.save();
+        if (shake && !reduced) cx.translate((Math.random() - .5) * shake * 26, (Math.random() - .5) * shake * 26);
+        // ciel : dégradé qui change de couleur à chaque niveau et respire sur le tempo
+        const sky = cx.createLinearGradient(0, 0, 0, g);
+        const h = hue(), L = LIGHT ? 92 : 9;
+        sky.addColorStop(0, `hsl(${h + (LIGHT ? 330 : 250)} ${LIGHT ? 60 : 70}% ${L + pulse * (LIGHT ? 2 : 5)}%)`);
+        sky.addColorStop(1, `hsl(${h + (LIGHT ? 345 : 280)} ${LIGHT ? 70 : 60}% ${(LIGHT ? 86 : 16) + pulse * (LIGHT ? 3 : 6)}%)`);
+        cx.fillStyle = sky; cx.fillRect(-30, -30, W + 60, g + 30);
+        // décor lointain : grands carrés qui tournent doucement
+        cx.strokeStyle = C.c; cx.lineWidth = 3;
+        for (let i = 0; i < 9; i++) {
+          const s = 90 + (i * 53) % 120, x = ((i * 260 - dist * .12) % (W + 400) + W + 400) % (W + 400) - 200, yy = 80 + (i * 97) % (g - 260);
+          cx.globalAlpha = .1 + pulse * .1; cx.save(); cx.translate(x, yy); cx.rotate(dist * .0004 * (i % 2 ? 1 : -1) + i); cx.strokeRect(-s / 2, -s / 2, s, s); cx.restore();
+        }
+        // décor proche : piliers en silhouette
+        cx.globalAlpha = LIGHT ? .25 : .45; cx.fillStyle = C.bg2;
+        for (let i = 0; i < 12; i++) { const w = 60 + (i * 37) % 70, hh = 80 + (i * 61) % 180, x = ((i * 190 - dist * .45) % (W + 300) + W + 300) % (W + 300) - 150; cx.fillRect(x, g - hh, w, hh); }
         cx.globalAlpha = 1;
-        // sol
+        // sol : dalles qui défilent et ligne lumineuse qui pulse
         const gr = cx.createLinearGradient(0, g, 0, H); gr.addColorStop(0, C.bg2); gr.addColorStop(1, C.bg);
-        cx.fillStyle = gr; cx.fillRect(0, g, W, H - g);
-        cx.fillStyle = C.a; cx.fillRect(0, g, W, 2);
+        cx.fillStyle = gr; cx.fillRect(-30, g, W + 60, H - g + 30);
+        cx.strokeStyle = C.c; cx.globalAlpha = .35; cx.lineWidth = 2;
+        const tile = S * 2, off = dist % tile;
+        for (let x = -off; x < W; x += tile) cx.strokeRect(x + 2, g + 4, tile - 4, tile - 4);
+        cx.globalAlpha = 1;
+        cx.shadowColor = C.a; cx.shadowBlur = 12 + pulse * 18; cx.fillStyle = C.a; cx.fillRect(-30, g, W + 60, 3); cx.shadowBlur = 0;
         // « Essai n », écrit dans le décor comme dans le jeu d'origine
-        text(`${T.attempt} ${attempt}`, W * .55 - dist, g - 200, 34, C.ink);
+        text(`${T.attempt} ${attempt}`, W * .6 - dist, g - 220, 38, C.ink, 'center', 10);
         // obstacles
+        const t = performance.now() / 1000;
         for (const o of obs) {
-          const sx = o.x - dist + px; if (sx < -S || sx > W + S) continue;
+          const sx = o.x - dist + px; if (sx < -S * 2 || sx > W + S * 2) continue;
           const bot = g - o.lv * S;
           if (o.t === 'b') {
             cx.fillStyle = C.bg2; cx.fillRect(sx, bot - S, S, S);
-            cx.strokeStyle = C.b; cx.lineWidth = 2; cx.strokeRect(sx + 1, bot - S + 1, S - 2, S - 2);
-            cx.strokeStyle = C.c; cx.strokeRect(sx + 9, bot - S + 9, S - 18, S - 18);
-          } else {
+            cx.shadowColor = C.b; cx.shadowBlur = 8 + pulse * 10;
+            cx.strokeStyle = C.b; cx.lineWidth = 2.5; cx.strokeRect(sx + 1.5, bot - S + 1.5, S - 3, S - 3);
+            cx.shadowBlur = 0; cx.strokeStyle = C.c; cx.lineWidth = 2; cx.strokeRect(sx + 10, bot - S + 10, S - 20, S - 20);
+          } else if (o.t === 's') {
+            cx.shadowColor = C.hit; cx.shadowBlur = 10 + pulse * 12;
             cx.fillStyle = C.ink; cx.beginPath(); cx.moveTo(sx + 2, bot); cx.lineTo(sx + S / 2, bot - S + 4); cx.lineTo(sx + S - 2, bot); cx.closePath(); cx.fill();
-            cx.strokeStyle = C.hit; cx.lineWidth = 2; cx.stroke();
+            cx.strokeStyle = C.hit; cx.lineWidth = 2.5; cx.stroke(); cx.shadowBlur = 0;
+          } else if (o.t === 'p') {
+            cx.shadowColor = C.gold; cx.shadowBlur = 16; cx.fillStyle = C.gold;
+            cx.beginPath(); cx.ellipse(sx + S / 2, bot - 4, S / 2, 6 + (o.used ? 0 : Math.sin(t * 10) * 2), 0, Math.PI, 0); cx.fill(); cx.shadowBlur = 0;
+          } else if (o.t === 'o') {
+            if (o.used) continue;
+            const r = S * .42 + Math.sin(t * 8) * 3;
+            cx.shadowColor = C.gold; cx.shadowBlur = 18; cx.strokeStyle = C.gold; cx.lineWidth = 4;
+            cx.beginPath(); cx.arc(sx + S / 2, bot - S / 2, r, 0, Math.PI * 2); cx.stroke(); cx.shadowBlur = 0;
+          } else if (o.t === 'c' && !o.got) {
+            const cyy = bot - S / 2 + Math.sin(t * 4 + o.x) * 5;
+            cx.save(); cx.translate(sx + S / 2, cyy); cx.rotate(t * 2); cx.shadowColor = C.gold; cx.shadowBlur = 16; cx.fillStyle = C.gold;
+            cx.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 6 : 14, a = k * Math.PI / 5; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cx.closePath(); cx.fill(); cx.restore(); cx.shadowBlur = 0;
           }
         }
         // ligne d'arrivée
-        const fx = LEN - dist + px; if (fx < W + 10) { cx.fillStyle = C.a; for (let k = 0; k < g; k += 24) cx.fillRect(fx, k, 6, 12); }
-        // traînée et éclats
-        for (const p of parts) { cx.globalAlpha = 1 - p.t; cx.fillStyle = p.c; const s = p.small ? 4 : 8; cx.fillRect(p.x - s / 2, p.y - s / 2, s, s); }
-        cx.globalAlpha = 1;
-        // le cube
-        if (!dead) {
-          cx.save(); cx.translate(px + S / 2, g - y - S / 2); cx.rotate(rot);
+        const fx = LEN - dist + px;
+        if (fx < W + 10) { for (let k = 0; k < g; k += 24) { cx.fillStyle = (k / 24) % 2 ? C.ink : C.a; cx.fillRect(fx, k, 10, 12); } }
+        // le cube, sa traînée et ses ombres
+        if (!dead && !won) {
+          trail.forEach((p, i) => { cx.globalAlpha = (1 - i / trail.length) * .3; cx.save(); cx.translate(p.x + S / 2 - i * 9, p.y); cx.rotate(p.r); cx.fillStyle = C.a; cx.fillRect(-S / 2, -S / 2, S, S); cx.restore(); });
+          cx.globalAlpha = 1;
+          const sqx = 1 + squash * .6, sqy = 1 - squash * .6;
+          cx.save(); cx.translate(px + S / 2, g - y - S / 2 + (S * (1 - sqy)) / 2); cx.rotate(rot); cx.scale(sqx, sqy);
+          cx.shadowColor = C.a; cx.shadowBlur = 20 + pulse * 16;
           const cg = cx.createLinearGradient(-S / 2, -S / 2, S / 2, S / 2); cg.addColorStop(0, C.a); cg.addColorStop(1, C.b);
-          cx.fillStyle = cg; cx.fillRect(-S / 2, -S / 2, S, S);
+          cx.fillStyle = cg; cx.fillRect(-S / 2, -S / 2, S, S); cx.shadowBlur = 0;
           cx.strokeStyle = C.ink; cx.lineWidth = 3; cx.strokeRect(-S / 2 + 1.5, -S / 2 + 1.5, S - 3, S - 3);
-          cx.fillStyle = C.ink; cx.fillRect(-10, -8, 6, 6); cx.fillRect(4, -8, 6, 6); cx.fillRect(-10, 5, 20, 4);
+          cx.fillStyle = C.ink; cx.fillRect(-11, -9, 7, 7); cx.fillRect(4, -9, 7, 7); cx.fillRect(-11, 6, 22, 4);
           cx.restore();
         }
-        // barre de progression en haut
-        const pc = Math.min(100, Math.floor(dist / LEN * 100));
-        cx.fillStyle = C.bg2; cx.fillRect(W / 2 - 150, 24, 300, 10);
-        cx.fillStyle = C.a; cx.fillRect(W / 2 - 150, 24, 300 * pc / 100, 10);
-        text(pc + '%', W / 2 + 166, 34, 14, C.ink, 'left');
-        text(`${T.lvl} ${level} · ${T.best} ${best}%`, 24, 34, 13, C.soft, 'left');
-        if (introT > 0) { cx.globalAlpha = Math.min(1, introT); text(T.help, W / 2, H * .3, 16, C.soft); cx.globalAlpha = 1; }
-        if (won) text(T.done, W / 2, H * .35, 40, C.a);
+        fxDraw();
+        cx.restore();
+        // barre de progression et compteurs
+        // sur écran étroit, la barre passe en haut à gauche et les compteurs dessous
+        const pc = Math.min(100, Math.floor(dist / LEN * 100)), narrow = W < 700;
+        const bw = narrow ? W - 140 : Math.min(360, W * .5), bx = narrow ? 24 : W / 2 - bw / 2, ly = narrow ? 64 : 34;
+        cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(bx, 22, bw, 12);
+        const pg = cx.createLinearGradient(bx, 0, bx + bw, 0); pg.addColorStop(0, C.a); pg.addColorStop(1, C.b);
+        cx.fillStyle = pg; cx.fillRect(bx, 22, bw * pc / 100, 12);
+        if (best) { cx.fillStyle = C.gold; cx.fillRect(bx + bw * best / 100 - 1, 18, 3, 20); }
+        text(pc + '%', bx + bw + 12, 34, 15, C.ink, 'left');
+        text(`${T.lvl} ${level} · ${T.best} ${best}%`, 24, ly, 13, C.soft, 'left');
+        text(`★ ${stars}`, 24, ly + 26, 16, C.gold, 'left', 8);
+        if (combo > 1) text(`x${combo}`, 24, ly + 52, 14 + Math.min(combo, 8) * 2, C.gold, 'left', 12);
+        if (introT > 0) { cx.globalAlpha = Math.min(1, introT); text(T.help, W / 2, H * .22, Math.min(15, W / 48), C.ink); cx.globalAlpha = 1; }
+        if (won) { text(T.done, W / 2, H * .38, 44, C.a, 'center', 24); text(`★ ${stars}`, W / 2, H * .38 + 50, 24, C.gold, 'center', 12); }
       },
     };
   };
@@ -170,8 +301,8 @@ window.arcade = (game, FR, onClose) => {
   /* ================= DOOM ================= */
   const doom = () => {
     const T = FR
-      ? { help: touchOnly ? 'Glisse pour bouger et tourner · touche pour tirer' : 'ZQSD / WASD : bouger · ← → ou souris : tourner · Espace ou clic : tirer', hp: 'Vie', kills: 'Monstres', dead: 'Tu es mort', again: touchOnly ? 'Touche pour recommencer' : 'Entrée ou clic pour recommencer', clear: 'Zone nettoyée', lvl: 'Niveau' }
-      : { help: touchOnly ? 'Drag to move and turn · tap to shoot' : 'WASD / ZQSD: move · ← → or mouse: turn · Space or click: shoot', hp: 'Health', kills: 'Monsters', dead: 'You died', again: touchOnly ? 'Tap to restart' : 'Enter or click to restart', clear: 'Area cleared', lvl: 'Level' };
+      ? { help: touchOnly ? 'Glisse pour bouger et tourner · touche pour tirer' : 'ZQSD / WASD : bouger · ← → ou souris : tourner · Espace ou clic : tirer', hp: 'Vie', kills: 'Monstres', score: 'Score', dead: 'Tu es mort', again: touchOnly ? 'Touche pour recommencer' : 'Entrée ou clic pour recommencer', clear: 'Zone nettoyée !', lvl: 'Niveau', streak: ['', '', 'Doublé !', 'Triplé !', 'Carnage !', 'Inarrêtable !'], heal: '+20 vie' }
+      : { help: touchOnly ? 'Drag to move and turn · tap to shoot' : 'WASD / ZQSD: move · ← → or mouse: turn · Space or click: shoot', hp: 'Health', kills: 'Monsters', score: 'Score', dead: 'You died', again: touchOnly ? 'Tap to restart' : 'Enter or click to restart', clear: 'Area cleared!', lvl: 'Level', streak: ['', '', 'Double kill!', 'Triple kill!', 'Rampage!', 'Unstoppable!'], heal: '+20 health' };
     const MAP = [
       '################',
       '#P....#........#',
@@ -190,132 +321,227 @@ window.arcade = (game, FR, onClose) => {
       '#......#....#..#',
       '################',
     ];
-    const wall = (x, y) => MAP[y | 0]?.[x | 0] !== '.' && MAP[y | 0]?.[x | 0] !== 'P' && MAP[y | 0]?.[x | 0] !== 'E';
-    const RW = 320, RH = 200, off = document.createElement('canvas'); off.width = RW; off.height = RH;
+    const wall = (x, y) => { const ch = MAP[y | 0]?.[x | 0]; return ch !== '.' && ch !== 'P' && ch !== 'E'; };
+    const RW = 320, RH = 200, TX = 16, off = document.createElement('canvas'); off.width = RW; off.height = RH;
     const oc = off.getContext('2d'), zbuf = new Float32Array(RW);
-    // monstre en pixels : 1 corps, 2 yeux, 3 bouche
-    const MON = ['..1111..', '.111111.', '11211211', '11111111', '11333311', '11111111', '.11..11.', '.1....1.'];
-    let p, foes, level = 1, kills, flash, hurt, fireT, bob, introT = 4, over;
-    const reset = () => {
-      foes = []; kills = 0; flash = 0; hurt = 0; fireT = 0; bob = 0; over = false;
+    // texture de briques 16 x 16 : 1 = joint, 0 = brique, avec un peu de grain
+    const BRICK = Array.from({ length: TX * TX }, (_, i) => {
+      const x = i % TX, y = i / TX | 0, row = y >> 2;
+      return (y % 4 === 3 || (x + (row % 2) * 8) % 16 === 15) ? .55 : .9 + ((x * 7 + y * 13) % 5) * .03;
+    });
+    // monstres en pixels : 1 corps, 2 yeux, 3 bouche, 4 cornes
+    const MON = [['4......4', '.111111.', '11211211', '11111111', '11333311', '11111111', '.11..11.', '.1....1.'],
+      ['..1111..', '.111111.', '12222221', '12.22.21', '11111111', '.133331.', '..1..1..', '.11..11.']];
+    const GUN = ['....11....', '...1221...', '...1221...', '...1221...', '..133331..', '.13333331.', '1333333331', '1334444331', '1333333331', '.11111111.'];
+    const BASS = [41.2, 0, 41.2, 41.2, 0, 41.2, 49, 0, 41.2, 0, 41.2, 41.2, 0, 55, 49, 46.2];
+    const mus = music(150, BASS, null);
+    let p, foes, shots, items, level = 1, kills, score = 0, best = +localStorage.getItem('doom.best') || 0, fireT, bob, introT = 4, over, hitT, streak, streakT, recoil, muzzle;
+    const reset = keepScore => {
+      foes = []; shots = []; items = []; kills = 0; fireT = 0; bob = 0; over = false; hitT = 0; streak = 0; streakT = 0; recoil = 0; muzzle = 0;
+      if (!keepScore) score = 0;
       MAP.forEach((r, y) => [...r].forEach((ch, x) => {
-        if (ch === 'P') p = { x: x + .5, y: y + .5, a: 0, hp: 100 };
-        if (ch === 'E') foes.push({ x: x + .5, y: y + .5, hp: 2 + level, cool: 1, hit: 0, alive: true, ph: Math.random() * 6 });
+        if (ch === 'P') p = { x: x + .5, y: y + .5, a: 0, hp: p?.hp && keepScore ? p.hp : 100 };
+        if (ch === 'E') { const kind = (x + y + level) % 3 === 0 ? 1 : 0; foes.push({ x: x + .5, y: y + .5, hp: (kind ? 2 : 3) + level, kind, cool: 1 + Math.random(), hit: 0, alive: true, ph: Math.random() * 6, sx: -1, sy: 0, ss: 0 }); }
       }));
     };
     reset();
     const see = (x0, y0, x1, y1) => { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d * 8); for (let i = 1; i < n; i++) if (wall(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; };
     const move = (dx, dy) => { if (!wall(p.x + dx + Math.sign(dx) * .2, p.y)) p.x += dx; if (!wall(p.x, p.y + dy + Math.sign(dy) * .2)) p.y += dy; };
+    const restart = () => { level = 1; p = null; reset(); };
     const shoot = () => {
-      if (over) { level = 1; reset(); return; }
+      if (over) { restart(); return; }
       if (fireT > 0) return;
-      fireT = .32; flash = .08; beep(180, .12, 'sawtooth', .06, 60);
+      fireT = .28; muzzle = .07; recoil = 1; shake = Math.max(shake, .12);
+      beep(220, .14, 'sawtooth', .07, 50); noise(.12, .09, 900);
       // la cible : le monstre le plus proche dans l'axe, s'il n'y a pas de mur devant
       let best = null;
       for (const f of foes) {
         if (!f.alive) continue;
         const dx = f.x - p.x, dy = f.y - p.y, d = Math.hypot(dx, dy);
         let da = Math.atan2(dy, dx) - p.a; da = Math.atan2(Math.sin(da), Math.cos(da));
-        if (Math.abs(da) < Math.atan(.35 / d) && see(p.x, p.y, f.x, f.y) && (!best || d < best.d)) best = { f, d };
+        if (Math.abs(da) < Math.atan(.38 / d) && see(p.x, p.y, f.x, f.y) && (!best || d < best.d)) best = { f, d };
       }
-      if (best) {
-        const f = best.f; f.hp--; f.hit = .15; beep(90, .1, 'square', .05);
-        if (f.hp <= 0) { f.alive = false; kills++; beep(300, .25, 'square', .05, 60); }
-      }
+      if (!best) return;
+      const f = best.f; f.hp--; f.hit = .12; hitT = .15; beep(110, .08, 'square', .06);
+      if (f.ss) burst(f.sx, f.sy, 8, [C.hit, '#fff'], 260, .4, 6);
+      if (f.hp > 0) return;
+      f.alive = false; kills++; streak++; streakT = 1.6;
+      const pts = 100 * streak;
+      score += pts;
+      if (f.ss) { burst(f.sx, f.sy, 40, [C.hit, C.b, C.ink, '#fff'], 560, .9, 9); pop(`+${pts}`, f.sx, f.sy - f.ss * .4, C.gold, 20 + streak * 3); }
+      if (T.streak[Math.min(streak, 5)]) pop(T.streak[Math.min(streak, 5)], W / 2, H * .3, C.hit, 34);
+      [0, 5, 9].forEach((s, i) => beep(330 * 2 ** ((s + streak * 2) / 12), .1, 'square', .04, 0, i * .05));
+      if (Math.random() < .35) items.push({ x: f.x, y: f.y, t: 0 }); // trousse de soin
     };
     // souris : on garde le pointeur pour tourner, comme dans un vrai jeu de tir
     let drag = null;
-    const onMouse = e => { if (document.pointerLockElement === cv) p.a += e.movementX * .0035; };
+    const onMouse = e => { if (document.pointerLockElement === cv) p.a += e.movementX * .0032; };
     addEventListener('mousemove', onMouse);
+    // projection d'un point du monde sur l'écran (pour les monstres, tirs et trousses)
+    const project = (wx, wy, dx, dy, plx, ply) => {
+      const inv = 1 / (plx * dy - dx * ply), ex = wx - p.x, ey = wy - p.y;
+      const tx = inv * (dy * ex - dx * ey), ty = inv * (-ply * ex + plx * ey);
+      return { ty, sx: (RW / 2) * (1 + tx / ty) };
+    };
     return {
-      key: k => { if (k === ' ') shoot(); if (k === 'enter' && over) { level = 1; reset(); } },
+      key: k => { if (k === ' ') shoot(); if (k === 'enter' && over) restart(); },
       tap: e => {
         if (e.pointerType === 'mouse') { if (document.pointerLockElement !== cv && !over) cv.requestPointerLock?.(); shoot(); return; }
-        drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+        drag = { x: e.clientX, y: e.clientY, moved: false };
       },
       tmove: e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true; drag.dx = dx; drag.dy = dy; },
       tup: () => { if (drag && !drag.moved) shoot(); drag = null; },
       cleanup: () => { removeEventListener('mousemove', onMouse); if (document.pointerLockElement === cv) document.exitPointerLock(); },
       update(dt) {
-        introT -= dt; fireT -= dt; flash -= dt; hurt -= dt;
+        introT -= dt; fireT -= dt; muzzle -= dt; hitT -= dt; streakT -= dt; recoil = Math.max(0, recoil - dt * 6);
+        if (streakT <= 0) streak = 0;
+        mus.tick(); fxUpdate(dt);
         if (over) return;
         const f = (keys.has('z') || keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
         const st = (keys.has('d') ? 1 : 0) - (keys.has('q') || keys.has('a') ? 1 : 0);
         p.a += ((keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0)) * 2.6 * dt;
-        let fw = f, sd = st;
+        let fw = f;
         if (drag?.moved) { p.a += Math.max(-1, Math.min(1, (drag.dx || 0) / 80)) * 2.4 * dt; fw += Math.max(-1, Math.min(1, -(drag.dy || 0) / 60)); }
-        const sp = 2.8 * dt, ca = Math.cos(p.a), sa = Math.sin(p.a);
-        move((ca * fw - sa * sd) * sp, (sa * fw + ca * sd) * sp);
-        if (fw || sd) bob += dt * 10;
+        const sp = 3 * dt, ca = Math.cos(p.a), sa = Math.sin(p.a);
+        move((ca * fw - sa * st) * sp, (sa * fw + ca * st) * sp);
+        if (fw || st) bob += dt * 11;
         if (keys.has(' ') || keys.has('pointer')) shoot();
+        const hurt = n => { p.hp -= n; flashA = .45; flashC = C.hit; shake = Math.max(shake, .35); beep(70, .25, 'sawtooth', .09); if (p.hp <= 0) { p.hp = 0; over = true; document.exitPointerLock?.(); best = Math.max(best, score); localStorage.setItem('doom.best', best); } };
         for (const e of foes) {
           if (!e.alive) continue;
-          e.hit -= dt; e.cool -= dt; e.ph += dt * 4;
+          e.hit -= dt; e.cool -= dt; e.ph += dt * 5;
           const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
-          if (d < 9 && see(e.x, e.y, p.x, p.y)) {
-            if (d > .8) { const v = (1.1 + level * .15) * dt; const nx = e.x + dx / d * v, ny = e.y + dy / d * v; if (!wall(nx, e.y)) e.x = nx; if (!wall(e.x, ny)) e.y = ny; }
-            else if (e.cool <= 0) { e.cool = .9; p.hp -= 8 + level * 2; hurt = .25; beep(70, .2, 'sawtooth', .07); if (p.hp <= 0) { p.hp = 0; over = true; document.exitPointerLock?.(); } }
+          if (d < 10 && see(e.x, e.y, p.x, p.y)) {
+            const keep = e.kind ? 3 : .8; // les violets gardent leurs distances et tirent
+            if (d > keep) { const v = (1.15 + level * .15) * dt; const nx = e.x + dx / d * v, ny = e.y + dy / d * v; if (!wall(nx, e.y)) e.x = nx; if (!wall(e.x, ny)) e.y = ny; }
+            if (e.kind && e.cool <= 0) { e.cool = 1.8 - Math.min(.8, level * .1); shots.push({ x: e.x, y: e.y, vx: dx / d * 4, vy: dy / d * 4 }); beep(500, .15, 'square', .025, 200); }
+            else if (!e.kind && d <= .9 && e.cool <= 0) { e.cool = .9; hurt(8 + level * 2); }
           }
         }
-        if (foes.every(e => !e.alive)) { level++; introT = 2.2; const hp = p.hp; reset(); p.hp = Math.min(100, hp + 30); }
+        for (const s of shots) {
+          s.x += s.vx * dt; s.y += s.vy * dt;
+          if (wall(s.x, s.y)) s.dead = true;
+          else if (Math.hypot(s.x - p.x, s.y - p.y) < .35) { s.dead = true; hurt(10 + level * 2); }
+        }
+        shots = shots.filter(s => !s.dead);
+        for (const it of items) { it.t += dt; if (!it.got && Math.hypot(it.x - p.x, it.y - p.y) < .5 && p.hp < 100) { it.got = true; p.hp = Math.min(100, p.hp + 20); pop(T.heal, W / 2, H * .62, C.green, 22); beep(660, .1, 'triangle', .06, 990); flashA = .25; flashC = C.green; } }
+        items = items.filter(it => !it.got);
+        if (foes.every(e => !e.alive)) {
+          level++; introT = 0; score += 500;
+          pop(T.clear, W / 2, H * .4, C.a, 40); burst(W / 2, H / 2, 90, [C.a, C.b, C.gold, '#fff'], 800, 1.5, 9);
+          [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, 'square', .05, 0, i * .1));
+          reset(true); p.hp = Math.min(100, p.hp + 30);
+        }
       },
       draw() {
-        // plafond et sol
-        const cg = oc.createLinearGradient(0, 0, 0, RH); cg.addColorStop(0, C.bg); cg.addColorStop(.5, C.bg2); cg.addColorStop(1, C.bg);
+        const [fr, fg, fb] = C.fog, dx = Math.cos(p.a), dy = Math.sin(p.a), plx = -dy * .66, ply = dx * .66;
+        const light = 1 + Math.max(0, muzzle) * 6; // le tir éclaire les murs
+        // plafond et sol, avec un brouillard vers l'horizon
+        const cg = oc.createLinearGradient(0, 0, 0, RH);
+        cg.addColorStop(0, LIGHT ? '#f3dfe4' : '#0d0b26'); cg.addColorStop(.5, `rgb(${fr},${fg},${fb})`); cg.addColorStop(1, LIGHT ? '#ead2d8' : '#1a1440');
         oc.fillStyle = cg; oc.fillRect(0, 0, RW, RH);
-        const dx = Math.cos(p.a), dy = Math.sin(p.a), plx = -dy * .66, ply = dx * .66;
+        // lignes du sol qui défilent quand on avance
+        oc.fillStyle = LIGHT ? 'rgba(217,106,151,.18)' : 'rgba(110,90,255,.18)';
+        for (let r = 1; r < 12; r++) { const yy = RH / 2 + RH / 2 / (r * .55 + ((p.x + p.y) * 2 % 1)) ; if (yy < RH) oc.fillRect(0, yy | 0, RW, 1); }
         for (let col = 0; col < RW; col++) {
           const cam = 2 * col / RW - 1, rx = dx + plx * cam, ry = dy + ply * cam;
           let mx = p.x | 0, my = p.y | 0;
-          const ddx = Math.abs(1 / rx), ddy = Math.abs(1 / ry);
-          const sx = rx < 0 ? -1 : 1, sy = ry < 0 ? -1 : 1;
+          const ddx = Math.abs(1 / rx), ddy = Math.abs(1 / ry), sx = rx < 0 ? -1 : 1, sy = ry < 0 ? -1 : 1;
           let sdx = (rx < 0 ? p.x - mx : mx + 1 - p.x) * ddx, sdy = (ry < 0 ? p.y - my : my + 1 - p.y) * ddy, side = 0;
           for (let n = 0; n < 64; n++) { if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; } if (wall(mx, my)) break; }
-          const pd = side ? sdy - ddy : sdx - ddx; zbuf[col] = pd;
+          const pd = Math.max(.05, side ? sdy - ddy : sdx - ddx); zbuf[col] = pd;
           const h = RH / pd, top = (RH - h) / 2;
           let wx = side ? p.x + pd * rx : p.y + pd * ry; wx -= Math.floor(wx);
-          const k = Math.max(.12, 1 - pd / 9) * (side ? .7 : 1) * ((wx * 8 | 0) % 4 === 0 ? .78 : 1); // briques : une ligne sombre de temps en temps
-          const [r, g, b] = C.wall;
-          oc.fillStyle = LIGHT ? `rgb(${255 - (255 - r) * k},${255 - (255 - g) * k},${255 - (255 - b) * k})` : `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`;
-          oc.fillRect(col, top, 1, h);
+          const tx = wx * TX | 0, fog = Math.min(1, pd / 10), shade = (side ? .72 : 1) * light;
+          const [r, g, b] = C.wall, step = h / TX;
+          for (let ty = 0; ty < TX; ty++) {
+            const k = Math.min(1.4, BRICK[ty * TX + tx] * shade);
+            const R = r * k * (1 - fog) + fr * fog, G = g * k * (1 - fog) + fg * fog, B = b * k * (1 - fog) + fb * fog;
+            oc.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`;
+            oc.fillRect(col, top + ty * step, 1, step + 1);
+          }
         }
-        // monstres, du plus loin au plus proche, cachés par les murs
-        const inv = 1 / (plx * dy - dx * ply);
-        foes.filter(e => e.alive).map(e => ({ e, d: (e.x - p.x) ** 2 + (e.y - p.y) ** 2 })).sort((a, b) => b.d - a.d).forEach(({ e }) => {
-          const ex = e.x - p.x, ey = e.y - p.y, tx = inv * (dy * ex - dx * ey), ty = inv * (-ply * ex + plx * ey);
-          if (ty <= .1) return;
-          const sxc = (RW / 2) * (1 + tx / ty), size = Math.abs(RH / ty) * .7, x0 = sxc - size / 2, y0 = RH / 2 - size / 2 + size * .2 + Math.sin(e.ph) * size * .04, px = size / 8;
-          for (let c = 0; c < 8; c++) {
-            const cx0 = Math.floor(x0 + c * px), cx1 = Math.ceil(x0 + (c + 1) * px);
-            for (let col = Math.max(0, cx0); col < Math.min(RW, cx1); col++) {
-              if (ty >= zbuf[col]) continue;
-              for (let r = 0; r < 8; r++) {
-                const ch = MON[r][c]; if (ch === '.') continue;
-                oc.fillStyle = e.hit > 0 ? '#fff' : ch === '2' ? C.ink : ch === '3' ? C.bg : C.hit;
-                oc.fillRect(col, Math.floor(y0 + r * px), 1, Math.ceil(px));
+        // objets du monde, du plus loin au plus proche, cachés par les murs
+        const things = [
+          ...foes.filter(e => e.alive).map(e => ({ e, kind: 'foe', x: e.x, y: e.y })),
+          ...shots.map(s => ({ kind: 'shot', x: s.x, y: s.y })),
+          ...items.map(it => ({ it, kind: 'item', x: it.x, y: it.y })),
+        ].map(o => ({ ...o, d: (o.x - p.x) ** 2 + (o.y - p.y) ** 2 })).sort((a, b) => b.d - a.d);
+        const sc = Math.max(W / RW, H / RH), ox = (W - RW * sc) / 2, oy = (H - RH * sc) / 2;
+        for (const o of things) {
+          const { ty, sx: sxc } = project(o.x, o.y, dx, dy, plx, ply);
+          if (ty <= .15) { if (o.e) o.e.ss = 0; continue; }
+          const fog = Math.min(.85, Math.sqrt(o.d) / 11);
+          if (o.kind === 'foe') {
+            const e = o.e, size = Math.abs(RH / ty) * .72, x0 = sxc - size / 2, y0 = RH / 2 - size / 2 + size * .18 + Math.sin(e.ph) * size * .05, px = size / 8, spr = MON[e.kind];
+            e.sx = ox + sxc * sc; e.sy = oy + (RH / 2 + size * .2) * sc; e.ss = size * sc;
+            for (let c = 0; c < 8; c++) {
+              const c0 = Math.floor(x0 + c * px), c1 = Math.ceil(x0 + (c + 1) * px);
+              for (let col = Math.max(0, c0); col < Math.min(RW, c1); col++) {
+                if (ty >= zbuf[col]) continue;
+                for (let r = 0; r < 8; r++) {
+                  const ch = spr[r][c]; if (ch === '.') continue;
+                  oc.globalAlpha = 1 - fog * .6;
+                  oc.fillStyle = e.hit > 0 ? '#fff' : ch === '2' ? (e.kind ? C.gold : C.ink) : ch === '3' ? C.bg : ch === '4' ? C.gold : e.kind ? C.b : C.hit;
+                  oc.fillRect(col, Math.floor(y0 + r * px), 1, Math.ceil(px));
+                }
               }
             }
+            oc.globalAlpha = 1;
+          } else {
+            const size = Math.abs(RH / ty) * (o.kind === 'shot' ? .18 : .26), cxp = sxc, cyp = RH / 2 + (o.kind === 'item' ? RH / ty * .3 : 0);
+            const col = Math.round(cxp); if (col < 0 || col >= RW || ty >= zbuf[col]) continue;
+            if (o.kind === 'shot') { oc.fillStyle = C.gold; oc.beginPath(); oc.arc(cxp, cyp, size / 2, 0, Math.PI * 2); oc.fill(); oc.fillStyle = '#fff'; oc.beginPath(); oc.arc(cxp, cyp, size / 4, 0, Math.PI * 2); oc.fill(); }
+            else { const s = size, bob2 = Math.sin(o.it.t * 4) * s * .15; oc.fillStyle = C.green; oc.fillRect(cxp - s / 2, cyp - s / 2 + bob2, s, s); oc.fillStyle = '#fff'; oc.fillRect(cxp - s / 8, cyp - s * .35 + bob2, s / 4, s * .7); oc.fillRect(cxp - s * .35, cyp - s / 8 + bob2, s * .7, s / 4); }
           }
-        });
+        }
+        cx.save();
+        if (shake && !reduced) cx.translate((Math.random() - .5) * shake * 30, (Math.random() - .5) * shake * 30);
         cx.imageSmoothingEnabled = false;
-        const sc = Math.max(W / RW, H / RH);
-        cx.drawImage(off, (W - RW * sc) / 2, (H - RH * sc) / 2, RW * sc, RH * sc);
-        // arme : un canon en pixels qui balance quand on marche et recule au tir
-        const u = Math.max(6, Math.round(Math.min(W, H) / 90)), gx = W / 2 + Math.sin(bob) * u * 2, gy = H - u * 14 + Math.abs(Math.cos(bob)) * u + (fireT > .2 ? u * 2 : 0);
-        if (flash > 0) { cx.fillStyle = C.a; cx.fillRect(gx - u * 3, gy - u * 4, u * 6, u * 4); }
-        cx.fillStyle = C.ink; cx.fillRect(gx - u * 2, gy, u * 4, u * 10);
-        cx.fillStyle = C.b; cx.fillRect(gx - u * 4, gy + u * 5, u * 8, u * 9);
-        cx.fillStyle = C.c; cx.fillRect(gx - u, gy + u, u * 2, u * 3);
-        // viseur
-        cx.fillStyle = C.a; cx.fillRect(W / 2 - 1, H / 2 - 8, 2, 16); cx.fillRect(W / 2 - 8, H / 2 - 1, 16, 2);
-        if (hurt > 0) { cx.fillStyle = C.hit; cx.globalAlpha = hurt * 1.6; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
+        cx.drawImage(off, ox, oy, RW * sc, RH * sc);
+        // arme en pixels : balance en marchant, recule et crache une flamme au tir
+        const u = Math.max(6, Math.round(Math.min(W, H) / 70)), gw = GUN[0].length * u;
+        const gx = W / 2 - gw / 2 + Math.sin(bob) * u * 1.6, gy = H - 50 - GUN.length * u + u * 2 + Math.abs(Math.cos(bob)) * u + recoil * u * 2.4;
+        if (muzzle > 0) {
+          const rg = cx.createRadialGradient(W / 2, gy, 0, W / 2, gy, u * 10); rg.addColorStop(0, '#fff'); rg.addColorStop(.3, C.gold); rg.addColorStop(1, 'rgba(0,0,0,0)');
+          cx.fillStyle = rg; cx.fillRect(W / 2 - u * 10, gy - u * 10, u * 20, u * 20);
+        }
+        GUN.forEach((row, r) => [...row].forEach((ch, c) => {
+          if (ch === '.') return;
+          cx.fillStyle = ch === '1' ? C.ink : ch === '2' ? C.a : ch === '3' ? C.b : C.c;
+          cx.fillRect(gx + c * u, gy + r * u, u, u);
+        }));
+        fxDraw();
+        cx.restore();
+        // viseur qui grossit et rougit quand on touche
+        const ch = hitT > 0 ? 14 : 9; cx.fillStyle = hitT > 0 ? C.hit : C.a;
+        cx.fillRect(W / 2 - 1, H / 2 - ch, 2, ch * .6); cx.fillRect(W / 2 - 1, H / 2 + ch * .4, 2, ch * .6);
+        cx.fillRect(W / 2 - ch, H / 2 - 1, ch * .6, 2); cx.fillRect(W / 2 + ch * .4, H / 2 - 1, ch * .6, 2);
+        // mini-carte
+        const ms = Math.max(4, Math.min(7, W / 180)), mx0 = 16, my0 = 60;
+        cx.globalAlpha = .75;
+        MAP.forEach((r, y) => [...r].forEach((c, x) => { if (wall(x, y)) { cx.fillStyle = C.c; cx.fillRect(mx0 + x * ms, my0 + y * ms, ms, ms); } }));
+        foes.forEach(e => { if (e.alive) { cx.fillStyle = e.kind ? C.b : C.hit; cx.fillRect(mx0 + e.x * ms - 2, my0 + e.y * ms - 2, 4, 4); } });
+        cx.fillStyle = C.a; cx.beginPath(); cx.arc(mx0 + p.x * ms, my0 + p.y * ms, 3, 0, Math.PI * 2); cx.fill();
+        cx.strokeStyle = C.a; cx.beginPath(); cx.moveTo(mx0 + p.x * ms, my0 + p.y * ms); cx.lineTo(mx0 + (p.x + dx * 1.2) * ms, my0 + (p.y + dy * 1.2) * ms); cx.stroke();
+        cx.globalAlpha = 1;
         // barre du bas, façon statut des vieux jeux de tir
-        cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(0, H - 46, W, 46);
-        text(`${T.hp} ${p.hp}%`, 24, H - 17, 16, p.hp > 30 ? C.a : C.hit, 'left');
-        text(`${T.kills} ${kills}/${foes.length}`, W - 24, H - 17, 16, C.ink, 'right');
-        text(`${T.lvl} ${level}`, W / 2, 34, 14, C.soft);
-        if (introT > 0) { cx.globalAlpha = Math.min(1, introT); text(T.help, W / 2, H * .25, 14, C.ink); cx.globalAlpha = 1; }
-        if (over) { cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(0, 0, W, H); text(T.dead, W / 2, H / 2 - 10, 44, C.hit); text(T.again, W / 2, H / 2 + 30, 14, '#fff'); }
+        cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, H - 50, W, 50);
+        const hw = Math.min(220, W * .3);
+        cx.fillStyle = 'rgba(255,255,255,.12)'; cx.fillRect(24, H - 32, hw, 12);
+        cx.fillStyle = p.hp > 30 ? C.green : C.hit; cx.fillRect(24, H - 32, hw * p.hp / 100, 12);
+        text(`${p.hp}`, 32 + hw, H - 21, 16, '#fff', 'left');
+        text(`${T.score} ${score}`, W / 2, H - 19, 18, C.gold, 'center', 10);
+        text(`${T.kills} ${kills}/${foes.length}`, W - 24, H - 19, 15, '#fff', 'right');
+        text(`${T.lvl} ${level}`, 16, 40, 14, C.soft, 'left');
+        if (streak > 1) text(`x${streak}`, W / 2, H / 2 + 60, 18 + streak * 3, C.hit, 'center', 14);
+        if (introT > 0) { cx.globalAlpha = Math.min(1, introT); text(T.help, W / 2, H * .22, Math.min(14, W / 52), LIGHT ? C.ink : '#fff', 'center', LIGHT ? 0 : 8); cx.globalAlpha = 1; }
+        if (over) {
+          cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(0, 0, W, H);
+          text(T.dead, W / 2, H / 2 - 20, 48, C.hit, 'center', 24);
+          text(`${T.score} ${score} · Record ${best}`, W / 2, H / 2 + 22, 16, C.gold);
+          text(T.again, W / 2, H / 2 + 56, 14, '#fff');
+        }
       },
     };
   };
@@ -328,25 +554,26 @@ window.arcade = (game, FR, onClose) => {
     if (e.type === 'keydown') {
       if (k === 'escape') { if (document.pointerLockElement) return; close(); return; }
       if (k === 'p') paused = !paused;
+      if (k === 'm') { muted = !muted; localStorage.setItem('arcade.muted', muted ? '1' : '0'); if (master) master.gain.value = muted ? 0 : 1; }
       if (!keys.has(k)) g.key?.(k);
       keys.add(k);
     } else keys.delete(k);
     if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
   };
-  const down = e => { if (e.target === btnX || btnX.contains(e.target)) return; e.preventDefault(); if (game === 'dash' || e.pointerType === 'mouse') keys.add('pointer'); g.tap?.(e); };
+  const down = e => { if (e.target === btnX || btnX.contains(e.target)) return; e.preventDefault(); audio(); if (game === 'dash' || e.pointerType === 'mouse') keys.add('pointer'); g.tap?.(e); };
   const up = () => { keys.delete('pointer'); g.tup?.(); };
   const onBlur = () => { keys.clear(); paused = true; };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey); addEventListener('resize', resize); addEventListener('blur', onBlur);
   box.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   box.addEventListener('pointermove', e => g.tmove?.(e));
-  if (game === 'dash') keys.delete('pointer'); // le clic sur le point qui a lancé le jeu ne doit pas faire sauter
 
   let raf = 0, last = performance.now();
   const loop = now => {
     const dt = Math.min(.033, (now - last) / 1000); last = now;
     if (!paused) g.update(dt);
     g.draw();
-    if (paused) { cx.fillStyle = 'rgba(0,0,0,.4)'; cx.fillRect(0, 0, W, H); text('PAUSE', W / 2, H / 2, 40, C.ink); }
+    if (!touchOnly) text(FR ? (muted ? 'M : son coupé' : 'M : son') : (muted ? 'M: sound off' : 'M: sound'), W - 80, H - 14 - (game === 'doom' ? 50 : 0), 11, C.soft);
+    if (paused) { cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, 0, W, H); text('PAUSE', W / 2, H / 2, 44, '#fff', 'center', 16); }
     raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);
@@ -355,6 +582,7 @@ window.arcade = (game, FR, onClose) => {
     cancelAnimationFrame(raf); g.cleanup?.();
     removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', resize); removeEventListener('blur', onBlur);
     removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    ac?.close?.();
     box.classList.remove('on'); document.body.classList.remove('locked');
     setTimeout(() => box.remove(), 400);
     back?.focus?.({ preventScroll: true }); onClose?.();

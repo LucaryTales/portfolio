@@ -214,7 +214,11 @@
     const s = document.createElement('script'); s.src = 'js/arcade.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
   };
   const dot = $('.hero h1 em');
-  if (dot) { dot.classList.add('dash-dot'); dot.addEventListener('click', () => playArcade('dash')); }
+  if (dot) {
+    dot.classList.add('dash-dot'); dot.addEventListener('click', () => playArcade('dash'));
+    // un saut par survol, joué jusqu'au bout (en CSS :hover, le cube sortait du curseur et l'animation repartait en boucle)
+    dot.addEventListener('pointerenter', () => dot.classList.add('hop')); dot.addEventListener('animationend', () => dot.classList.remove('hop'));
+  }
   let hintI = 0;
   const answer = raw => {
     let q = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -511,7 +515,7 @@
     bigRaf = 0; let busy = false;
     L.forEach((l, k) => {
       let ty = 0, tr = 0;
-      if (!still && (enterT === null || t - enterT < k * 24)) ty = 90;
+      if (!still && (enterT === null || t - enterT < k * 24)) { ty = 90; if (enterT !== null) busy = true; } // lettre pas encore partie : la boucle doit continuer
       else if (mx !== null && !still) {
         const dx = mx - l.x, near = Math.abs(my - l.line) < l.h * .55, w = near ? Math.exp(-(dx * dx) / 9000) : 0;
         ty = -26 * w; tr = Math.max(-8, Math.min(8, -dx / 14)) * w;
