@@ -140,7 +140,9 @@ button { font: inherit; color: inherit; }
 /* ---------- Titres de section ---------- */
 section { padding: 120px 0 40px; }
 .sh { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 20px; padding-bottom: 18px; border-bottom: var(--bw) solid transparent; border-color: var(--line); }
-.sh h2 { font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(46px, 6vw, 96px); line-height: .85; }
+.sh h2 { position: relative; font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(46px, 6vw, 96px); line-height: .85; }
+.sh h2[data-scr] { -webkit-text-fill-color: transparent; }
+.sh h2[data-scr]::after { content: attr(data-scr); content: attr(data-scr) / ""; position: absolute; inset: 0; -webkit-text-fill-color: currentColor; }
 .sh p { justify-self: end; width: min(420px, 100%); color: var(--soft); }
 .sh .mono { display: block; margin-bottom: 14px; color: var(--mute); }
 

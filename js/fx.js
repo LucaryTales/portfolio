@@ -376,14 +376,14 @@
     const rnd = () => GLYPHS[Math.random() * GLYPHS.length | 0];
     const heads = [...document.querySelectorAll('.sh h2')];
     heads.forEach(h => {
-      h._txt = h.textContent; h.setAttribute('aria-label', h._txt);
-      h.textContent = [...h._txt].map(c => c === ' ' ? c : rnd()).join('');
+      // le vrai texte reste dans le titre (Ctrl+F, traduction, Google) ; le brouillage n'est qu'un ::after CSS
+      h.dataset.scr = [...h.textContent].map(c => c === ' ' ? c : rnd()).join('');
     });
     const decode = h => {
-      const txt = h._txt, t0 = performance.now();
+      const txt = h.textContent, t0 = performance.now();
       let swap = 0;
       const step = now => {
-        if (h.dataset.lettered) { h.removeAttribute('aria-label'); return; } // mode pioche : le titre est déjà en lettres
+        if (!h.dataset.scr) return; // mode pioche : le titre est déjà en lettres
         if (now - swap < 60) { requestAnimationFrame(step); return; }
         swap = now;
         const t = now - t0;
@@ -393,8 +393,8 @@
           if (c === ' ' || t > 300 + i * 110) out += c;
           else { out += rnd(); done = false; }
         }
-        h.textContent = out;
-        if (done) h.removeAttribute('aria-label'); else requestAnimationFrame(step);
+        h.dataset.scr = out;
+        if (done) delete h.dataset.scr; else requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     };
@@ -597,7 +597,7 @@
       if (c.nodeType === 3) { const frag = document.createDocumentFragment(); [...c.textContent].forEach(ch => { if (ch.trim()) { const sp = document.createElement('span'); sp.className = 'mc-l'; sp.textContent = ch; frag.append(sp); } else frag.append(ch); }); c.replaceWith(frag); }
       else if (c.nodeType === 1) walk(c);
     });
-    if (h._txt) h.textContent = h._txt; // titre encore en train de se décoder : on pose le vrai texte
+    delete h.dataset.scr; // titre encore brouillé : on montre le vrai texte
     walk(h);
   });
   const DURATION = 30000;
