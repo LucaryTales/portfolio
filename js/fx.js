@@ -554,7 +554,7 @@
         else { cv.remove(); logo.classList.remove('broken', 'knock'); logo.style.removeProperty('--crack'); broken = false; }
       };
       requestAnimationFrame(frame);
-      window.secret?.('logo', FR ? 'Tu as cassé mon logo. Il va revenir.' : 'You broke my logo. It’ll come back.');
+      window.secret?.('logo', FR ? 'Tu as cassé mon logo ! Pas de panique, il respawn.' : 'You broke my logo! Don’t panic, it’ll respawn.');
     });
   }
 
@@ -661,7 +661,7 @@
 
   let mining = false;
   function pickaxe() {
-    window.secret?.('minecraft', FR ? 'Pioche en main. Reste appuyé sur un truc pour le casser.' : 'Pickaxe in hand. Hold down on something to break it.');
+    window.secret?.('minecraft', FR ? 'Pioche en main ! Reste appuyé sur un truc pour le casser.' : 'Pickaxe in hand! Hold down on something to break it.');
     if (mining) return;
     mining = true; letterize();
     const root = document.documentElement; root.classList.add('mining');
@@ -845,7 +845,7 @@
   const feed = k => {
     kpos = k === KONAMI[kpos] ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
     keys.forEach((el, i) => el.classList.toggle('hit', i < kpos));
-    if (kpos === KONAMI.length) { kpos = 0; setTimeout(() => keys.forEach(el => el.classList.remove('hit')), 600); launch(); window.secret?.('konami', FR ? 'Tu connais tes classiques.' : 'You know your classics.'); }
+    if (kpos === KONAMI.length) { kpos = 0; setTimeout(() => keys.forEach(el => el.classList.remove('hit')), 600); launch(); window.secret?.('konami', FR ? '↑↑↓↓←→←→BA : tu connais tes classiques !' : '↑↑↓↓←→←→BA: you know your classics!'); }
   };
   addEventListener('keydown', e => { if (!playing) feed(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
   // un clic (ou un toucher) sur le code le joue tout seul, touche après touche, puis lance le jeu

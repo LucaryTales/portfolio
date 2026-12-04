@@ -25,8 +25,8 @@
   /* ---------- Secrets : petit message en bas de l'écran, et compteur des secrets trouvés ---------- */
   const SECRETS = 8;
   const SEC = LANG === 'fr'
-    ? { found: 'Secrets', again: 'Celui-là, tu l’avais déjà', all: 'Les huit. Tu as fouillé partout.', dizzy: 'Doucement, il va fondre.', hot: 'Ça sent le cramé.', more: 'Encore un peu…', rpm: 'tr/min' }
-    : { found: 'Secrets', again: 'You already had this one', all: 'All eight. You checked everywhere.', dizzy: 'Easy, it’s going to melt.', hot: 'Something’s burning.', more: 'A bit more…', rpm: 'rpm' };
+    ? { found: 'Secrets', again: 'Déjà dans ton inventaire', all: '100 % ! Tu as fouillé partout.', dizzy: 'Doucement, il va fondre !', hot: 'Ça sent le cramé ! Houston, on a un problème.', more: 'Encore un peu…', rpm: 'tr/min' }
+    : { found: 'Secrets', again: 'Already in your inventory', all: '100%! You checked everywhere.', dizzy: 'Easy, it’s going to melt!', hot: 'Something’s burning! Houston, we have a problem.', more: 'A bit more…', rpm: 'rpm' };
   const toastEl = document.createElement('div');
   toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
   document.body.append(toastEl);
@@ -208,7 +208,7 @@
   const playArcade = name => {
     if (document.querySelector('.egg')) return;
     document.querySelector('.term-x')?.click(); // la console passerait au-dessus du jeu
-    window.secret(name, name === 'dash' ? (FR ? 'Le point savait sauter.' : 'The dot could jump.') : (FR ? 'Toutes les armes, toutes les clés.' : 'All weapons, all keys.'));
+    window.secret(name, name === 'dash' ? (FR ? 'Le point savait sauter !' : 'The dot could jump!') : (FR ? 'Toutes les armes, toutes les clés. Rip and tear !' : 'All weapons, all keys. Rip and tear!'));
     const go = () => window.arcade(name, FR);
     if (window.arcade) return go();
     const s = document.createElement('script'); s.src = 'js/arcade.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
@@ -242,7 +242,7 @@
   let termEl = null;
   const openTerm = () => {
     if (termEl) return;
-    window.secret('console', FR ? 'Tu as trouvé la console.' : 'You found the console.');
+    window.secret('console', FR ? 'Tu as trouvé la console ! Bienvenue dans la Matrice.' : 'You found the console! Welcome to the Matrix.');
     const got = gotSecrets();
     termEl = document.createElement('div');
     termEl.className = 'term'; termEl.setAttribute('role', 'dialog'); termEl.setAttribute('aria-label', 'Console');
