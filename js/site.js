@@ -789,11 +789,11 @@
     else if (!drag && !reduced) { spin(vx, vy); dizzy += Math.abs(vx) + Math.abs(vy - IDLE); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
     dizzy *= .985;
     const nowT = performance.now();
-    if (dizzy > 9 && nowT > dizzyCool) { dizzy = 0; dizzyUntil = nowT + 3500; dizzyCool = nowT + 12000; window.secret('cube', SEC.dizzy); if (!reduced) trails.forEach(tr => { const [x, y] = tr[tr.length - 1] || [W / 2, H / 2]; for (let n = 0; n < 9; n++) { const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3.5; embers.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, t: 0, l: 40 + Math.random() * 40 }); } }); }
+    if (dizzy > 18 && nowT > dizzyCool) { dizzy = 0; dizzyUntil = nowT + 3500; dizzyCool = nowT + 12000; window.secret('cube', SEC.dizzy); if (!reduced) trails.forEach(tr => { const [x, y] = tr[tr.length - 1] || [W / 2, H / 2]; for (let n = 0; n < 9; n++) { const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3.5; embers.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, t: 0, l: 40 + Math.random() * 40 }); } }); }
     if (nowT < dizzyUntil) { const k = (dizzyUntil - nowT) / 3500; spin(Math.sin(nowT / 170) * .06 * k, Math.cos(nowT / 230) * .07 * k); } // il titube, de moins en moins
     // chaleur : monte avec la vitesse, reste au maximum pendant la surchauffe puis retombe
-    const heat = nowT < dizzyUntil ? Math.min(1, (dizzyUntil - nowT) / 1200) : Math.min(.85, Math.max(0, dizzy - .6) / 9);
-    moreEl.classList.toggle('on', dizzy > 4.5 && nowT > dizzyCool); // indice : il faut aller encore plus vite
+    const heat = nowT < dizzyUntil ? Math.min(1, (dizzyUntil - nowT) / 1200) : Math.min(.85, Math.max(0, dizzy - 1.5) / 19);
+    moreEl.classList.toggle('on', dizzy > 9 && nowT > dizzyCool); // indice : il faut aller encore plus vite
     ortho();
     const bump = Math.max(0, 1 - (nowT - (dizzyUntil - 3500)) / 500); // 0,5 s après la surchauffe : le bloc gonfle puis revient
     cx.canvas.style.translate = heat > .2 && !reduced ? `${Math.sin(nowT / (34 - 18 * heat)) * 4 * heat}px 0` : '';
