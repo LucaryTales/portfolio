@@ -124,24 +124,28 @@
     : ['Degreelessness mode: denied.', `No cheating here. ${SECRETS} secrets are hidden in this site.`, 'Found: {n}/' + SECRETS, 'Type "help" to chat.'];
   // réponses de la console ; un indice par secret pas encore trouvé
   const FR = LANG === 'fr';
-  // un indice par secret ; « indice » les donne l'un après l'autre, en sautant ceux déjà trouvés
+  // trois indices par secret, du plus flou au plus précis ; « indice » passe d'un secret à l'autre puis précise
   const HINTS = FR ? {
-    logo: 'Le logo en haut à gauche n\'aime pas qu\'on clique dessus. Surtout plusieurs fois de suite.',
-    minecraft: 'Dans « À propos », un petit bloc traîne à côté de « Builder Minecraft ». Ou tape « minecraft » n\'importe où.',
-    cube: 'Le cube de l\'accueil, attrape-le et fais-le tourner. Vite. Encore plus vite.',
-    gears: 'Les engrenages autour de ma photo tournent si on les attrape. Fais-les chauffer.',
-    konami: 'Tout en bas de la page, il y a une suite de flèches. Les vrais joueurs savent quoi en faire.',
-    dash: 'Le point bleu après mon nom n\'est pas qu\'un point. Il saute, même.',
-    doom: 'IDDQD ne marche pas ici, mais Doom avait un autre code. Tape-le ici ou n\'importe où sur la page.',
+    logo: ['Il y a quelque chose de fragile en haut à gauche.', 'Le logo n\'aime pas qu\'on clique dessus.', 'Clique cinq fois de suite sur le logo LEE LOUP.'],
+    minecraft: ['Je fais des builds Minecraft. Il me faudrait un outil.', 'Dans « À propos », un petit bloc traîne à côté de « Builder Minecraft ».', 'Clique sur le bloc dans « À propos », ou tape « minecraft » n\'importe où.'],
+    cube: ['Le cube de l\'accueil n\'aime pas trop la vitesse.', 'Attrape le cube de l\'accueil et lance-le fort.', 'Fais tourner le cube très vite, plusieurs fois d\'affilée, jusqu\'à ce qu\'il chauffe.'],
+    gears: ['Ma photo cache une petite machine.', 'Les engrenages autour de ma photo tournent si on les attrape.', 'Fais tourner les engrenages de ma photo au-dessus de 150 tr/min pendant une seconde.'],
+    konami: ['Les vrais joueurs connaissent un code par cœur.', 'Tout en bas de la page, il y a une suite de flèches.', '↑ ↑ ↓ ↓ ← → ← → B A, ou clique sur les flèches en bas de page.'],
+    dash: ['Il y a un point qui n\'est pas qu\'un point.', 'Regarde bien la fin de mon nom, en haut de la page.', 'Clique sur le carré bleu après « Robert ».'],
+    doom: ['IDDQD ne marche pas, mais Doom avait d\'autres codes.', 'Celui qui donne toutes les armes et toutes les clés.', 'Tape « idkfa », ici ou n\'importe où sur la page.'],
   } : {
-    logo: 'The logo at the top left doesn\'t like being clicked. Especially many times in a row.',
-    minecraft: 'In "About", a little block sits next to "Minecraft builder". Or type "minecraft" anywhere.',
-    cube: 'The cube on the home screen: grab it and spin it. Fast. Even faster.',
-    gears: 'The gears around my photo spin when you grab them. Make them overheat.',
-    konami: 'At the very bottom of the page there is a row of arrows. Real gamers know what to do.',
-    dash: 'The blue dot after my name isn\'t just a dot. It even jumps.',
-    doom: 'IDDQD doesn\'t work here, but Doom had another code. Type it here or anywhere on the page.',
+    logo: ['Something fragile sits at the top left.', 'The logo doesn\'t like being clicked.', 'Click the LEE LOUP logo five times in a row.'],
+    minecraft: ['I build in Minecraft. I\'d need a tool.', 'In "About", a little block sits next to "Minecraft builder".', 'Click the block in "About", or type "minecraft" anywhere.'],
+    cube: ['The cube on the home screen doesn\'t like speed much.', 'Grab the home cube and fling it hard.', 'Spin the cube really fast, several times in a row, until it heats up.'],
+    gears: ['My photo hides a little machine.', 'The gears around my photo spin when you grab them.', 'Spin the gears around my photo above 150 rpm for a second.'],
+    konami: ['Real gamers know a code by heart.', 'At the very bottom of the page there is a row of arrows.', '↑ ↑ ↓ ↓ ← → ← → B A, or click the arrows at the bottom.'],
+    dash: ['There is a dot that isn\'t just a dot.', 'Look closely at the end of my name, at the top of the page.', 'Click the blue square after "Robert".'],
+    doom: ['IDDQD doesn\'t work, but Doom had other codes.', 'The one that gives you all weapons and all keys.', 'Type "idkfa", here or anywhere on the page.'],
   };
+  // une fois tout trouvé, « indice » fait découvrir la console elle-même
+  const TIPS = FR
+    ? ['Tu as tout trouvé ! Essaie « blague ».', 'Rien de plus à trouver. Tu connais « meteo » ?', 'Tout est trouvé. Tape « plus » pour toutes les commandes.', 'Bravo, plus de secrets. Va battre ton record sur « dash ».']
+    : ['You found everything! Try "joke".', 'Nothing left to find. Do you know "weather"?', 'All found. Type "more" for every command.', 'Well done, no secrets left. Go beat your record in "dash".'];
   // réponses : un tableau = une phrase au hasard
   const R = FR ? {
     aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape « plus » pour voir tout le reste.',
@@ -225,8 +229,10 @@
     if (q.startsWith('sudo')) q = 'sudo';
     q = ALIAS[q] || q;
     if (q === 'indice') {
-      const left = Object.keys(HINTS).filter(k => !gotSecrets().includes(k));
-      return left.length ? HINTS[left[hintI++ % left.length]] : (FR ? 'Tu as tout trouvé. Va prendre l\'air.' : 'You found everything. Go get some fresh air.');
+      const left = Object.keys(HINTS).filter(k => !gotSecrets().includes(k)), i = hintI++;
+      if (!left.length) return TIPS[i % TIPS.length];
+      const h = HINTS[left[i % left.length]][Math.min(2, Math.floor(i / left.length))];
+      return `${h}\n(${FR ? 'encore' : 'still'} ${left.length} secret${left.length > 1 ? 's' : ''} ${FR ? 'à trouver' : 'to find'})`;
     }
     if (q === 'secrets') return (FR ? 'Trouvés : ' : 'Found: ') + gotSecrets().length + '/' + SECRETS;
     if (q === 'contact') return $('#mail')?.dataset.mail || '';
