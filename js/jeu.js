@@ -11,15 +11,15 @@ window.jeuKonami = (FR, onClose) => {
   }
   const PF = '"Silkscreen", monospace';
   const TXT = FR
-    ? { title: 'Code secret trouvé', help: 'Flèches ou Q D : bouger · Espace : tirer · P : pause · M : son · Échap : quitter', touch: 'Glisse le doigt pour bouger, le tir est automatique', over: 'Partie terminée', again: 'Entrée ou clic pour rejouer · Échap pour quitter', wave: 'Vague', best: 'Record', record: 'Nouveau record !', close: 'Fermer le jeu', combo: 'Combo', muted: 'son coupé', sound: 'son', pause: 'Pause', resume: 'P ou Espace pour reprendre', resumeTouch: 'Touche l’écran pour reprendre', hint: 'P : pause · Échap : quitter', ready: 'Prêt ?', go: 'Feu !', streak: 'Série', perfect: 'Vague parfaite', alert: 'Alerte boss', mini: 'Mini-boss', down: 'Boss vaincu',
+    ? { title: 'Code secret trouvé', help: 'Flèches ou Q D : bouger · Espace : tirer · P : pause · M : son · Échap : quitter', touch: 'Glisse le doigt pour bouger, le tir est automatique', over: 'Partie terminée', again: 'Entrée ou clic pour rejouer · Échap pour quitter', wave: 'Vague', best: 'Record', record: 'Nouveau record !', close: 'Fermer le jeu', combo: 'Combo', muted: 'son coupé', sound: 'son', pause: 'Pause', resume: 'P ou Espace pour reprendre', resumeTouch: 'Touche l’écran pour reprendre', hint: 'P : pause', ready: 'Prêt ?', go: 'Feu !', streak: 'Série', perfect: 'Vague parfaite', alert: 'Alerte boss', mini: 'Mini-boss', down: 'Boss vaincu',
       triple: 'Tir triple', rapid: 'Tir rapide', shield: 'Bouclier', laser: 'Laser', missile: 'Missiles', bomb: 'Bombe', life: 'Vie en plus', slow: 'Ralenti', x2: 'Points x2' }
-    : { title: 'Secret code found', help: 'Arrows or A D: move · Space: shoot · P: pause · M: sound · Esc: quit', touch: 'Drag to move, shooting is automatic', over: 'Game over', again: 'Enter or click to play again · Esc to quit', wave: 'Wave', best: 'Best', record: 'New record!', close: 'Close the game', combo: 'Combo', muted: 'muted', sound: 'sound', pause: 'Paused', resume: 'P or Space to resume', resumeTouch: 'Tap the screen to resume', hint: 'P: pause · Esc: quit', ready: 'Ready?', go: 'Fire!', streak: 'Streak', perfect: 'Perfect wave', alert: 'Boss alert', mini: 'Mini-boss', down: 'Boss defeated',
+    : { title: 'Secret code found', help: 'Arrows or A D: move · Space: shoot · P: pause · M: sound · Esc: quit', touch: 'Drag to move, shooting is automatic', over: 'Game over', again: 'Enter or click to play again · Esc to quit', wave: 'Wave', best: 'Best', record: 'New record!', close: 'Close the game', combo: 'Combo', muted: 'muted', sound: 'sound', pause: 'Paused', resume: 'P or Space to resume', resumeTouch: 'Tap the screen to resume', hint: 'P: pause', ready: 'Ready?', go: 'Fire!', streak: 'Streak', perfect: 'Perfect wave', alert: 'Boss alert', mini: 'Mini-boss', down: 'Boss defeated',
       triple: 'Triple shot', rapid: 'Rapid fire', shield: 'Shield', laser: 'Laser', missile: 'Missiles', bomb: 'Bomb', life: 'Extra life', slow: 'Slow-mo', x2: 'Double points' };
   const touchOnly = !matchMedia('(hover: hover)').matches;
   // thème clair : tout en roses sur fond blanc rosé, le texte en brun foncé comme sur le site
   const LIGHT = document.documentElement.dataset.theme === 'light';
   const [CYAN, VIOLET, INDIGO, INK, SOFT, PINK, GREEN] = LIGHT
-    ? ['#e0568c', '#b8527a', '#f08fb2', '#3a2b29', '#8f7a75', '#c43c4c', '#5fa04e']
+    ? ['#ec7fa6', '#d96a97', '#f5a8c4', '#3a2b29', '#8f7a75', '#e0607a', '#6fb05e']
     : ['#5ee7ff', '#b06cff', '#6d5bff', '#ece9ff', '#a9a4d4', '#ff6cd9', '#7dffb2'];
   const SHADE = LIGHT ? '251, 243, 241' : '7, 6, 26';
 
@@ -142,7 +142,7 @@ window.jeuKonami = (FR, onClose) => {
       if (f.v < 0 && f.y + f.len < 0) f.y = H + 10;
       const x = (f.side ? W - SIDE : 0) + 6 + f.u * (SIDE - 12), tail = f.y - Math.sign(f.v) * f.len;
       const g = cx.createLinearGradient(0, tail, 0, f.y);
-      g.addColorStop(0, LIGHT ? 'rgba(224, 86, 140, 0)' : 'rgba(94, 231, 255, 0)'); g.addColorStop(1, `rgba(${LIGHT ? (f.side ? '224, 86, 140' : '184, 82, 122') : f.side ? '94, 231, 255' : '176, 108, 255'}, ${f.a})`);
+      g.addColorStop(0, LIGHT ? 'rgba(236, 127, 166, 0)' : 'rgba(94, 231, 255, 0)'); g.addColorStop(1, `rgba(${LIGHT ? (f.side ? '236, 127, 166' : '217, 106, 151') : f.side ? '94, 231, 255' : '176, 108, 255'}, ${f.a})`);
       cx.strokeStyle = g; cx.beginPath(); cx.moveTo(x, tail); cx.lineTo(x, f.y); cx.stroke();
       cx.fillStyle = `rgba(255, 255, 255, ${f.a})`; cx.fillRect(x - 1, f.y - 1, 2, 2);
     }
@@ -188,7 +188,7 @@ window.jeuKonami = (FR, onClose) => {
     if (fill === 'grad') {
       // dégradé doux en diagonale, surtout violet, qui ne finit que sur un bleu lavande
       style = x.createLinearGradient(pad, pad, pad + w, pad + h);
-      const st = LIGHT ? ['#f08fb2', '#d4638f', '#b8527a'] : ['#7a63ff', '#a46cff', '#9a9cff'];
+      const st = LIGHT ? ['#f7b3cb', '#ec86ab', '#df7099'] : ['#7a63ff', '#a46cff', '#9a9cff'];
       style.addColorStop(0, st[0]); style.addColorStop(.6, st[1]); style.addColorStop(1, st[2]);
     }
     x.fillStyle = style;
@@ -675,7 +675,6 @@ window.jeuKonami = (FR, onClose) => {
       banner.t += dt; const k = banner.t / 1.8;
       if (!banner.blink || (now / 150 | 0) % 2) text(banner.text.toUpperCase(), W / 2, H * .5, Math.round(44 + k * 10), banner.color === 'grad' ? CYAN : banner.color, 'center', Math.min(1, (1 - k) * 2.5));
     }
-    if (state === 'play' && wave === 1 && stateT < 12 && !touchOnly) text(TXT.help, W / 2, H - 40, 11, SOFT, 'center', Math.min(1, (12 - stateT) / 2) * .9);
 
     // interface
     shown += (score - shown) * Math.min(1, dt * 10); if (Math.abs(score - shown) < 1) shown = score;
@@ -695,14 +694,14 @@ window.jeuKonami = (FR, onClose) => {
       y += 22;
     }
     for (let i = 0; i < lives; i++) blit(sprite(SPR.ship, 3, 'grad', 0), W - SIDE - 34 - i * 32, 18);
-    if (!touchOnly) text(muted ? `M · ${TXT.muted}` : `M · ${TXT.sound}`, W - SIDE - 6, H - 16, 10, muted ? (LIGHT ? '#b3a19c' : '#7d78a8') : SOFT, 'right');
+    if (!touchOnly) text(muted ? `M · ${TXT.muted}` : `M · ${TXT.sound}`, W - SIDE - 6, H - 12, 10, muted ? (LIGHT ? '#b3a19c' : '#7d78a8') : SOFT, 'right');
     if (paused) {
       cx.fillStyle = `rgba(${SHADE}, .8)`; cx.fillRect(0, 0, W, H);
       text(TXT.pause.toUpperCase(), W / 2, H / 2 - 20, 40, CYAN);
       text(touchOnly ? TXT.resumeTouch : TXT.resume, W / 2, H / 2 + 22, 14, INK);
       if (!touchOnly) text(TXT.help, W / 2, H / 2 + 52, 11, SOFT);
     }
-    if (state === 'play' && !paused && !touchOnly) text(TXT.hint, SIDE + 6, H - 16, 10, SOFT, 'left');
+    if (state === 'play' && !paused && !touchOnly) text(TXT.hint, SIDE + 6, H - 12, 10, SOFT, 'left');
     if (flash > 0) { cx.fillStyle = `rgba(236, 233, 255, ${Math.min(.5, flash)})`; cx.fillRect(0, 0, W, H); }
   };
 

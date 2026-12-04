@@ -37,6 +37,7 @@
     toastEl.classList.add('on'); clearTimeout(toastT);
     toastT = setTimeout(() => toastEl.classList.remove('on'), 3600);
   };
+  window.toast = toast;
   window.secret = (id, msg) => {
     let got = [];
     try { got = JSON.parse(localStorage.getItem('secrets') || '[]'); } catch {}
@@ -66,10 +67,15 @@
   };
   themeBtn.addEventListener('click', () => {
     const root = document.documentElement, isLight = root.dataset.theme !== 'light';
-    if (!reduced) { root.classList.add('theme-fade'); setTimeout(() => root.classList.remove('theme-fade'), 600); }
-    if (isLight) root.dataset.theme = 'light'; else delete root.dataset.theme;
-    try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch {}
-    showTheme(); dispatchEvent(new Event('themechange'));
+    const apply = () => {
+      if (isLight) root.dataset.theme = 'light'; else delete root.dataset.theme;
+      try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch {}
+      showTheme(); dispatchEvent(new Event('themechange'));
+    };
+    // fondu de toute la page d'un coup : les dégradés des boutons ne changent plus avant le reste
+    if (reduced) apply();
+    else if (document.startViewTransition) document.startViewTransition(apply);
+    else { root.classList.add('theme-fade'); setTimeout(() => root.classList.remove('theme-fade'), 600); apply(); }
   });
   showTheme();
 
@@ -562,13 +568,13 @@
   // couleurs du bloc selon le thème (sombre néon, ou clair sakura)
   const CUBE = {
     dark: { face: '#0e0c29', on: '94,231,255', front: 'rgba(185,168,255,.9)', back: 'rgba(139,108,255,.25)', glow: '#8b6cff', dot: 'rgba(94,231,255,.8)' },
-    light: { face: '#f6ecea', on: '212,99,143', front: 'rgba(150,95,105,.85)', back: 'rgba(190,140,150,.35)', glow: 'rgba(212,99,143,.5)', dot: 'rgba(212,99,143,.85)' },
+    light: { face: '#f8eff0', on: '236,128,168', front: 'rgba(226,140,172,.95)', back: 'rgba(232,170,192,.45)', glow: 'rgba(240,150,185,.5)', dot: 'rgba(236,128,168,.9)' },
   };
   let C = CUBE.dark;
   // surchauffe : quand on le fait tourner trop vite, le bloc chauffe et ses 8 sommets laissent des traînées de lueur
   const CORNERS = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z])));
   const trails = CORNERS.map(() => []);
-  const HOT = { dark: ['255,150,70', '255,236,200'], light: ['232,80,120', '255,214,226'] };
+  const HOT = { dark: ['200,120,255', '215,250,255'], light: ['240,120,165', '255,228,238'] }; // plasma violet et blanc bleuté, ou rose et blanc
   function heatFx(heat, light) {
     const [warm, white] = HOT[light ? 'light' : 'dark'];
     CORNERS.forEach((c, k) => { const tr = trails[k]; tr.push(proj(rot(c))); if (tr.length > 16) tr.shift(); });
@@ -606,6 +612,7 @@
     moreEl.classList.toggle('on', dizzy > 4.5 && nowT > dizzyCool); // indice : il faut aller encore plus vite
     ortho();
     cx.clearRect(0, 0, W, H);
+    cx.lineJoin = 'round'; cx.lineCap = 'round'; // pointes et coins des traits arrondis
     const order = FACES.map((f, i) => ({ i, z: rot(f.n)[2] })).sort((a, b) => a.z - b.z);
     let h = -1, ht = null, keep = null;
     for (const { i, z } of order) {

@@ -50,7 +50,7 @@
     // chaque cellule grandit à la naissance et rétrécit en mourant : pas de clignotement sec
     // couleurs selon l'âge de la cellule ; thème clair : roses et bruns
     const rgb = ([r, g, b]) => `rgb(${r},${g},${b})`;
-    const COL_D = [[94, 231, 255], [176, 108, 255], [109, 91, 255]].map(rgb), COL_L = [[214, 110, 150], [176, 120, 104], [232, 150, 180]].map(rgb);
+    const COL_D = [[94, 231, 255], [176, 108, 255], [109, 91, 255]].map(rgb), COL_L = [[236, 128, 168], [244, 168, 196], [226, 112, 156]].map(rgb);
     let prevT = 0;
     const render = t => {
       // vitesse indépendante de la fréquence d'affichage (60, 120 ou 144 Hz)
@@ -270,7 +270,7 @@
     if (!gal) return;
     const cv = document.createElement('canvas');
     cv.className = 'filaments'; cv.setAttribute('aria-hidden', 'true'); gal.prepend(cv);
-    const cx = cv.getContext('2d'), cols = ['139,108,255', '94,231,255', '255,128,214'], colsL = ['212,99,143', '154,106,91', '232,150,180'];
+    const cx = cv.getContext('2d'), cols = ['139,108,255', '94,231,255', '255,128,214'], colsL = ['236,128,168', '226,112,156', '244,168,196'];
     let W = 0, H = 0, run = false, last = 0, glow = .5, want = .5;
     gal.addEventListener('pointerover', e => { want = e.target.closest('.shots') ? .12 : .5; });
     gal.addEventListener('pointerleave', () => { want = .5; });
@@ -292,7 +292,7 @@
         // dir = 1 : de gauche à droite ; dir = -1 : de droite à gauche (la traîne reste derrière la tête)
         const L = f.len * W, d = f.dir, head = d > 0 ? f.x * (W + L) : W - f.x * (W + L), al = f.al * glow;
         const yAt = x => f.y * H + Math.sin(x / W * f.fq * 6.283 + f.ph + t * .0005) * f.amp + Math.sin(x / W * 11 - t * .0009 + f.ph) * f.amp * .2;
-        cx.lineWidth = f.w;
+        cx.lineWidth = f.w; cx.lineCap = "round";
         let px = head - d * L, py = yAt(px);
         for (let i = 1; i <= N; i++) {
           // la traîne s'efface vers l'arrière, la tête est la partie la plus lumineuse
@@ -330,7 +330,7 @@
     cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
     document.body.append(cv);
     // nuances de bleu et de violet du dégradé ; rien sur les images ni sur le jeu de la vie
-    const cx = cv.getContext('2d'), COLORS = ['#6d5bff', '#8b6cff', '#7d8bff', '#b06cff', '#5ee7ff'], COLORS_L = ['#e48aab', '#d4638f', '#f0a9c0', '#b58a7e', '#c97b93'], G = 4;
+    const cx = cv.getContext('2d'), COLORS = ['#6d5bff', '#8b6cff', '#7d8bff', '#b06cff', '#5ee7ff'], COLORS_L = ['#f0a0be', '#ec86ab', '#f6b8ce', '#e4789f', '#f3aac4'], G = 4;
     const OFF = '.shot, img, video, canvas, .portrait, .contact, #preview, .lightbox, .dialog';
     const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size(); addEventListener('resize', size);
@@ -535,12 +535,12 @@
       const ox = off.getContext('2d'); ox.font = `${st.fontWeight} ${st.fontStretch === '62%' ? 'condensed ' : ''}${st.fontSize} ${st.fontFamily}`; ox.textBaseline = 'top';
       const lh = r.height / 2; ox.fillText('LEE', 0, 0); ox.fillText('LOUP.', 0, lh);
       const data = ox.getImageData(0, 0, off.width, off.height).data, STEP = 3, bits = [];
-      const COLS = light() ? ['#d4638f', '#b8527a', '#e58aab', '#3a2b29'] : ['#6d5bff', '#b06cff', '#5ee7ff', '#ece9ff'];
+      const COLS = light() ? ['#ec86ab', '#f4a5c2', '#df7299', '#3a2b29'] : ['#6d5bff', '#b06cff', '#5ee7ff', '#ece9ff'];
       for (let y = 0; y < off.height; y += STEP) for (let x = 0; x < off.width; x += STEP) {
         if (data[(y * off.width + x) * 4 + 3] > 100) bits.push({ x: r.left + x, y: r.top + y, vx: (Math.random() - .5) * 260, vy: -80 - Math.random() * 260, c: COLS[Math.random() * COLS.length | 0] });
       }
       const cv = document.createElement('canvas'); cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
-      cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.append(cv);
+      cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; document.body.append(cv);
       const cx = cv.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       logo.classList.add('broken');
       let last = performance.now(), t = 0;
@@ -580,48 +580,110 @@
   addEventListener('keydown', e => {
     if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.egg')) return;
     typed = (typed + e.key.toLowerCase()).slice(-WORD.length);
-    if (typed === WORD) { typed = ''; blockRain(); }
+    if (typed === WORD) { typed = ''; pickaxe(); }
   });
-  function blockRain() {
-    const SZ = 32, P = SZ / 8, cv = document.createElement('canvas');
-    cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
-    const W = innerWidth, H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr; document.body.append(cv);
-    const cx = cv.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // textures 8 x 8 : herbe, terre, pierre, minerai de diamant, feuilles de cerisier
-    const tex = (fn) => { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = fn(i, j, Math.random()); x.fillRect(i, j, 1, 1); } return c; };
-    const pick = (a, r) => a[r * a.length | 0];
-    const TEX = [
-      tex((i, j, r) => j < 2 || (j === 2 && r < .4) ? pick(['#7bc35c', '#5fa04e', '#6cb352'], r) : pick(['#8b5a3c', '#6e4630', '#9c6b4a'], r)),
-      tex((i, j, r) => pick(['#8b5a3c', '#6e4630', '#9c6b4a', '#7a4f35'], r)),
-      tex((i, j, r) => pick(['#8f8f8f', '#7a7a7a', '#9d9d9d', '#858585'], r)),
-      tex((i, j, r) => r < .18 ? pick(['#5ee7ff', '#9ff3ff'], r * 5) : pick(['#8f8f8f', '#7a7a7a', '#9d9d9d'], r)),
-      tex((i, j, r) => pick(['#f2b8c9', '#eba3b9', '#f7cdd8', '#d98aa3'], r)),
-    ];
-    const cols = Math.floor(W / SZ), heights = new Array(cols).fill(0), blocks = [];
-    for (let k = 0; k < 46; k++) {
-      const col = Math.random() * cols | 0;
-      blocks.push({ col, x: col * SZ + (W - cols * SZ) / 2, y: -SZ - Math.random() * H * 1.2, vy: 0, t: TEX[Math.random() * TEX.length | 0], done: false });
-    }
-    blocks.sort((a, b) => b.y - a.y); // les plus bas se posent d'abord, comme du sable
-    let last = performance.now(), t = 0;
-    const frame = n => {
-      const dt = Math.min(.05, (n - last) / 1000); last = n; t += dt;
-      cx.clearRect(0, 0, W, H); cx.imageSmoothingEnabled = false;
-      cx.globalAlpha = t > 5 ? Math.max(0, 1 - (t - 5)) : 1;
-      for (const b of blocks) {
-        if (!b.done) {
-          b.vy += 1600 * dt; b.y += b.vy * dt;
-          const floor = H - (heights[b.col] + 1) * SZ;
-          if (b.y >= floor) { b.y = floor; b.done = true; heights[b.col]++; }
+
+  /* Mode pioche : pendant 30 s, maintenir le clic sur une carte, une photo ou une case la fissure
+     petit à petit, puis elle éclate en pixels et repousse quelques secondes plus tard. */
+  const MINE = '.disc article, .tool, .shot, .facts > div, .stats > div, .chips li, .row, .tl-wrap .card, .timeline li';
+  let mining = false;
+  function pickaxe() {
+    window.secret?.('minecraft', FR ? 'Mode pioche ! Maintiens le clic sur un bloc.' : 'Pickaxe mode! Hold click on a block.');
+    if (mining) return;
+    mining = true;
+    const root = document.documentElement; root.classList.add('mining');
+    const cv = document.createElement('canvas'); cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
+    let W = innerWidth, H = innerHeight;
+    const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    document.body.append(cv);
+    const cx = cv.getContext('2d'); fit(); addEventListener('resize', fit);
+    const pal = () => light()
+      ? { crack: '58,43,41', bits: ['#ec86ab', '#f4a5c2', '#df7299', '#3a2b29', '#fff'] }
+      : { crack: '236,233,255', bits: ['#6d5bff', '#b06cff', '#5ee7ff', '#ece9ff', '#8b6cff'] };
+    const CELL = 4, bits = [], pops = [];
+    let dig = null, mined = 0, end = performance.now() + 30000, last = performance.now();
+
+    // fissure : des marches aléatoires qui partent du point frappé, révélées par paliers comme une vraie casse
+    const cracks = (w, h, ox, oy) => {
+      const cells = [], cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL), seen = new Set();
+      const arms = 5 + Math.random() * 3 | 0;
+      for (let k = 0; k < arms; k++) {
+        let x = ox / CELL | 0, y = oy / CELL | 0, a = Math.random() * Math.PI * 2;
+        for (let n = 0; n < 60; n++) {
+          a += (Math.random() - .5) * .9; x += Math.round(Math.cos(a)); y += Math.round(Math.sin(a));
+          if (x < 0 || y < 0 || x >= cols || y >= rows) break;
+          const key = x + ',' + y; if (seen.has(key)) continue; seen.add(key);
+          cells.push({ x, y, d: n + Math.random() * 4 });
         }
-        cx.drawImage(b.t, b.x, b.y, SZ, SZ);
-        cx.fillStyle = 'rgba(0, 0, 0, .18)'; cx.fillRect(b.x, b.y + SZ - P, SZ, P); // petite ombre sous chaque bloc
       }
-      if (t < 6) requestAnimationFrame(frame); else cv.remove();
+      return cells.sort((p, q) => p.d - q.d);
+    };
+    const start = e => {
+      const el = e.target.closest(MINE);
+      if (!el || el.dataset.mined) return;
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      dig = { el, t: 0, need: Math.min(1.6, .6 + r.width * r.height / 220000), cells: cracks(r.width, r.height, e.clientX - r.left, e.clientY - r.top), hit: 0, px: e.clientX, py: e.clientY };
+    };
+    const stop = () => { if (dig) { dig.el.style.translate = ''; dig = null; } };
+    const block = e => { if (e.target.closest(MINE)) { e.preventDefault(); e.stopPropagation(); } };
+    const move = e => { if (dig) { dig.px = e.clientX; dig.py = e.clientY; if (!dig.el.contains(document.elementFromPoint(e.clientX, e.clientY))) stop(); } };
+    addEventListener('pointerdown', start, true); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+    addEventListener('pointermove', move); addEventListener('click', block, true);
+
+    const burst = (el) => {
+      const r = el.getBoundingClientRect(), { bits: B } = pal(), n = Math.min(160, 40 + r.width * r.height / 1500 | 0);
+      for (let i = 0; i < n; i++) {
+        const x = r.left + Math.random() * r.width, y = r.top + Math.random() * r.height;
+        bits.push({ x, y, vx: (x - (r.left + r.width / 2)) * (1.5 + Math.random() * 2), vy: -120 - Math.random() * 260, s: 3 + Math.random() * 5 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .9 + Math.random() * .7 });
+      }
+      el.dataset.mined = '1'; el.style.translate = ''; el.style.visibility = 'hidden';
+      setTimeout(() => {
+        el.style.visibility = '';
+        el.animate([{ scale: .5, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.3,1.5,.5,1)' }).onfinish = () => delete el.dataset.mined;
+      }, 4000);
+    };
+    const frame = now => {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      cx.clearRect(0, 0, W, H);
+      const { crack } = pal();
+      if (dig) {
+        dig.t += dt; dig.hit += dt;
+        if (dig.hit > .14) { // coup de pioche : le bloc tressaute et lâche quelques éclats
+          dig.hit = 0;
+          dig.el.style.translate = `${(Math.random() - .5) * 3}px ${(Math.random() - .5) * 3}px`;
+          const { bits: B } = pal();
+          for (let i = 0; i < 4; i++) bits.push({ x: dig.px, y: dig.py, vx: (Math.random() - .5) * 220, vy: -80 - Math.random() * 160, s: 2 + Math.random() * 3 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .5 });
+        }
+        const p = Math.min(1, dig.t / dig.need), stage = Math.floor(p * 10) / 10; // 10 paliers de fissure
+        const r = dig.el.getBoundingClientRect(), shown = Math.ceil(dig.cells.length * stage);
+        cx.fillStyle = `rgba(${crack},${.12 * stage})`; cx.beginPath(); cx.roundRect(r.left, r.top, r.width, r.height, 7); cx.fill();
+        cx.save(); cx.clip();
+        cx.fillStyle = `rgba(${crack},.5)`;
+        for (let i = 0; i < shown; i++) { const c = dig.cells[i]; cx.fillRect(r.left + c.x * CELL, r.top + c.y * CELL, CELL, CELL); }
+        cx.restore();
+        if (p >= 1) { burst(dig.el); mined++; pops.push({ x: dig.px, y: dig.py, t: 0 }); dig = null; }
+      }
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const b = bits[i]; b.t += dt; if (b.t > b.l) { bits.splice(i, 1); continue; }
+        b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        cx.globalAlpha = 1 - b.t / b.l; cx.fillStyle = b.c; cx.fillRect(b.x, b.y, b.s, b.s);
+      }
+      cx.globalAlpha = 1; cx.font = '700 16px "Silkscreen", monospace'; cx.textAlign = 'center';
+      for (let i = pops.length - 1; i >= 0; i--) {
+        const p = pops[i]; p.t += dt; if (p.t > 1) { pops.splice(i, 1); continue; }
+        cx.globalAlpha = 1 - p.t; cx.fillStyle = light() ? '#df7299' : '#5ee7ff'; cx.fillText(`+1 · ${mined}`, p.x, p.y - 20 - p.t * 40);
+      }
+      cx.globalAlpha = 1;
+      if (now < end || bits.length || dig) requestAnimationFrame(frame);
+      else {
+        mining = false; root.classList.remove('mining'); cv.remove(); stop();
+        removeEventListener('pointerdown', start, true); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop);
+        removeEventListener('pointermove', move); removeEventListener('click', block, true); removeEventListener('resize', fit);
+        window.toast?.(FR ? 'La pioche est usée !' : 'The pickaxe broke!', mined ? (FR ? `${mined} bloc${mined > 1 ? 's' : ''} cassé${mined > 1 ? 's' : ''}` : `${mined} block${mined > 1 ? 's' : ''} broken`) : '');
+      }
     };
     requestAnimationFrame(frame);
-    window.secret?.('minecraft', FR ? 'Il pleut des blocs !' : "It's raining blocks!");
   }
 
   /* ---------- Code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : lance un mini-jeu caché ----------
