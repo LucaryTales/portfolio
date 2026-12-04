@@ -11,9 +11,9 @@ window.jeuKonami = (FR, onClose) => {
   }
   const PF = '"Silkscreen", monospace';
   const TXT = FR
-    ? { title: 'Code secret trouvé', help: 'Flèches ou Q D : bouger · Espace : tirer · P : pause · M : son · Échap : quitter', touch: 'Glisse le doigt pour bouger, le tir est automatique', over: 'Partie terminée', again: 'Entrée ou clic pour rejouer · Échap pour quitter', wave: 'Vague', best: 'Record', record: 'Nouveau record !', close: 'Fermer le jeu', combo: 'Combo', muted: 'son coupé', sound: 'son', pause: 'Pause', ready: 'Prêt ?', go: 'Feu !', streak: 'Série', perfect: 'Vague parfaite', alert: 'Alerte boss', mini: 'Mini-boss', down: 'Boss vaincu',
+    ? { title: 'Code secret trouvé', help: 'Flèches ou Q D : bouger · Espace : tirer · P : pause · M : son · Échap : quitter', touch: 'Glisse le doigt pour bouger, le tir est automatique', over: 'Partie terminée', again: 'Entrée ou clic pour rejouer · Échap pour quitter', wave: 'Vague', best: 'Record', record: 'Nouveau record !', close: 'Fermer le jeu', combo: 'Combo', muted: 'son coupé', sound: 'son', pause: 'Pause', resume: 'P ou Espace pour reprendre', resumeTouch: 'Touche l’écran pour reprendre', hint: 'P : pause · Échap : quitter', ready: 'Prêt ?', go: 'Feu !', streak: 'Série', perfect: 'Vague parfaite', alert: 'Alerte boss', mini: 'Mini-boss', down: 'Boss vaincu',
       triple: 'Tir triple', rapid: 'Tir rapide', shield: 'Bouclier', laser: 'Laser', missile: 'Missiles', bomb: 'Bombe', life: 'Vie en plus', slow: 'Ralenti', x2: 'Points x2' }
-    : { title: 'Secret code found', help: 'Arrows or A D: move · Space: shoot · P: pause · M: sound · Esc: quit', touch: 'Drag to move, shooting is automatic', over: 'Game over', again: 'Enter or click to play again · Esc to quit', wave: 'Wave', best: 'Best', record: 'New record!', close: 'Close the game', combo: 'Combo', muted: 'muted', sound: 'sound', pause: 'Paused', ready: 'Ready?', go: 'Fire!', streak: 'Streak', perfect: 'Perfect wave', alert: 'Boss alert', mini: 'Mini-boss', down: 'Boss defeated',
+    : { title: 'Secret code found', help: 'Arrows or A D: move · Space: shoot · P: pause · M: sound · Esc: quit', touch: 'Drag to move, shooting is automatic', over: 'Game over', again: 'Enter or click to play again · Esc to quit', wave: 'Wave', best: 'Best', record: 'New record!', close: 'Close the game', combo: 'Combo', muted: 'muted', sound: 'sound', pause: 'Paused', resume: 'P or Space to resume', resumeTouch: 'Tap the screen to resume', hint: 'P: pause · Esc: quit', ready: 'Ready?', go: 'Fire!', streak: 'Streak', perfect: 'Perfect wave', alert: 'Boss alert', mini: 'Mini-boss', down: 'Boss defeated',
       triple: 'Triple shot', rapid: 'Rapid fire', shield: 'Shield', laser: 'Laser', missile: 'Missiles', bomb: 'Bomb', life: 'Extra life', slow: 'Slow-mo', x2: 'Double points' };
   const touchOnly = !matchMedia('(hover: hover)').matches;
   const CYAN = '#5ee7ff', VIOLET = '#b06cff', INDIGO = '#6d5bff', INK = '#ece9ff', SOFT = '#a9a4d4', PINK = '#ff6cd9', GREEN = '#7dffb2';
@@ -360,6 +360,7 @@ window.jeuKonami = (FR, onClose) => {
     if (e.type === 'keydown') {
       if (k === 'm' && !e.repeat) { muted = !muted; localStorage.setItem('jeuKonami.muted', muted ? '1' : '0'); }
       if (k === 'p' && !e.repeat && state === 'play') paused = !paused;
+      else if (k === ' ' && paused) paused = false;
       keys.add(k);
       if (state === 'over' && e.key === 'Enter' && stateT > .8) reset();
     } else keys.delete(k);
@@ -367,6 +368,7 @@ window.jeuKonami = (FR, onClose) => {
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
   cv.addEventListener('pointerdown', e => {
     if (state === 'over') { if (stateT > .8) reset(); return; }
+    if (paused) { paused = false; return; }
     touchX = e.clientX; cv.setPointerCapture(e.pointerId);
   });
   cv.addEventListener('pointermove', e => { if (touchX !== null) touchX = e.clientX; });
@@ -425,11 +427,20 @@ window.jeuKonami = (FR, onClose) => {
 
     // formation
     rot += edt * .5;
+    // les bords se calculent sur les places de tous les ennemis vivants (même ceux qui plongent ou reviennent),
+    // sinon la formation peut filer hors de l'écran quand plus personne n'est à sa place
     let minX = Infinity, maxX = -Infinity, maxY = 0;
-    for (const e of live) if (e.state === 'form') { minX = Math.min(minX, e.x); maxX = Math.max(maxX, e.x + e.w); maxY = Math.max(maxY, e.y + e.h); }
+    for (const e of live) {
+      const [tx, ty] = slotPos(e, t);
+      minX = Math.min(minX, tx); maxX = Math.max(maxX, tx + e.w);
+      if (e.state === 'form') maxY = Math.max(maxY, ty + e.h);
+    }
     const ratio = live.length / Math.max(1, enemies.length);
     fx += fdir * (30 + wave * 6) * (1 + (1 - ratio) * 2.2) * edt;
-    if ((fdir > 0 && maxX > W - SIDE - 8) || (fdir < 0 && minX < SIDE + 8)) { fdir *= -1; drop += boss ? 0 : 10; }
+    if (fdir > 0 && maxX > W - SIDE - 8) { fdir = -1; drop += boss ? 0 : 10; }
+    else if (fdir < 0 && minX < SIDE + 8) { fdir = 1; drop += boss ? 0 : 10; }
+    // garde-fou : si la formation est sortie de la zone de jeu, elle y revient
+    if (live.length && (maxX < SIDE || minX > W - SIDE)) fx *= .9;
     flipT += edt; if (flipT > Math.max(.14, .55 - (1 - ratio) * .4)) { flipT = 0; flip ^= 1; }
 
     for (const e of live) {
@@ -675,7 +686,13 @@ window.jeuKonami = (FR, onClose) => {
     }
     for (let i = 0; i < lives; i++) blit(sprite(SPR.ship, 3, 'grad', 0), W - SIDE - 34 - i * 32, 18);
     if (!touchOnly) text(muted ? `M · ${TXT.muted}` : `M · ${TXT.sound}`, W - SIDE - 6, H - 16, 10, muted ? '#7d78a8' : SOFT, 'right');
-    if (paused) { cx.fillStyle = 'rgba(7, 6, 26, .6)'; cx.fillRect(0, 0, W, H); text(TXT.pause.toUpperCase(), W / 2, H / 2, 40, CYAN); }
+    if (paused) {
+      cx.fillStyle = 'rgba(7, 6, 26, .75)'; cx.fillRect(0, 0, W, H);
+      text(TXT.pause.toUpperCase(), W / 2, H / 2 - 20, 40, CYAN);
+      text(touchOnly ? TXT.resumeTouch : TXT.resume, W / 2, H / 2 + 22, 14, INK);
+      if (!touchOnly) text(TXT.help, W / 2, H / 2 + 52, 11, SOFT);
+    }
+    if (state === 'play' && !paused && !touchOnly) text(TXT.hint, SIDE + 6, H - 16, 10, SOFT, 'left');
     if (flash > 0) { cx.fillStyle = `rgba(236, 233, 255, ${Math.min(.5, flash)})`; cx.fillRect(0, 0, W, H); }
   };
 

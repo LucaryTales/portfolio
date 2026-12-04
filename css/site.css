@@ -434,7 +434,7 @@ html.glitch-in main, html.glitch-in .site-header, html.glitch-in .site-footer { 
 .egg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .egg-ui { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; padding: 22px 28px; background: rgba(7, 6, 26, .85); border: 1px solid var(--line); pointer-events: none; width: min(680px, 86vw); }
 .egg-ui[hidden] { display: none; }
-.egg-ui strong { display: block; font: 700 clamp(28px, 5vw, 56px)/1 "Silkscreen", monospace; text-transform: uppercase; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 14px; }
+.egg-ui strong { display: block; font: 700 clamp(28px, 5vw, 56px)/1.3 "Silkscreen", monospace; text-transform: uppercase; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 14px; }
 .egg-ui span { font: 400 13px/1.6 "Silkscreen", monospace; color: var(--soft); }
 .egg-x { position: absolute; top: 14px; right: 14px; z-index: 1; }
 @media (max-width: 700px) { .site-footer { grid-template-columns: 1fr 1fr; } .konami { grid-column: 1 / -1; grid-row: 2; } }
