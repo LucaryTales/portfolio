@@ -116,18 +116,18 @@
   }
 
   /* ---------- Terminal caché : le message de la console, sans ouvrir les outils du navigateur ----------
-     On l'ouvre en cliquant sur la ligne « > … » de l'accueil, ou en tapant « iddqd » (clin d'œil à Doom). */
+     On l'ouvre en cliquant sur la ligne "> …" de l'accueil, ou en tapant "iddqd" (clin d'œil à Doom). */
   // IDDQD en lettres ASCII : le code du mode dieu dans Doom
   const ASCII = [' ___ ___  ___   ___  ___  ', '|_ _|   \\|   \\ / _ \\|   \\ ', ' | || |) | |) | (_) | |) |', '|___|___/|___/ \\__\\_\\___/ ', ''].join('\n');
   const TERM = LANG === 'fr'
-    ? ['Degreelessness mode : refusé.', `Ici on ne triche pas. ${SECRETS} secrets sont cachés dans le site.`, 'Trouvés : {n}/' + SECRETS, 'Tape « aide » pour discuter.']
+    ? ['Degreelessness mode : refusé.', `Ici on ne triche pas. ${SECRETS} secrets sont cachés dans le site.`, 'Trouvés : {n}/' + SECRETS, 'Tape "aide" pour discuter.']
     : ['Degreelessness mode: denied.', `No cheating here. ${SECRETS} secrets are hidden in this site.`, 'Found: {n}/' + SECRETS, 'Type "help" to chat.'];
   // réponses de la console ; un indice par secret pas encore trouvé
   const FR = LANG === 'fr';
-  // trois indices par secret, du plus flou au plus précis ; « indice » passe d'un secret à l'autre puis précise
+  // trois indices par secret, du plus flou au plus précis ; "indice" passe d'un secret à l'autre puis précise
   const HINTS = FR ? {
     logo: ['Il y a quelque chose de fragile en haut à gauche.', 'Le logo n\'aime pas qu\'on clique dessus.', 'Clique 5x de suite sur le logo de mon nom en haut à gauche'],
-    minecraft: ['Je fais des builds Minecraft. Il me faudrait un outil.', 'Dans « À propos », un petit bloc traîne à côté de « Builder Minecraft ».', 'Clique sur le bloc dans "À propos", ou tape "minecraft" au clavier'],
+    minecraft: ['Je fais des builds Minecraft. Il me faudrait un outil.', 'Dans "À propos", un petit bloc traîne à côté de "Builder Minecraft".', 'Clique sur le bloc dans "À propos", ou tape "minecraft" au clavier'],
     cube: ['Le cube de l\'accueil n\'aime pas trop la vitesse.', 'Attrape le cube de l\'accueil et lance-le fort.', 'Fais tourner le cube très vite, plusieurs fois d\'affilée, jusqu\'à ce qu\'il chauffe'],
     gears: ['Ma photo cache une petite machine.', 'Les engrenages autour de ma photo tournent si on les attrape.', 'Fais tourner les engrenages de ma photo au-dessus de 150 tr/min pendant une seconde'],
     konami: ['Les vrais joueurs connaissent un code par cœur.', 'Tout en bas de la page, il y a une suite de flèches.', '↑ ↑ ↓ ↓ ← → ← → B A, ou clique sur le konami code en bas de page'],
@@ -144,18 +144,18 @@
   };
   // réponses : un tableau = une phrase au hasard
   const R = FR ? {
-    aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape « plus » pour voir tout le reste.',
+    aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape "plus" pour voir tout le reste.',
     plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
-    bonjour: ['Salut, moi c\'est Lee-Loup ! Bienvenue dans les coulisses du site. Fouille, teste des trucs, casse deux-trois blocs, c\'est fait pour.', 'Hey ! Content de te voir ici, peu de gens trouvent cette console. Tape « aide » pour la suite.', 'Yo ! Tu es dans les coulisses. Fais comme chez toi, mais essuie tes pieds.'],
+    bonjour: ['Salut, moi c\'est Lee-Loup ! Bienvenue dans les coulisses du site. Fouille, teste des trucs, casse deux-trois blocs, c\'est fait pour.', 'Hey ! Content de te voir ici, peu de gens trouvent cette console. Tape "aide" pour la suite.', 'Yo ! Tu es dans les coulisses. Fais comme chez toi, mais essuie tes pieds.'],
     sudo: ['Bien essayé. Ici, l\'admin c\'est moi.', 'Permission refusée. Même avec sudo.', 'Ce n\'est pas parce que tu demandes poliment que je dis oui.'],
     ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt  jeux/',
-    'cat secrets.txt': 'Permission refusée. Tape « indice », c\'est plus simple.',
+    'cat secrets.txt': 'Permission refusée. Tape "indice", c\'est plus simple.',
     'ls jeux': 'konami.exe  dash.exe  idkfa.exe',
-    'cd jeux': 'Tape « jeux ».',
-    jeux: 'Trois mini-jeux sont cachés ici : un avec le code Konami, un qui saute (« dash ») et un qui tire (« idkfa »).',
+    'cd jeux': 'Tape "jeux".',
+    jeux: 'Trois mini-jeux sont cachés ici : un avec le code Konami, un qui saute ("dash") et un qui tire ("idkfa").',
     'rm -rf /': 'Non.',
     iddqd: ['Toujours pas de mode dieu. Je ne vais pas changer d\'avis.', 'Encore ? La réponse est toujours non.'],
-    doom: 'Rip and tear. Tape « idkfa » si tu veux vraiment jouer.',
+    doom: 'Rip and tear. Tape "idkfa" si tu veux vraiment jouer.',
     minecraft: 'Pioche en main. Ferme la console et va casser des trucs.',
     konami: '↑ ↑ ↓ ↓ ← → ← → B A. Ou clique sur les flèches tout en bas.',
     merci: ['De rien.', 'Avec plaisir !', 'C\'est moi qui te remercie d\'être allé jusqu\'ici.'],
@@ -163,9 +163,9 @@
     cafe: 'Erreur 418 : je suis une théière.',
     ping: 'pong',
     pong: 'ping',
-    stage: 'Je cherche un stage, oui. Écris-moi, le mail est tout en bas (ou tape « contact »).',
+    stage: 'Je cherche un stage, oui. Écris-moi, le mail est tout en bas (ou tape "contact").',
     meteo: ['Il pleut sûrement, on est en Bretagne.', 'Grand soleil sur Lannion. Profites-en, ça ne va pas durer.', 'Crachin breton, 12 degrés. Le temps idéal pour rester coder.'],
-    blague: ['Pourquoi les développeurs confondent Halloween et Noël ? Parce que Oct 31 = Dec 25.', 'Il y a 10 sortes de gens : ceux qui comprennent le binaire et les autres.', 'Un creeper entre dans un bar. Plus de bar.', 'Mon code marche et je ne sais pas pourquoi. Je n\'y touche plus.', 'Un pixel rencontre un autre pixel : « On se voit plus tard ? » « Non, on est déjà côte à côte. »', 'J\'ai demandé un logo simple. Le client voulait plus de jaune. Et plus grand. Et plus simple.', 'Combien de designers faut-il pour changer une ampoule ? Une seule, mais tu es sûr que tu la veux en ampoule ?', 'Un monteur ne meurt jamais. Il fait juste un fondu au noir.', 'Le Comic Sans entre dans un bar. Le barman : « On ne sert pas ton genre ici. »', 'Mon disque dur est plein de rushes. Mes rushes sont pleins de « on la refait ».', 'Steve casse un arbre à mains nues. Personne ne pose de questions.', 'Il y a deux sortes de projets : ceux qui sont en retard et ceux qui n\'ont pas encore commencé.', 'CSS, c\'est facile. Il suffit de centrer une div. ... Il suffit.'],
+    blague: ['Pourquoi les développeurs confondent Halloween et Noël ? Parce que Oct 31 = Dec 25.', 'Il y a 10 sortes de gens : ceux qui comprennent le binaire et les autres.', 'Un creeper entre dans un bar. Plus de bar.', 'Mon code marche et je ne sais pas pourquoi. Je n\'y touche plus.', 'Un pixel rencontre un autre pixel : "On se voit plus tard ?" "Non, on est déjà côte à côte."', 'J\'ai demandé un logo simple. Le client voulait plus de jaune. Et plus grand. Et plus simple.', 'Combien de designers faut-il pour changer une ampoule ? Une seule, mais tu es sûr que tu la veux en ampoule ?', 'Un monteur ne meurt jamais. Il fait juste un fondu au noir.', 'Le Comic Sans entre dans un bar. Le barman : "On ne sert pas ton genre ici."', 'Mon disque dur est plein de rushes. Mes rushes sont pleins de "on la refait".', 'Steve casse un arbre à mains nues. Personne ne pose de questions.', 'Il y a deux sortes de projets : ceux qui sont en retard et ceux qui n\'ont pas encore commencé.', 'CSS, c\'est facile. Il suffit de centrer une div. ... Il suffit.'],
     creeper: 'Aw man.',
     gg: 'gg wp',
     lol: 'Content de te faire rire.',
@@ -200,7 +200,7 @@
   };
   // plusieurs façons de dire la même chose
   const ALIAS = { help: 'aide', '?': 'aide', more: 'plus', 'aide plus': 'plus', salut: 'bonjour', hello: 'bonjour', hi: 'bonjour', hey: 'bonjour', coucou: 'bonjour', yo: 'bonjour', whoami: 'bonjour', 'qui es-tu': 'bonjour', 'qui es-tu ?': 'bonjour', thanks: 'merci', 'thank you': 'merci', coffee: 'cafe', internship: 'stage', alternance: 'stage', hint: 'indice', 'rm -rf': 'rm -rf /', quit: 'exit', quitter: 'exit', cls: 'clear', weather: 'meteo', joke: 'blague', games: 'jeux', 'ls games': 'ls jeux', 'cd games': 'cd jeux', geometry: 'dash', 'geometry dash': 'dash', mdr: 'lol', ptdr: 'lol', 'konami code': 'konami' };
-  const UNKNOWN = FR ? ['Commande inconnue. Tape « aide ».', 'Je n\'ai pas compris. Essaie « aide ».', 'Hmm, non. « aide », peut-être ?', 'Ça ne me dit rien. « plus » pour la liste complète.'] : ['Unknown command. Type "help".', 'I didn\'t get that. Try "help".', 'Hmm, no. Maybe "help"?', 'Doesn\'t ring a bell. "more" for the full list.'];
+  const UNKNOWN = FR ? ['Commande inconnue. Tape "aide".', 'Je n\'ai pas compris. Essaie "aide".', 'Hmm, non. "aide", peut-être ?', 'Ça ne me dit rien. "plus" pour la liste complète.'] : ['Unknown command. Type "help".', 'I didn\'t get that. Try "help".', 'Hmm, no. Maybe "help"?', 'Doesn\'t ring a bell. "more" for the full list.'];
   const pick = v => Array.isArray(v) ? v[Math.random() * v.length | 0] : v;
   const gotSecrets = () => { try { return JSON.parse(localStorage.getItem('secrets')) || []; } catch { return []; } };
   // mini-jeux de arcade.js, chargé seulement à la première partie
@@ -340,7 +340,7 @@
     moreOpen = false; applyMore();
   });
 
-  /* sur téléphone : quelques projets seulement, fondus vers le bas, puis « Voir plus » pour le reste */
+  /* sur téléphone : quelques projets seulement, fondus vers le bas, puis "Voir plus" pour le reste */
   const MOBILE = matchMedia('(max-width: 700px)'), LIMIT = 6;
   const more = document.createElement('button');
   more.type = 'button'; more.className = 'btn more-btn'; rows.after(more);
@@ -481,7 +481,7 @@
   const mail = $('#mail');
   // les deux libellés sont superposés dans la même case : la taille du bouton ne bouge pas
   const hint = $('.mono', mail);
-  // une simple icône « copier », remplacée par une coche une fois l'adresse copiée
+  // une simple icône "copier", remplacée par une coche une fois l'adresse copiée
   hint.className = 'hint'; hint.setAttribute('aria-hidden', 'true');
   hint.innerHTML = `<span class="h-copy ms">${T.copy}</span><span class="h-done ms">${T.copied}</span>`;
   mail.title = T.copyLabel; mail.setAttribute('aria-label', `${mail.dataset.mail}, ${T.copyLabel.toLowerCase()}`);
@@ -695,7 +695,7 @@
   const rot = p => M.map(r => r[0] * p[0] + r[1] * p[1] + r[2] * p[2]);
   const proj = ([x, y, z]) => { const k = W * .25, f = 6 / (6 - z); return [W / 2 + x * k * f, H / 2 + y * k * f]; };
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  // chaque face : axes « droite » et « bas » vus de l'extérieur, pour que les images soient à l'endroit
+  // chaque face : axes "droite" et "bas" vus de l'extérieur, pour que les images soient à l'endroit
   const grids = FACES.map(({ n }) => {
     const down = n[1] ? [0, 0, -n[1]] : [0, 1, 0], right = cross(down, n), quads = [];
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {

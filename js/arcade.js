@@ -1,6 +1,6 @@
 // Deux mini-jeux cachés, chargés seulement quand on les lance :
-// « dash » : un cube qui saute en rythme par-dessus des pics (clin d'œil à Geometry Dash), lancé par le point bleu après mon nom ;
-// « doom » : un petit jeu de tir en vue subjective dans un labyrinthe (raycasting), lancé par le code idkfa.
+// "dash" : un cube qui saute en rythme par-dessus des pics (clin d'œil à Geometry Dash), lancé par le point bleu après mon nom ;
+// "doom" : un petit jeu de tir en vue subjective dans un labyrinthe (raycasting), lancé par le code idkfa.
 // Tout est dessiné et joué ici : pas d'image ni de fichier son, la musique est synthétisée en direct.
 window.arcade = (game, FR, onClose) => {
   if (!document.querySelector('link[data-pixel-font]')) {
@@ -241,7 +241,7 @@ window.arcade = (game, FR, onClose) => {
         for (let x = -off; x < W; x += tile) cx.strokeRect(x + 2, g + 4, tile - 4, tile - 4);
         cx.globalAlpha = 1;
         cx.shadowColor = C.a; cx.shadowBlur = 12 + pulse * 18; cx.fillStyle = C.a; cx.fillRect(-30, g, W + 60, 3); cx.shadowBlur = 0;
-        // « Essai n », écrit dans le décor comme dans le jeu d'origine
+        // "Essai n", écrit dans le décor comme dans le jeu d'origine
         text(`${T.attempt} ${attempt}`, W * .6 - dist, g - 220, 38, C.ink, 'center', 10);
         // obstacles
         const t = performance.now() / 1000;

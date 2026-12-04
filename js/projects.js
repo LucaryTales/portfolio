@@ -85,7 +85,7 @@ const projectEntriesFr = [
     "images": ["media/photos/locfit.webp", "media/photos/locfit-2.webp", "media/photos/locfit-3.webp"],
     "category": "dev",
     "summary": "Conception complète, en équipe de trois, d'un site de location de matériel de sport : fonctionnalités, infrastructure, direction artistique et développement.",
-    "description": "Pour la SAE 3.01, nous avons imaginé LocFit, un site de location de matériel de sport. Nous sommes partis d'une page blanche : définir les fonctionnalités (réservation pour une durée donnée, client connu ou non, paiement sur place ou en ligne, points de retrait), concevoir l'infrastructure et la base de données, créer la direction artistique et les maquettes (accueil « près de chez vous », carte des points de retrait, fiches produit avec prix par jour et disponibilité), puis développer le site sur un dépôt commun avec sa documentation.",
+    "description": "Pour la SAE 3.01, nous avons imaginé LocFit, un site de location de matériel de sport. Nous sommes partis d'une page blanche : définir les fonctionnalités (réservation pour une durée donnée, client connu ou non, paiement sur place ou en ligne, points de retrait), concevoir l'infrastructure et la base de données, créer la direction artistique et les maquettes (accueil \"près de chez vous\", carte des points de retrait, fiches produit avec prix par jour et disponibilité), puis développer le site sur un dépôt commun avec sa documentation.",
     "bilan": "Un projet complet de bout en bout, en équipe de trois : passer d'une idée à un site qui fonctionne, répartir le travail, fusionner le code sans casser celui des autres et expliquer individuellement nos choix lors de l'entretien final.",
     "tools": "Figma, HTML, CSS, JavaScript, GitHub"
 },
@@ -109,7 +109,7 @@ const projectEntriesFr = [
     "images": ["media/photos/tregorcine-anim.mp4", "media/photos/tregorcine.webp", "media/photos/tregorcine-2.webp", "media/photos/tregorcine-3.webp"],
     "category": "audiovisuel",
     "summary": "Une carte de vœux animée en stop motion pour 2027, réalisée à trois en papier découpé.",
-    "description": "Avec Matthias et Timéo, nous avons réalisé la carte de vœux 2027 de Trégor Cinéma en stop motion. Le concept : un clap de cinéma qui ouvre l'année, avec un personnage en papier découpé et un titrage façon lettres collées (« Un clap qui marque le début d'une nouvelle histoire… »). Fabrication des éléments, prise de vue image par image, puis montage et déclinaison en affiche et en GIF pour les réseaux.",
+    "description": "Avec Matthias et Timéo, nous avons réalisé la carte de vœux 2027 de Trégor Cinéma en stop motion. Le concept : un clap de cinéma qui ouvre l'année, avec un personnage en papier découpé et un titrage façon lettres collées (\"Un clap qui marque le début d'une nouvelle histoire…\"). Fabrication des éléments, prise de vue image par image, puis montage et déclinaison en affiche et en GIF pour les réseaux.",
     "bilan": "Le stop motion demande une patience énorme : chaque seconde se construit image par image. J'ai appris à préparer un plan de tournage précis et à garder une lumière constante d'une prise à l'autre.",
     "tools": "Stop motion, Papier découpé, Montage vidéo"
 },

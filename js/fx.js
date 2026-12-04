@@ -370,7 +370,7 @@
     }
   }
 
-  /* ---------- Titres de section : brouillés d'avance, ils se « décodent » dès qu'ils entrent à l'écran ---------- */
+  /* ---------- Titres de section : brouillés d'avance, ils se "décodent" dès qu'ils entrent à l'écran ---------- */
   if (!reduced) {
     const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*/<>';
     const rnd = () => GLYPHS[Math.random() * GLYPHS.length | 0];
@@ -439,7 +439,7 @@
           swap = now;
           // en partant : monte vite et reste fort jusqu'au changement de page ; en arrivant : retombe
           const k = leaving ? Math.min(1, t * 4) : (1 - t) * (1 - t);
-          const stall = Math.random() < .2; // des images « figées » rendent le saut plus sec
+          const stall = Math.random() < .2; // des images "figées" rendent le saut plus sec
           turb.setAttribute('seed', Math.random() * 1000 | 0);
           turb.setAttribute('baseFrequency', `0 ${.01 + Math.random() * .06}`);
           funcR.setAttribute('tableValues', Array.from({ length: 10 }, () => Math.random() < .55 ? .5 : Math.random().toFixed(2)).join(' '));
@@ -559,8 +559,8 @@
   }
 
   /* ---------- Secret : le mode pioche ----------
-     On l'obtient en tapant « minecraft » au clavier, ou en touchant le petit bloc en pixels à côté de
-     « Builder Minecraft » dans À propos (l'indice). */
+     On l'obtient en tapant "minecraft" au clavier, ou en touchant le petit bloc en pixels à côté de
+     "Builder Minecraft" dans À propos (l'indice). */
   const mcDd = [...document.querySelectorAll('#apropos dd')].find(d => /minecraft/i.test(d.textContent));
   if (mcDd) {
     const hint = document.createElement('button');
