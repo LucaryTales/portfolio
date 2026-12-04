@@ -23,10 +23,10 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Secrets : petit message en bas de l'écran, et compteur des secrets trouvés ---------- */
-  const SECRETS = 6;
+  const SECRETS = 8;
   const SEC = LANG === 'fr'
-    ? { found: 'Secrets', again: 'Celui-là, tu l’avais déjà', all: 'Les six. Tu as fouillé partout.', dizzy: 'Doucement, il va fondre.', hot: 'Ça sent le cramé.', more: 'Encore un peu…', rpm: 'tr/min' }
-    : { found: 'Secrets', again: 'You already had this one', all: 'All six. You checked everywhere.', dizzy: 'Easy, it’s going to melt.', hot: 'Something’s burning.', more: 'A bit more…', rpm: 'rpm' };
+    ? { found: 'Secrets', again: 'Celui-là, tu l’avais déjà', all: 'Les huit. Tu as fouillé partout.', dizzy: 'Doucement, il va fondre.', hot: 'Ça sent le cramé.', more: 'Encore un peu…', rpm: 'tr/min' }
+    : { found: 'Secrets', again: 'You already had this one', all: 'All eight. You checked everywhere.', dizzy: 'Easy, it’s going to melt.', hot: 'Something’s burning.', more: 'A bit more…', rpm: 'rpm' };
   const toastEl = document.createElement('div');
   toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
   document.body.append(toastEl);
@@ -46,8 +46,8 @@
     toast(msg, isNew ? (got.length >= SECRETS ? SEC.all : `${SEC.found} · ${got.length}/${SECRETS}`) : SEC.again);
   };
   console.log(LANG === 'fr'
-    ? '%cIDDQD%c\nBien tenté, mais pas de mode dieu ici. Il faudra trouver les 6 secrets à la main.\nIndice : les vrais joueurs connaissent un autre code… regarde tout en bas de la page.'
-    : '%cIDDQD%c\nNice try, but there is no god mode here. You will have to find the 6 secrets by hand.\nHint: real gamers know another code… look at the very bottom of the page.',
+    ? '%cIDDQD%c\nBien tenté, mais pas de mode dieu ici. Il faudra trouver les 8 secrets à la main.\nIndice : les vrais joueurs connaissent un autre code… regarde tout en bas de la page.'
+    : '%cIDDQD%c\nNice try, but there is no god mode here. You will have to find the 8 secrets by hand.\nHint: real gamers know another code… look at the very bottom of the page.',
   'font: 900 28px Archivo, sans-serif; letter-spacing: .1em; color: #e0362c; text-shadow: 0 0 8px #ff7a1a', 'font: 13px Archivo, sans-serif; color: inherit');
 
   /* ---------- Menu mobile ---------- */
@@ -124,72 +124,113 @@
     : ['Degreelessness mode: denied.', `No cheating here. ${SECRETS} secrets are hidden in this site.`, 'Found: {n}/' + SECRETS, 'Type "help" to chat.'];
   // réponses de la console ; un indice par secret pas encore trouvé
   const FR = LANG === 'fr';
+  // un indice par secret ; « indice » les donne l'un après l'autre, en sautant ceux déjà trouvés
   const HINTS = FR ? {
-    logo: 'Le logo en haut à gauche n\'aime pas qu\'on clique dessus. Surtout plusieurs fois.',
-    minecraft: 'Dans « À propos », un petit bloc traîne à côté de « Builder Minecraft ».',
-    cube: 'Le cube de l\'accueil, attrape-le et fais-le tourner. Vite.',
+    logo: 'Le logo en haut à gauche n\'aime pas qu\'on clique dessus. Surtout plusieurs fois de suite.',
+    minecraft: 'Dans « À propos », un petit bloc traîne à côté de « Builder Minecraft ». Ou tape « minecraft » n\'importe où.',
+    cube: 'Le cube de l\'accueil, attrape-le et fais-le tourner. Vite. Encore plus vite.',
     gears: 'Les engrenages autour de ma photo tournent si on les attrape. Fais-les chauffer.',
     konami: 'Tout en bas de la page, il y a une suite de flèches. Les vrais joueurs savent quoi en faire.',
+    dash: 'Le point bleu après mon nom n\'est pas qu\'un point. Il saute, même.',
+    doom: 'IDDQD ne marche pas ici, mais Doom avait un autre code. Tape-le ici ou n\'importe où sur la page.',
   } : {
-    logo: 'The logo at the top left doesn\'t like being clicked. Especially many times.',
-    minecraft: 'In "About", a little block sits next to "Minecraft builder".',
-    cube: 'The cube on the home screen: grab it and spin it. Fast.',
+    logo: 'The logo at the top left doesn\'t like being clicked. Especially many times in a row.',
+    minecraft: 'In "About", a little block sits next to "Minecraft builder". Or type "minecraft" anywhere.',
+    cube: 'The cube on the home screen: grab it and spin it. Fast. Even faster.',
     gears: 'The gears around my photo spin when you grab them. Make them overheat.',
     konami: 'At the very bottom of the page there is a row of arrows. Real gamers know what to do.',
+    dash: 'The blue dot after my name isn\'t just a dot. It even jumps.',
+    doom: 'IDDQD doesn\'t work here, but Doom had another code. Type it here or anywhere on the page.',
   };
+  // réponses : un tableau = une phrase au hasard
   const R = FR ? {
-    aide: 'Essaie : indice, secrets, qui, contact, cv, ls, clear, exit. Il y en a d\'autres, cherche un peu.',
-    qui: 'Lee-Loup. Je construis des maps Minecraft, je monte des vidéos, et j\'ai codé ce site à la main.',
-    sudo: 'Bien essayé. Ici, l\'admin c\'est moi.',
-    ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt',
+    aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape « plus » pour voir tout le reste.',
+    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
+    bonjour: ['Salut, moi c\'est Lee-Loup ! Bienvenue dans les coulisses du site. Fouille, teste des trucs, casse deux-trois blocs, c\'est fait pour.', 'Hey ! Content de te voir ici, peu de gens trouvent cette console. Tape « aide » pour la suite.', 'Yo ! Tu es dans les coulisses. Fais comme chez toi, mais essuie tes pieds.'],
+    sudo: ['Bien essayé. Ici, l\'admin c\'est moi.', 'Permission refusée. Même avec sudo.', 'Ce n\'est pas parce que tu demandes poliment que je dis oui.'],
+    ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt  jeux/',
     'cat secrets.txt': 'Permission refusée. Tape « indice », c\'est plus simple.',
+    'ls jeux': 'konami.exe  dash.exe  idkfa.exe',
+    'cd jeux': 'Tape « jeux ».',
+    jeux: 'Trois mini-jeux sont cachés ici : un avec le code Konami, un qui saute (« dash ») et un qui tire (« idkfa »).',
     'rm -rf /': 'Non.',
-    iddqd: 'Toujours pas de mode dieu. Je ne vais pas changer d\'avis.',
-    idkfa: 'Toutes les armes et toutes les clés… pour un portfolio ? Non.',
-    doom: 'Rip and tear. Enfin, pas sur mon site s\'il te plaît.',
+    iddqd: ['Toujours pas de mode dieu. Je ne vais pas changer d\'avis.', 'Encore ? La réponse est toujours non.'],
+    doom: 'Rip and tear. Tape « idkfa » si tu veux vraiment jouer.',
     minecraft: 'Pioche en main. Ferme la console et va casser des trucs.',
     konami: '↑ ↑ ↓ ↓ ← → ← → B A. Ou clique sur les flèches tout en bas.',
-    salut: 'Salut ! Tape « aide » si tu es perdu.',
-    merci: 'De rien.',
+    merci: ['De rien.', 'Avec plaisir !', 'C\'est moi qui te remercie d\'être allé jusqu\'ici.'],
     42: 'Bonne réponse. Mais c\'était quoi la question ?',
     cafe: 'Erreur 418 : je suis une théière.',
     ping: 'pong',
-    stage: 'Je cherche un stage, oui. Écris-moi, le mail est tout en bas.',
+    pong: 'ping',
+    stage: 'Je cherche un stage, oui. Écris-moi, le mail est tout en bas (ou tape « contact »).',
+    meteo: ['Il pleut sûrement, on est en Bretagne.', 'Grand soleil sur Lannion. Profites-en, ça ne va pas durer.', 'Crachin breton, 12 degrés. Le temps idéal pour rester coder.'],
+    blague: ['Pourquoi les développeurs confondent Halloween et Noël ? Parce que Oct 31 = Dec 25.', 'Il y a 10 sortes de gens : ceux qui comprennent le binaire et les autres.', 'Un creeper entre dans un bar. Plus de bar.', 'Mon code marche et je ne sais pas pourquoi. Je n\'y touche plus.'],
+    creeper: 'Aw man.',
+    gg: 'gg wp',
+    lol: 'Content de te faire rire.',
+    lannion: 'La meilleure ville des Côtes-d\'Armor. Je ne suis pas du tout objectif.',
   } : {
-    aide: 'Try: hint, secrets, whoami, contact, cv, ls, clear, exit. There are more, look around.',
-    qui: 'Lee-Loup. I build Minecraft maps, edit videos, and coded this site by hand.',
-    sudo: 'Nice try. I\'m the admin here.',
-    ls: 'projects/  skills/  about/  path/  secrets.txt',
+    aide: 'The basics: hello, hint, secrets, contact, cv, clear, exit.\nType "more" to see everything else.',
+    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, clear, exit.\nAnd maybe a few things I won\'t tell you.',
+    bonjour: ['Hi, I\'m Lee-Loup! Welcome backstage. Dig around, try stuff, break a few blocks, that\'s what it\'s for.', 'Hey! Glad to see you here, not many people find this console. Type "help" for more.', 'Yo! You\'re backstage. Make yourself at home, but wipe your feet.'],
+    sudo: ['Nice try. I\'m the admin here.', 'Permission denied. Even with sudo.', 'Asking politely doesn\'t mean I say yes.'],
+    ls: 'projects/  skills/  about/  path/  secrets.txt  games/',
     'cat secrets.txt': 'Permission denied. Type "hint", it\'s easier.',
+    'ls jeux': 'konami.exe  dash.exe  idkfa.exe',
+    'cd jeux': 'Type "games".',
+    jeux: 'Three mini-games are hidden here: one with the Konami code, one that jumps ("dash") and one that shoots ("idkfa").',
     'rm -rf /': 'No.',
-    iddqd: 'Still no god mode. I won\'t change my mind.',
-    idkfa: 'All weapons and all keys… for a portfolio? No.',
-    doom: 'Rip and tear. Just not on my site, please.',
+    iddqd: ['Still no god mode. I won\'t change my mind.', 'Again? The answer is still no.'],
+    doom: 'Rip and tear. Type "idkfa" if you really want to play.',
     minecraft: 'Pickaxe in hand. Close the console and go break stuff.',
     konami: '↑ ↑ ↓ ↓ ← → ← → B A. Or click the arrows at the very bottom.',
-    salut: 'Hi! Type "help" if you\'re lost.',
-    merci: 'You\'re welcome.',
+    merci: ['You\'re welcome.', 'My pleasure!', 'Thank you for making it this far.'],
     42: 'Right answer. But what was the question?',
     cafe: 'Error 418: I\'m a teapot.',
     ping: 'pong',
-    stage: 'Yes, I\'m looking for an internship. Write to me, the email is at the bottom.',
+    pong: 'ping',
+    stage: 'Yes, I\'m looking for an internship. Write to me, the email is at the bottom (or type "contact").',
+    meteo: ['Probably raining, it\'s Brittany.', 'Sunny in Lannion. Enjoy it, it won\'t last.', 'Breton drizzle, 12 degrees. Perfect weather to stay in and code.'],
+    blague: ['Why do developers mix up Halloween and Christmas? Because Oct 31 = Dec 25.', 'There are 10 kinds of people: those who understand binary and those who don\'t.', 'A creeper walks into a bar. No more bar.', 'My code works and I don\'t know why. I\'m not touching it again.'],
+    creeper: 'Aw man.',
+    gg: 'gg wp',
+    lol: 'Glad I made you laugh.',
+    lannion: 'Best town in the Côtes-d\'Armor. I\'m not biased at all.',
   };
   // plusieurs façons de dire la même chose
-  const ALIAS = { help: 'aide', '?': 'aide', whoami: 'qui', 'qui es-tu': 'qui', 'qui es tu': 'qui', bonjour: 'salut', hello: 'salut', hi: 'salut', coucou: 'salut', yo: 'salut', thanks: 'merci', coffee: 'cafe', internship: 'stage', alternance: 'stage', hint: 'indice', 'rm -rf': 'rm -rf /', quit: 'exit', quitter: 'exit', cls: 'clear' };
-  const UNKNOWN = FR ? ['Commande inconnue. Tape « aide ».', 'Je n\'ai pas compris. Essaie « aide ».', 'Hmm, non. « aide », peut-être ?'] : ['Unknown command. Type "help".', 'I didn\'t get that. Try "help".', 'Hmm, no. Maybe "help"?'];
+  const ALIAS = { help: 'aide', '?': 'aide', more: 'plus', 'aide plus': 'plus', salut: 'bonjour', hello: 'bonjour', hi: 'bonjour', hey: 'bonjour', coucou: 'bonjour', yo: 'bonjour', whoami: 'bonjour', 'qui es-tu': 'bonjour', 'qui es-tu ?': 'bonjour', thanks: 'merci', 'thank you': 'merci', coffee: 'cafe', internship: 'stage', alternance: 'stage', hint: 'indice', 'rm -rf': 'rm -rf /', quit: 'exit', quitter: 'exit', cls: 'clear', weather: 'meteo', joke: 'blague', games: 'jeux', 'ls games': 'ls jeux', 'cd games': 'cd jeux', geometry: 'dash', 'geometry dash': 'dash', mdr: 'lol', ptdr: 'lol', 'konami code': 'konami' };
+  const UNKNOWN = FR ? ['Commande inconnue. Tape « aide ».', 'Je n\'ai pas compris. Essaie « aide ».', 'Hmm, non. « aide », peut-être ?', 'Ça ne me dit rien. « plus » pour la liste complète.'] : ['Unknown command. Type "help".', 'I didn\'t get that. Try "help".', 'Hmm, no. Maybe "help"?', 'Doesn\'t ring a bell. "more" for the full list.'];
+  const pick = v => Array.isArray(v) ? v[Math.random() * v.length | 0] : v;
   const gotSecrets = () => { try { return JSON.parse(localStorage.getItem('secrets')) || []; } catch { return []; } };
+  // mini-jeux de arcade.js, chargé seulement à la première partie
+  const AV = ($('script[src*="site.js"]')?.src.split('?')[1]) || '';
+  const playArcade = name => {
+    if (document.querySelector('.egg')) return;
+    document.querySelector('.term-x')?.click(); // la console passerait au-dessus du jeu
+    window.secret(name, name === 'dash' ? (FR ? 'Le point savait sauter.' : 'The dot could jump.') : (FR ? 'Toutes les armes, toutes les clés.' : 'All weapons, all keys.'));
+    const go = () => window.arcade(name, FR);
+    if (window.arcade) return go();
+    const s = document.createElement('script'); s.src = 'js/arcade.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
+  };
+  const dot = $('.hero h1 em');
+  if (dot) { dot.classList.add('dash-dot'); dot.addEventListener('click', () => playArcade('dash')); }
+  let hintI = 0;
   const answer = raw => {
-    let q = raw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    let q = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     if (q.startsWith('sudo')) q = 'sudo';
     q = ALIAS[q] || q;
     if (q === 'indice') {
       const left = Object.keys(HINTS).filter(k => !gotSecrets().includes(k));
-      return left.length ? HINTS[left[Math.random() * left.length | 0]] : (FR ? 'Tu as tout trouvé. Va prendre l\'air.' : 'You found everything. Go get some fresh air.');
+      return left.length ? HINTS[left[hintI++ % left.length]] : (FR ? 'Tu as tout trouvé. Va prendre l\'air.' : 'You found everything. Go get some fresh air.');
     }
     if (q === 'secrets') return (FR ? 'Trouvés : ' : 'Found: ') + gotSecrets().length + '/' + SECRETS;
     if (q === 'contact') return $('#mail')?.dataset.mail || '';
     if (q === 'cv') { const a = $('a[href*="CV_"]'); if (a) window.open(a.href, '_blank', 'noopener'); return FR ? 'Ouverture du CV…' : 'Opening the CV…'; }
-    return R[q] || UNKNOWN[Math.random() * UNKNOWN.length | 0];
+    if (q === 'date') return new Date().toLocaleString(FR ? 'fr-FR' : 'en-GB', { dateStyle: 'full', timeStyle: 'short' });
+    if (q === 'dash') { setTimeout(() => playArcade('dash'), 700); return FR ? 'Chargement… Saute au bon moment.' : 'Loading… Jump at the right time.'; }
+    if (q === 'idkfa') { setTimeout(() => playArcade('doom'), 700); return FR ? 'Toutes les armes, toutes les clés. Bonne chance.' : 'All weapons, all keys. Good luck.'; }
+    return pick(R[q]) || pick(UNKNOWN);
   };
   let termEl = null;
   const openTerm = () => {
@@ -233,6 +274,7 @@
     if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
     godTyped = (godTyped + e.key.toLowerCase()).slice(-5);
     if (godTyped === 'iddqd') { godTyped = ''; openTerm(); }
+    if (godTyped === 'idkfa' && document.activeElement?.tagName !== 'INPUT') { godTyped = ''; playArcade('doom'); }
   });
 
   /* ---------- Projets ---------- */

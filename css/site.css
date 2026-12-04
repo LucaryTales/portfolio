@@ -599,3 +599,9 @@ html.mining .mc-l, html.mining #bigCta span { cursor: none; }
   96% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .typing.hl { animation: none; } }
+
+/* le point après mon nom : un petit cube qui saute au survol et lance le mini-jeu */
+.dash-dot { display: inline-block; cursor: pointer; }
+.dash-dot:hover { animation: dashhop .5s var(--ease); }
+@keyframes dashhop { 0% { transform: none; } 50% { transform: translateY(-35%) rotate(90deg); } 100% { transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { .dash-dot:hover { animation: none; } }
