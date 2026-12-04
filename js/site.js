@@ -154,7 +154,7 @@
       ? `<video src="${src}" muted playsinline preload="${k ? 'metadata' : 'auto'}" class="${k ? '' : 'is-on'}"${alt && !k ? ` aria-label="${alt}"` : ''}></video>`
       : `<img src="${src}" alt="${k ? '' : alt}" class="${k ? '' : 'is-on'}"${k ? ' loading="lazy"' : ''}>`).join('')
       + (dots && list.length > 1 ? `<div class="dots">${list.map((_, k) => `<button type="button" class="${k ? '' : 'is-on'}" aria-label="${k + 1} / ${list.length}"></button>`).join('')}</div>` : '')
-      + (dots && list.some(isVid) && !reduced ? `<button type="button" class="icon-btn vid-toggle" aria-pressed="false" aria-label="${PAUSE[0]}"><span class="ms" aria-hidden="true">pause</span></button>` : '');
+      + (dots && list.some(isVid) && !reduced ? `<button type="button" class="icon-btn vid-toggle" aria-label="${PAUSE[0]}"><span class="ms" aria-hidden="true">pause</span></button>` : '');
     const media = box._media = [...box.querySelectorAll('img, video')];
     let n = 0, paused = false;
     // une vidéo repart du début quand elle s'affiche ; le diaporama attend qu'elle soit finie
@@ -172,7 +172,6 @@
     const tg = box.querySelector('.vid-toggle');
     if (tg) tg.addEventListener('click', () => {
       paused = !paused;
-      tg.setAttribute('aria-pressed', paused);
       tg.setAttribute('aria-label', PAUSE[paused ? 1 : 0]);
       tg.firstElementChild.textContent = paused ? 'play_arrow' : 'pause';
       const m = media[n];
