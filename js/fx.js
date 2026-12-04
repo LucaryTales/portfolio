@@ -121,7 +121,7 @@
     const cover = (g, filter = 'none') => { g.filter = filter; g.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); g.filter = 'none'; };
     const [D, dx] = mk(); // version tramée de l'image
     // teinte adoucie (80 %) pour que la trame reste discrète
-    const t0 = s.dataset.tint || '#b9a8ff', DARK = bgPx(), dim = v => Math.round(parseInt(v, 16) * (light() ? .55 : .8)), tr = dim(t0.slice(1, 3)), tg = dim(t0.slice(3, 5)), tb = dim(t0.slice(5, 7));
+    const t0 = s.dataset.tint || '#b9a8ff', DARK = bgPx(), dim = v => light() ? Math.round(parseInt(v, 16) * .45 + 255 * .55) : Math.round(parseInt(v, 16) * .8), tr = dim(t0.slice(1, 3)), tg = dim(t0.slice(3, 5)), tb = dim(t0.slice(5, 7));
     const hex = `rgb(${tr},${tg},${tb})`;
     try {
       // 1er choix : on lit les pixels ; trame d'une seule teinte (précalculée dans data-tint)
@@ -131,7 +131,7 @@
       const out = dx.createImageData(cols, rows), buf = new Uint32Array(out.data.buffer);
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         const i = y * cols + x, lum = (px[i * 4] * .2126 + px[i * 4 + 1] * .7152 + px[i * 4 + 2] * .0722) / 255;
-        buf[i] = lum > BAYER[(y % 4) * 4 + x % 4] ? tint : DARK;
+        buf[i] = (light() ? 1 - lum : lum) > BAYER[(y % 4) * 4 + x % 4] ? tint : DARK; // en clair : les ombres de l'image deviennent la trame
       }
       dx.putImageData(out, 0, 0);
     } catch {
@@ -383,6 +383,7 @@
       const txt = h._txt, t0 = performance.now();
       let swap = 0;
       const step = now => {
+        if (h.dataset.lettered) { h.removeAttribute('aria-label'); return; } // mode pioche : le titre est déjà en lettres
         if (now - swap < 60) { requestAnimationFrame(step); return; }
         swap = now;
         const t = now - t0;
@@ -588,25 +589,36 @@
   /* Pendant 30 s, maintenir le clic (ou le doigt) sur une carte, une photo ou une case la fissure petit à
      petit sous les coups de pioche ; elle éclate en pixels, lâche un objet qui file dans la barre d'objets,
      puis repousse quelques secondes plus tard. */
-  const MINE = '.disc article, .tool, .shot, .facts > div, .stats > div, .chips li, .row, .timeline li';
+  const MINE = '.disc article, .tool, .shot, .facts > div, .stats > div, .chips li, .row, .timeline li, .mc-l, #bigCta span:not(.sp)';
+  // les lettres des gros titres deviennent des blocs à casser, une par une
+  const letterize = () => document.querySelectorAll('.sh h2, h1 .line > span').forEach(h => {
+    if (h.dataset.lettered) return; h.dataset.lettered = '1';
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) { const frag = document.createDocumentFragment(); [...c.textContent].forEach(ch => { if (ch.trim()) { const sp = document.createElement('span'); sp.className = 'mc-l'; sp.textContent = ch; frag.append(sp); } else frag.append(ch); }); c.replaceWith(frag); }
+      else if (c.nodeType === 1) walk(c);
+    });
+    if (h._txt) h.textContent = h._txt; // titre encore en train de se décoder : on pose le vrai texte
+    walk(h);
+  });
   const DURATION = 30000;
-  // pioche 16 x 16 dessinée en pixels : O contour, H/h/d tête (clair, moyen, foncé), S/s manche
+  // pioche 16 x 16 dessinée en pixels : tête en arc aux deux pointes égales, manche en diagonale
+  // (O contour, H/h/d tête claire, moyenne, pointes foncées, S/s manche)
   const PICK = [
-    '....OOOOOO......',
-    '..OOHHHHHHOO....',
-    '.OHHhhhhhhHHO...',
-    'OHhhOOOOOOhhHO..',
-    'OhdO.....OOhhdO.',
-    'OdO.....OSsOOhdO',
-    'OO.....OSsO..OdO',
-    '......OSsO...OdO',
-    '.....OSsO.....OO',
-    '....OSsO........',
-    '...OSsO.........',
-    '..OSsO..........',
-    '.OSsO...........',
-    'OSsO............',
-    'OOO.............',
+    '.....OOOO.......',
+    '....OHHHHOO.....',
+    '...OdhhhhHHO....',
+    '..OdOOOOOhhHO...',
+    '...O.....OOhHO..',
+    '.........OSOhHO.',
+    '........OSsOhHO.',
+    '.......OSsO.OhHO',
+    '......OSsO..OhHO',
+    '.....OSsO...OhHO',
+    '....OSsO....OhHO',
+    '...OSsO.....OdO.',
+    '..OSsO.....OdO..',
+    '.OSsO.......O...',
+    '..OO............',
     '................',
   ];
   const pickSprite = (S) => {
@@ -639,6 +651,7 @@
   };
   // l'objet lâché par un bloc : l'icône de la carte, le logo de l'outil, la miniature de la photo, ou un bloc
   const itemOf = el => {
+    if (el.matches('.mc-l, #bigCta span:not(.sp)')) { const ch = el.textContent.trim().toUpperCase(); return { key: 'l:' + ch, html: `<b class="mi-letter">${ch}</b>` }; }
     const ico = el.querySelector('.ico');
     if (ico) return { key: 'i:' + ico.textContent, html: `<span class="ms">${ico.textContent}</span>` };
     const img = el.querySelector('img');
@@ -650,7 +663,7 @@
   function pickaxe() {
     window.secret?.('minecraft', FR ? 'Mode pioche ! Maintiens le clic sur un bloc.' : 'Pickaxe mode! Hold click on a block.');
     if (mining) return;
-    mining = true;
+    mining = true; letterize();
     const root = document.documentElement; root.classList.add('mining');
     const cv = document.createElement('canvas'); cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
     const cx = cv.getContext('2d');
@@ -729,13 +742,43 @@
         s.slot.classList.remove('bump'); void s.slot.offsetWidth; s.slot.classList.add('bump');
       };
     };
+    // l'élément se casse en vrais morceaux : des copies découpées (clip-path) qui volent, tournent et tombent
+    const shards = (el, r, hx, hy) => {
+      const n = r.width * r.height < 6000 ? 2 : 3, parent = el.parentElement;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        const c = el.cloneNode(true);
+        c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+        c.setAttribute('aria-hidden', 'true'); c.removeAttribute('data-mined');
+        Object.assign(c.style, { position: 'absolute', left: '0', top: '0', margin: '0', width: r.width + 'px', height: r.height + 'px', visibility: 'visible', translate: '', filter: '', pointerEvents: 'none', zIndex: 5, transition: 'none', boxSizing: 'border-box' });
+        // découpe irrégulière : chaque morceau a des bords légèrement décalés
+        const jit = () => (Math.random() - .5) * 8;
+        const x0 = i / n * 100 + (i ? jit() : 0), x1 = (i + 1) / n * 100 + (i < n - 1 ? jit() : 0), y0 = j / n * 100 + (j ? jit() : 0), y1 = (j + 1) / n * 100 + (j < n - 1 ? jit() : 0);
+        c.style.clipPath = `polygon(${x0}% ${y0}%, ${x1}% ${y0 + jit() / 2}%, ${x1}% ${y1}%, ${x0}% ${y1 + jit() / 2}%)`;
+        parent.append(c);
+        const r2 = c.getBoundingClientRect(), bx = r.left - r2.left, by = r.top - r2.top;
+        // chaque morceau part à l'opposé du point frappé, avec un peu de hasard
+        const cxp = r.left + (i + .5) / n * r.width, cyp = r.top + (j + .5) / n * r.height;
+        const ang = Math.atan2(cyp - hy, cxp - hx), sp = 140 + Math.random() * 160;
+        const vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp - 260, rot = (Math.random() - .5) * 70;
+        const ox = (i + .5) / n * 100, oy = (j + .5) / n * 100;
+        c.style.transformOrigin = `${ox}% ${oy}%`;
+        const keys = [];
+        for (let k = 0; k <= 6; k++) {
+          const t = k / 6 * .9;
+          keys.push({ transform: `translate(${bx + vx * t}px, ${by + vy * t + 1100 * t * t}px) rotate(${rot * t / .9}deg) scale(${1 - t * .25})`, opacity: k > 3 ? 1 - (k - 3) / 3 : 1 });
+        }
+        c.animate(keys, { duration: 900, easing: 'linear', fill: 'both' }).onfinish = () => c.remove();
+      }
+    };
     const burst = el => {
-      const r = el.getBoundingClientRect(), { bits: B } = pal(), n = Math.min(180, 50 + r.width * r.height / 1300 | 0);
+      const r = el.getBoundingClientRect(), { bits: B } = pal(), n = Math.min(90, 20 + r.width * r.height / 2500 | 0);
       for (let i = 0; i < n; i++) {
         const x = r.left + Math.random() * r.width, y = r.top + Math.random() * r.height;
-        bits.push({ x, y, vx: (x - (r.left + r.width / 2)) * (1.5 + Math.random() * 2), vy: -120 - Math.random() * 280, s: 3 + Math.random() * 6 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .9 + Math.random() * .8, spin: Math.random() * 6 - 3 });
+        bits.push({ x, y, vx: (x - (r.left + r.width / 2)) * (1.5 + Math.random() * 2), vy: -120 - Math.random() * 280, s: 2 + Math.random() * 4 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .7 + Math.random() * .6 });
       }
-      el.dataset.mined = '1'; el.style.translate = ''; el.style.filter = ''; el.style.visibility = 'hidden';
+      el.style.translate = ''; el.style.filter = ''; el.style.scale = '';
+      shards(el, r, ptr ? ptr[0] : r.left + r.width / 2, ptr ? ptr[1] : r.top + r.height / 2);
+      el.dataset.mined = '1'; el.style.visibility = 'hidden';
       sfx('break'); collect(el, r.left + r.width / 2, r.top + r.height / 2);
       setTimeout(() => {
         el.style.visibility = '';
@@ -760,6 +803,7 @@
         if (dig.hit > .16) { // coup de pioche : le bloc tressaute, s'assombrit un peu et lâche des éclats
           dig.hit = 0; sfx('hit');
           dig.el.style.translate = `${(Math.random() - .5) * 4}px ${(Math.random() - .5) * 4}px`;
+          dig.el.animate([{ scale: .975 }, { scale: 1 }], { duration: 120, easing: 'ease-out' });
           for (let i = 0; i < 5; i++) bits.push({ x: ptr[0], y: ptr[1], vx: (Math.random() - .5) * 240, vy: -90 - Math.random() * 170, s: 2 + Math.random() * 3 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .55, spin: 0 });
         }
         const p = Math.min(1, dig.t / dig.need), stage = Math.floor(p * 10) / 10; // 10 paliers de fissure
@@ -790,7 +834,7 @@
         swing = dig ? (dig.hit / .16) : Math.max(0, swing - dt * 4);
         const ang = dig ? -.9 * Math.sin(Math.PI * Math.min(1, swing)) + .25 : -.15;
         cx.save(); cx.translate(ptr[0], ptr[1]); cx.rotate(ang); cx.imageSmoothingEnabled = false;
-        cx.drawImage(sprite, -4, -24); // la pointe gauche de la tête touche le pointeur
+        cx.drawImage(sprite, -14, -14); // la pointe gauche de la tête touche le pointeur
         cx.restore();
       }
       if (now < end || bits.length || dig) requestAnimationFrame(frame); else finish();

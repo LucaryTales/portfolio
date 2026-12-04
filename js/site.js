@@ -355,7 +355,7 @@
 
   /* ---------- Gros titre contact : vague de lettres à ressort ---------- */
   const big = $('#bigCta');
-  big.innerHTML = big.innerHTML.split(/(<br>)/).map(s => s === '<br>' ? s : [...s].map(ch => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('')).join('');
+  big.innerHTML = big.innerHTML.split(/(<br>)/).map(s => s === '<br>' ? s : [...s].map(ch => `${ch === ' ' ? '<span class="sp">&nbsp;</span>' : '<span>' + ch + '</span>'}`).join('')).join('');
   const L = $$('span', big).map(el => ({ el, y: 0, v: 0, r: 0, vr: 0, x: 0, line: 0 }));
   // chaque lettre porte le dégradé, recalé sur sa position (offset* : insensible aux transformations en cours)
   const fitGrad = () => {

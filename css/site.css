@@ -570,3 +570,12 @@ html.mining .toast { bottom: 104px; }
 .term-x { margin-left: auto; background: none; border: 0; color: var(--mute); cursor: pointer; display: grid; }
 .term-x .ms { font-size: 18px; }
 .term pre { margin: 0; padding: 14px 16px 18px; white-space: pre-wrap; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.6; color: var(--soft); min-height: 150px; }
+
+/* paragraphes : pas de mot seul sur la dernière ligne */
+p, li, dd { text-wrap: pretty; }
+.sh p { text-wrap: balance; }
+
+/* mode pioche : lettres des gros titres cassables une à une */
+.mc-l { display: inline-block; }
+html.mining .mc-l, html.mining #bigCta span { cursor: none; }
+.mi-letter { display: grid; place-items: center; width: 26px; height: 26px; font: 900 20px/1 var(--disp); color: var(--acc2); }
