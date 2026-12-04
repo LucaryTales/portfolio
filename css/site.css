@@ -562,7 +562,7 @@ html.mining .toast { bottom: 104px; }
 .term-link { cursor: pointer; }
 .term-link:hover { color: var(--acc2); }
 .term { position: fixed; left: 20px; bottom: 20px; z-index: 580; width: min(460px, calc(100vw - 40px)); border: var(--bw) solid var(--line); border-radius: 10px; overflow: hidden;
-  background: rgb(var(--bg2-rgb) / .96); box-shadow: 0 20px 60px rgb(0 0 0 / .4), 0 0 40px rgb(var(--acc-rgb) / .2); opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s var(--ease); }
+  background: rgb(var(--bg2-rgb)); box-shadow: 0 20px 60px rgb(0 0 0 / .4), 0 0 40px rgb(var(--acc-rgb) / .2); opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s var(--ease); }
 .term.on { opacity: 1; transform: none; }
 .term-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: var(--bw) solid var(--line); }
 .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
@@ -581,3 +581,21 @@ p, li, dd { text-wrap: pretty; }
 html.mining .mc-l, html.mining #bigCta span { cursor: none; }
 .mi-letter { display: grid; place-items: center; width: 26px; height: 26px; font: 900 20px/1 var(--disp); color: var(--acc2); }
 @media (max-width: 900px) { .term { top: 80px; bottom: auto; } }
+
+/* console : zone de saisie */
+.term-body { max-height: min(60vh, 420px); overflow-y: auto; padding-bottom: 12px; }
+.term-in { display: flex; gap: 8px; padding: 0 16px; font: 13px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--acc2); }
+.term-in[hidden] { display: none; }
+.term-in input { flex: 1; min-width: 0; background: none; border: 0; outline: none; padding: 0; font: inherit; color: var(--ink); caret-color: var(--acc2); }
+@media (hover: none) { .term-in input { font-size: 16px; } } /* évite le zoom auto d'iOS */
+
+/* ligne qui s'écrit : le mot-indice de la console attire l'œil */
+.typing { display: inline-block; }
+.typing.hl { color: var(--acc2); text-shadow: 0 0 10px rgb(var(--acc2-rgb) / .7); animation: hlglitch 1.6s steps(1) infinite; }
+@keyframes hlglitch {
+  0%, 86%, 100% { transform: none; text-shadow: 0 0 10px rgb(var(--acc2-rgb) / .7); }
+  88% { transform: translateX(-2px); text-shadow: 2px 0 rgb(var(--acc-rgb) / .9), -2px 0 rgb(var(--acc2-rgb) / .9); }
+  92% { transform: translateX(2px) skewX(-8deg); text-shadow: -2px 0 rgb(var(--acc-rgb) / .9), 2px 0 rgb(var(--acc2-rgb) / .9); }
+  96% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .typing.hl { animation: none; } }

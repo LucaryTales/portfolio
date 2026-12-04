@@ -106,8 +106,9 @@
   if (tEl) {
     let wi = 0, ci = 0, del = false;
     const type = () => {
-      const w = T.words[wi]; tEl.textContent = '> ' + w.slice(0, ci);
-      if (!del && ci === w.length) { del = true; return setTimeout(type, 1500); }
+      const w = T.words[wi], hint = wi === T.words.length - 1; // le dernier mot montre comment ouvrir la console
+      tEl.textContent = '> ' + w.slice(0, ci); tEl.classList.toggle('hl', hint);
+      if (!del && ci === w.length) { del = true; return setTimeout(type, hint ? 3500 : 1500); }
       if (del && ci === 0) { del = false; wi = (wi + 1) % T.words.length; }
       ci += del ? -1 : 1; setTimeout(type, del ? 35 : 70);
     };
@@ -119,24 +120,110 @@
   // IDDQD en lettres ASCII : le code du mode dieu dans Doom
   const ASCII = [' ___ ___  ___   ___  ___  ', '|_ _|   \\|   \\ / _ \\|   \\ ', ' | || |) | |) | (_) | |) |', '|___|___/|___/ \\__\\_\\___/ ', ''].join('\n');
   const TERM = LANG === 'fr'
-    ? ['Degreelessness mode : refusé.', `Ici on ne triche pas. ${SECRETS} secrets sont cachés dans le site.`, 'Trouvés : {n}/' + SECRETS, 'Indice : il y a un autre code, tout en bas de la page.']
-    : ['Degreelessness mode: denied.', `No cheating here. ${SECRETS} secrets are hidden in this site.`, 'Found: {n}/' + SECRETS, 'Hint: there is another code at the very bottom of the page.'];
+    ? ['Degreelessness mode : refusé.', `Ici on ne triche pas. ${SECRETS} secrets sont cachés dans le site.`, 'Trouvés : {n}/' + SECRETS, 'Tape « aide » pour discuter.']
+    : ['Degreelessness mode: denied.', `No cheating here. ${SECRETS} secrets are hidden in this site.`, 'Found: {n}/' + SECRETS, 'Type "help" to chat.'];
+  // réponses de la console ; un indice par secret pas encore trouvé
+  const FR = LANG === 'fr';
+  const HINTS = FR ? {
+    logo: 'Le logo en haut à gauche n\'aime pas qu\'on clique dessus. Surtout plusieurs fois.',
+    minecraft: 'Dans « À propos », un petit bloc traîne à côté de « Builder Minecraft ».',
+    cube: 'Le cube de l\'accueil, attrape-le et fais-le tourner. Vite.',
+    gears: 'Les engrenages autour de ma photo tournent si on les attrape. Fais-les chauffer.',
+    konami: 'Tout en bas de la page, il y a une suite de flèches. Les vrais joueurs savent quoi en faire.',
+  } : {
+    logo: 'The logo at the top left doesn\'t like being clicked. Especially many times.',
+    minecraft: 'In "About", a little block sits next to "Minecraft builder".',
+    cube: 'The cube on the home screen: grab it and spin it. Fast.',
+    gears: 'The gears around my photo spin when you grab them. Make them overheat.',
+    konami: 'At the very bottom of the page there is a row of arrows. Real gamers know what to do.',
+  };
+  const R = FR ? {
+    aide: 'Essaie : indice, secrets, qui, contact, cv, ls, clear, exit. Il y en a d\'autres, cherche un peu.',
+    qui: 'Lee-Loup. Je construis des maps Minecraft, je monte des vidéos, et j\'ai codé ce site à la main.',
+    sudo: 'Bien essayé. Ici, l\'admin c\'est moi.',
+    ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt',
+    'cat secrets.txt': 'Permission refusée. Tape « indice », c\'est plus simple.',
+    'rm -rf /': 'Non.',
+    iddqd: 'Toujours pas de mode dieu. Je ne vais pas changer d\'avis.',
+    idkfa: 'Toutes les armes et toutes les clés… pour un portfolio ? Non.',
+    doom: 'Rip and tear. Enfin, pas sur mon site s\'il te plaît.',
+    minecraft: 'Pioche en main. Ferme la console et va casser des trucs.',
+    konami: '↑ ↑ ↓ ↓ ← → ← → B A. Ou clique sur les flèches tout en bas.',
+    salut: 'Salut ! Tape « aide » si tu es perdu.',
+    merci: 'De rien.',
+    42: 'Bonne réponse. Mais c\'était quoi la question ?',
+    cafe: 'Erreur 418 : je suis une théière.',
+    ping: 'pong',
+    stage: 'Je cherche un stage, oui. Écris-moi, le mail est tout en bas.',
+  } : {
+    aide: 'Try: hint, secrets, whoami, contact, cv, ls, clear, exit. There are more, look around.',
+    qui: 'Lee-Loup. I build Minecraft maps, edit videos, and coded this site by hand.',
+    sudo: 'Nice try. I\'m the admin here.',
+    ls: 'projects/  skills/  about/  path/  secrets.txt',
+    'cat secrets.txt': 'Permission denied. Type "hint", it\'s easier.',
+    'rm -rf /': 'No.',
+    iddqd: 'Still no god mode. I won\'t change my mind.',
+    idkfa: 'All weapons and all keys… for a portfolio? No.',
+    doom: 'Rip and tear. Just not on my site, please.',
+    minecraft: 'Pickaxe in hand. Close the console and go break stuff.',
+    konami: '↑ ↑ ↓ ↓ ← → ← → B A. Or click the arrows at the very bottom.',
+    salut: 'Hi! Type "help" if you\'re lost.',
+    merci: 'You\'re welcome.',
+    42: 'Right answer. But what was the question?',
+    cafe: 'Error 418: I\'m a teapot.',
+    ping: 'pong',
+    stage: 'Yes, I\'m looking for an internship. Write to me, the email is at the bottom.',
+  };
+  // plusieurs façons de dire la même chose
+  const ALIAS = { help: 'aide', '?': 'aide', whoami: 'qui', 'qui es-tu': 'qui', 'qui es tu': 'qui', bonjour: 'salut', hello: 'salut', hi: 'salut', coucou: 'salut', yo: 'salut', thanks: 'merci', coffee: 'cafe', internship: 'stage', alternance: 'stage', hint: 'indice', 'rm -rf': 'rm -rf /', quit: 'exit', quitter: 'exit', cls: 'clear' };
+  const UNKNOWN = FR ? ['Commande inconnue. Tape « aide ».', 'Je n\'ai pas compris. Essaie « aide ».', 'Hmm, non. « aide », peut-être ?'] : ['Unknown command. Type "help".', 'I didn\'t get that. Try "help".', 'Hmm, no. Maybe "help"?'];
+  const gotSecrets = () => { try { return JSON.parse(localStorage.getItem('secrets')) || []; } catch { return []; } };
+  const answer = raw => {
+    let q = raw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    if (q.startsWith('sudo')) q = 'sudo';
+    q = ALIAS[q] || q;
+    if (q === 'indice') {
+      const left = Object.keys(HINTS).filter(k => !gotSecrets().includes(k));
+      return left.length ? HINTS[left[Math.random() * left.length | 0]] : (FR ? 'Tu as tout trouvé. Va prendre l\'air.' : 'You found everything. Go get some fresh air.');
+    }
+    if (q === 'secrets') return (FR ? 'Trouvés : ' : 'Found: ') + gotSecrets().length + '/' + SECRETS;
+    if (q === 'contact') return $('#mail')?.dataset.mail || '';
+    if (q === 'cv') { const a = $('a[href*="CV_"]'); if (a) window.open(a.href, '_blank', 'noopener'); return FR ? 'Ouverture du CV…' : 'Opening the CV…'; }
+    return R[q] || UNKNOWN[Math.random() * UNKNOWN.length | 0];
+  };
   let termEl = null;
   const openTerm = () => {
     if (termEl) return;
-    window.secret('console', LANG === 'fr' ? 'Tu as trouvé la console.' : 'You found the console.');
-    let got = []; try { got = JSON.parse(localStorage.getItem('secrets')) || []; } catch {}
+    window.secret('console', FR ? 'Tu as trouvé la console.' : 'You found the console.');
+    const got = gotSecrets();
     termEl = document.createElement('div');
     termEl.className = 'term'; termEl.setAttribute('role', 'dialog'); termEl.setAttribute('aria-label', 'Console');
-    termEl.innerHTML = `<div class="term-bar"><i></i><i></i><i></i><span class="mono">console</span><button type="button" class="term-x" aria-label="${LANG === 'fr' ? 'Fermer' : 'Close'}"><span class="ms" aria-hidden="true">close</span></button></div><pre></pre>`;
+    termEl.innerHTML = `<div class="term-bar"><i></i><i></i><i></i><span class="mono">console</span><button type="button" class="term-x" aria-label="${FR ? 'Fermer' : 'Close'}"><span class="ms" aria-hidden="true">close</span></button></div><div class="term-body"><pre></pre><form class="term-in" hidden><span aria-hidden="true">&gt;</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${FR ? 'Commande' : 'Command'}"></form></div>`;
     document.body.append(termEl);
     requestAnimationFrame(() => termEl.classList.add('on'));
-    const pre = $('pre', termEl), text = ASCII + '\n' + TERM.map(l => l.replace('{n}', got.length)).join('\n');
+    const pre = $('pre', termEl), form = $('form', termEl), input = $('input', termEl), body = $('.term-body', termEl);
+    const text = ASCII + '\n' + TERM.map(l => l.replace('{n}', got.length)).join('\n');
     let i = ASCII.length; // le logo s'affiche d'un coup, le texte s'écrit
-    const tick = () => { if (!termEl) return; pre.textContent = text.slice(0, i) + (i < text.length ? '█' : ''); if (i++ < text.length) setTimeout(tick, reduced ? 0 : text[i - 1] === '\n' ? 220 : 22); };
+    const tick = () => {
+      if (!termEl) return;
+      pre.textContent = text.slice(0, i) + (i < text.length ? '█' : '');
+      if (i++ < text.length) return setTimeout(tick, reduced ? 0 : text[i - 1] === '\n' ? 220 : 22);
+      form.hidden = false; if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
+    };
     tick();
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = input.value.trim(); input.value = '';
+      if (!v) return;
+      const q = v.toLowerCase();
+      if (q === 'clear' || q === 'cls') { pre.textContent = ''; return; }
+      if (q === 'exit' || q === 'quit' || q === 'quitter') return close();
+      pre.textContent += `\n> ${v}\n${answer(v)}`;
+      body.scrollTop = body.scrollHeight;
+    });
     const close = () => { if (!termEl) return; const el = termEl; termEl = null; el.classList.remove('on'); setTimeout(() => el.remove(), 400); removeEventListener('keydown', esc); removeEventListener('scroll', onScroll); };
-    const y0 = scrollY, onScroll = () => { if (Math.abs(scrollY - y0) > 60) close(); };
+    // se ferme quand on fait défiler la page, sauf pendant qu'on écrit (le clavier mobile fait défiler)
+    const y0 = scrollY, onScroll = () => { if (document.activeElement !== input && Math.abs(scrollY - y0) > 60) close(); };
     const esc = e => { if (e.key === 'Escape') close(); };
     $('.term-x', termEl).addEventListener('click', close); addEventListener('keydown', esc); addEventListener('scroll', onScroll, { passive: true });
   };
