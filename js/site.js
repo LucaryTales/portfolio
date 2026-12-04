@@ -6,13 +6,13 @@
   const T = {
     fr: {
       cats: { all: 'Tout', design: 'Design & jeu', audiovisuel: 'Audiovisuel', com: 'Strat & com', dev: 'Web' },
-      words: ['game designer', 'level designer', 'monteur vidéo', 'builder minecraft', 'doubleur', 'illustrateur', 'dev front-end'],
+      words: ['game designer', 'level designer', 'monteur vidéo', 'builder minecraft', 'doubleur', 'illustrateur', 'dev front-end', 'tape iddqd ou clique ici'],
       faces: ['Projets', 'Savoir-faire', 'Outils', 'À propos', 'Parcours', 'Contact'],
       copied: 'check', copy: 'content_copy', copyLabel: "Copier l'adresse e-mail", open: 'Voir le projet', more: 'Voir plus', less: 'Voir moins',
     },
     en: {
       cats: { all: 'All', design: 'Design & games', audiovisuel: 'Video & audio', com: 'Strategy & comms', dev: 'Web' },
-      words: ['game designer', 'level designer', 'video editor', 'minecraft builder', 'voice actor', 'illustrator', 'front-end dev'],
+      words: ['game designer', 'level designer', 'video editor', 'minecraft builder', 'voice actor', 'illustrator', 'front-end dev', 'type iddqd or click here'],
       faces: ['Projects', 'Skills', 'Tools', 'About', 'Education', 'Contact'],
       copied: 'check', copy: 'content_copy', copyLabel: 'Copy email address', open: 'View project', more: 'Show more', less: 'Show less',
     },
@@ -116,9 +116,11 @@
 
   /* ---------- Terminal caché : le message de la console, sans ouvrir les outils du navigateur ----------
      On l'ouvre en cliquant sur la ligne « > … » de l'accueil, ou en tapant « iddqd » (clin d'œil à Doom). */
+  // IDDQD en lettres ASCII : le code du mode dieu dans Doom
+  const ASCII = [' ___ ___  ___   ___  ___  ', '|_ _|   \\|   \\ / _ \\|   \\ ', ' | || |) | |) | (_) | |) |', '|___|___/|___/ \\__\\_\\___/ ', ''].join('\n');
   const TERM = LANG === 'fr'
-    ? ['> IDDQD', 'Bien tenté, mais pas de mode dieu ici.', `Il y a ${SECRETS} secrets cachés dans ce site.`, 'Trouvés : {n}/' + SECRETS, 'Indice : les vrais joueurs connaissent un autre code… regarde tout en bas de la page.']
-    : ['> IDDQD', 'Nice try, but there is no god mode here.', `There are ${SECRETS} secrets hidden in this site.`, 'Found: {n}/' + SECRETS, 'Hint: real gamers know another code… look at the very bottom of the page.'];
+    ? ['Degreelessness mode : refusé.', `Ici on ne triche pas. ${SECRETS} secrets sont cachés dans le site.`, 'Trouvés : {n}/' + SECRETS, 'Indice : il y a un autre code, tout en bas de la page.']
+    : ['Degreelessness mode: denied.', `No cheating here. ${SECRETS} secrets are hidden in this site.`, 'Found: {n}/' + SECRETS, 'Hint: there is another code at the very bottom of the page.'];
   let termEl = null;
   const openTerm = () => {
     if (termEl) return;
@@ -128,15 +130,16 @@
     termEl.innerHTML = `<div class="term-bar"><i></i><i></i><i></i><span class="mono">console</span><button type="button" class="term-x" aria-label="${LANG === 'fr' ? 'Fermer' : 'Close'}"><span class="ms" aria-hidden="true">close</span></button></div><pre></pre>`;
     document.body.append(termEl);
     requestAnimationFrame(() => termEl.classList.add('on'));
-    const pre = $('pre', termEl), text = TERM.map(l => l.replace('{n}', got.length)).join('\n');
-    let i = 0;
+    const pre = $('pre', termEl), text = ASCII + '\n' + TERM.map(l => l.replace('{n}', got.length)).join('\n');
+    let i = ASCII.length; // le logo s'affiche d'un coup, le texte s'écrit
     const tick = () => { if (!termEl) return; pre.textContent = text.slice(0, i) + (i < text.length ? '█' : ''); if (i++ < text.length) setTimeout(tick, reduced ? 0 : text[i - 1] === '\n' ? 220 : 22); };
     tick();
-    const close = () => { if (!termEl) return; const el = termEl; termEl = null; el.classList.remove('on'); setTimeout(() => el.remove(), 400); removeEventListener('keydown', esc); };
+    const close = () => { if (!termEl) return; const el = termEl; termEl = null; el.classList.remove('on'); setTimeout(() => el.remove(), 400); removeEventListener('keydown', esc); removeEventListener('scroll', onScroll); };
+    const y0 = scrollY, onScroll = () => { if (Math.abs(scrollY - y0) > 60) close(); };
     const esc = e => { if (e.key === 'Escape') close(); };
-    $('.term-x', termEl).addEventListener('click', close); addEventListener('keydown', esc);
+    $('.term-x', termEl).addEventListener('click', close); addEventListener('keydown', esc); addEventListener('scroll', onScroll, { passive: true });
   };
-  if (tEl) { tEl.classList.add('term-link'); tEl.addEventListener('click', openTerm); }
+  if (tEl) { tEl.classList.add('term-link'); tEl.title = LANG === 'fr' ? 'Ouvrir la console' : 'Open the console'; tEl.addEventListener('click', openTerm); }
   let godTyped = '';
   addEventListener('keydown', e => {
     if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -378,7 +381,7 @@
     bigRaf = 0; let busy = false;
     L.forEach((l, k) => {
       let ty = 0, tr = 0;
-      if (!still && (enterT === null || t - enterT < k * 38)) ty = 90;
+      if (!still && (enterT === null || t - enterT < k * 24)) ty = 90;
       else if (mx !== null && !still) {
         const dx = mx - l.x, near = Math.abs(my - l.line) < l.h * .55, w = near ? Math.exp(-(dx * dx) / 9000) : 0;
         ty = -26 * w; tr = Math.max(-8, Math.min(8, -dx / 14)) * w;
@@ -392,7 +395,7 @@
     if (busy) bigRaf = requestAnimationFrame(bigTick);
   };
   const bigWake = () => { if (!bigRaf) bigRaf = requestAnimationFrame(bigTick); };
-  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { enterT = performance.now(); bigWake(); ob.disconnect(); } }, { threshold: .3 }).observe(big);
+  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { enterT = performance.now(); bigWake(); ob.disconnect(); } }, { rootMargin: '0px 0px -8% 0px' }).observe(big);
   bigWake();
   big.addEventListener('pointermove', e => { const r = big.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; bigWake(); });
   big.addEventListener('pointerleave', () => { mx = null; bigWake(); });
