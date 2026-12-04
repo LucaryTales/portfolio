@@ -587,7 +587,7 @@
           path(pts);
         } else path(pts);
         cx.strokeStyle = on ? `rgba(${C.on},${.5 + .5 * rev[i][k]})` : front ? C.front : C.back;
-        cx.lineWidth = on ? 1.6 : front ? 1.2 : 1; cx.shadowColor = C.glow; cx.shadowBlur = front ? 8 : 0;
+        cx.lineWidth = on ? 2.6 : front ? 2 : 1.6; cx.shadowColor = C.glow; cx.shadowBlur = front ? 8 : 0;
         cx.setLineDash(front ? [] : [3, 4]); cx.stroke();
         // survol testé sur la forme au repos (sans relief) : la face qui bouge ne peut pas se retirer sous le curseur
         if (front && inside(mouse, q.map(p => proj(rot(p))))) { h = i; ht = [gi, gj]; if (i === hover) keep = ht; lastTile = ht; }
