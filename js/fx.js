@@ -557,13 +557,14 @@
     });
   }
 
-  /* ---------- Secret : taper « minecraft » au clavier fait tomber des blocs ----------
-     Indice : un petit bloc en pixels, de la couleur du texte, à côté de « Builder Minecraft » dans À propos. */
+  /* ---------- Secret : le mode pioche ----------
+     On l'obtient en tapant « minecraft » au clavier, ou en touchant le petit bloc en pixels à côté de
+     « Builder Minecraft » dans À propos (l'indice). */
   const mcDd = [...document.querySelectorAll('#apropos dd')].find(d => /minecraft/i.test(d.textContent));
   if (mcDd) {
-    const hint = document.createElement('span');
-    hint.className = 'mc-hint'; hint.tabIndex = 0;
-    hint.dataset.hint = FR ? 'Tape mon jeu préféré au clavier…' : 'Type my favourite game on your keyboard…';
+    const hint = document.createElement('button');
+    hint.type = 'button'; hint.className = 'mc-hint';
+    hint.dataset.hint = FR ? 'Tape le nom de mon jeu préféré… ou touche ce bloc' : 'Type my favourite game… or tap this block';
     hint.setAttribute('aria-label', hint.dataset.hint);
     // bloc d'herbe 8 x 8 en pixels, en nuances de la couleur du texte
     const OP = [.95, .75, .55, .4];
@@ -573,6 +574,7 @@
       px += `<rect x="${x}" y="${y}" width="1" height="1" fill-opacity="${top ? OP[(x + y) % 2] : OP[2 + (x * 5 + y * 3) % 2]}"/>`;
     }
     hint.innerHTML = `<svg viewBox="0 0 8 8" width="14" height="14" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${px}</svg>`;
+    hint.addEventListener('click', () => pickaxe());
     mcDd.append(' ', hint);
   }
   const WORD = 'minecraft';
@@ -583,9 +585,67 @@
     if (typed === WORD) { typed = ''; pickaxe(); }
   });
 
-  /* Mode pioche : pendant 30 s, maintenir le clic sur une carte, une photo ou une case la fissure
-     petit à petit, puis elle éclate en pixels et repousse quelques secondes plus tard. */
-  const MINE = '.disc article, .tool, .shot, .facts > div, .stats > div, .chips li, .row, .tl-wrap .card, .timeline li';
+  /* Pendant 30 s, maintenir le clic (ou le doigt) sur une carte, une photo ou une case la fissure petit à
+     petit sous les coups de pioche ; elle éclate en pixels, lâche un objet qui file dans la barre d'objets,
+     puis repousse quelques secondes plus tard. */
+  const MINE = '.disc article, .tool, .shot, .facts > div, .stats > div, .chips li, .row, .timeline li';
+  const DURATION = 30000;
+  // pioche 16 x 16 dessinée en pixels : O contour, H/h/d tête (clair, moyen, foncé), S/s manche
+  const PICK = [
+    '....OOOOOO......',
+    '..OOHHHHHHOO....',
+    '.OHHhhhhhhHHO...',
+    'OHhhOOOOOOhhHO..',
+    'OhdO.....OOhhdO.',
+    'OdO.....OSsOOhdO',
+    'OO.....OSsO..OdO',
+    '......OSsO...OdO',
+    '.....OSsO.....OO',
+    '....OSsO........',
+    '...OSsO.........',
+    '..OSsO..........',
+    '.OSsO...........',
+    'OSsO............',
+    'OOO.............',
+    '................',
+  ];
+  const pickSprite = (S) => {
+    const c = document.createElement('canvas'); c.width = c.height = 16 * S;
+    const x = c.getContext('2d'), L = light();
+    const col = L ? { O: '#3a2b29', H: '#ffd6e4', h: '#f4a5c2', d: '#df7299', S: '#b3a19c', s: '#826d68' }
+      : { O: '#07061a', H: '#c9f7ff', h: '#5ee7ff', d: '#b06cff', S: '#d8d4f5', s: '#8d88b8' };
+    PICK.forEach((row, j) => [...row].forEach((ch, i) => { if (col[ch]) { x.fillStyle = col[ch]; x.fillRect(i * S, j * S, S, S); } }));
+    return c;
+  };
+  // petits sons de chantier, très discrets
+  let ac = null;
+  const sfx = (kind) => {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime, len = kind === 'break' ? .22 : kind === 'pop' ? .12 : .06;
+      if (kind === 'pop') {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(1040, t + .1);
+        g.gain.setValueAtTime(.035, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); return;
+      }
+      const buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = buf; f.type = 'bandpass'; f.frequency.value = kind === 'break' ? 500 : 1400 + Math.random() * 600; f.Q.value = 1.2;
+      g.gain.value = kind === 'break' ? .09 : .05;
+      src.connect(f).connect(g).connect(ac.destination); src.start(t);
+    } catch {}
+  };
+  // l'objet lâché par un bloc : l'icône de la carte, le logo de l'outil, la miniature de la photo, ou un bloc
+  const itemOf = el => {
+    const ico = el.querySelector('.ico');
+    if (ico) return { key: 'i:' + ico.textContent, html: `<span class="ms">${ico.textContent}</span>` };
+    const img = el.querySelector('img');
+    if (img) return { key: 's:' + img.currentSrc, html: `<img src="${img.currentSrc || img.src}" alt="">` };
+    return { key: 'block', html: '<b class="mi-block"></b>' };
+  };
+
   let mining = false;
   function pickaxe() {
     window.secret?.('minecraft', FR ? 'Mode pioche ! Maintiens le clic sur un bloc.' : 'Pickaxe mode! Hold click on a block.');
@@ -593,17 +653,30 @@
     mining = true;
     const root = document.documentElement; root.classList.add('mining');
     const cv = document.createElement('canvas'); cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
-    let W = innerWidth, H = innerHeight;
+    const cx = cv.getContext('2d');
+    let W = 0, H = 0;
     const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    document.body.append(cv);
-    const cx = cv.getContext('2d'); fit(); addEventListener('resize', fit);
+    document.body.append(cv); fit(); addEventListener('resize', fit);
     const pal = () => light()
-      ? { crack: '58,43,41', bits: ['#ec86ab', '#f4a5c2', '#df7299', '#3a2b29', '#fff'] }
-      : { crack: '236,233,255', bits: ['#6d5bff', '#b06cff', '#5ee7ff', '#ece9ff', '#8b6cff'] };
-    const CELL = 4, bits = [], pops = [];
-    let dig = null, mined = 0, end = performance.now() + 30000, last = performance.now();
+      ? { crack: '58,43,41', bits: ['#ec86ab', '#f4a5c2', '#df7299', '#3a2b29', '#fff'], txt: '#df7299' }
+      : { crack: '236,233,255', bits: ['#6d5bff', '#b06cff', '#5ee7ff', '#ece9ff', '#8b6cff'], txt: '#5ee7ff' };
+    let sprite = pickSprite(4), spriteTheme = light();
 
-    // fissure : des marches aléatoires qui partent du point frappé, révélées par paliers comme une vraie casse
+    // barre d'objets : la pioche avec sa durabilité, puis les objets ramassés
+    const bar = document.createElement('div');
+    bar.className = 'hotbar'; bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<div class="slot pick"><canvas width="48" height="48"></canvas><i class="dur"><b></b></i></div>' + '<div class="slot"></div>'.repeat(6);
+    document.body.append(bar);
+    const pickSlot = bar.querySelector('.pick canvas').getContext('2d');
+    const paintSlot = () => { pickSlot.clearRect(0, 0, 48, 48); pickSlot.drawImage(pickSprite(3), 0, 0); };
+    paintSlot();
+    requestAnimationFrame(() => bar.classList.add('on'));
+    const dur = bar.querySelector('.dur b'), slots = [...bar.querySelectorAll('.slot:not(.pick)')], stock = new Map();
+
+    const CELL = 4, bits = [], pops = [];
+    let dig = null, mined = 0, end = performance.now() + DURATION, last = performance.now(), ptr = null, swing = 0;
+
+    // fissure : des marches aléatoires qui partent du point frappé, révélées par paliers
     const cracks = (w, h, ox, oy) => {
       const cells = [], cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL), seen = new Set();
       const arms = 5 + Math.random() * 3 | 0;
@@ -619,50 +692,87 @@
       return cells.sort((p, q) => p.d - q.d);
     };
     const start = e => {
+      ptr = [e.clientX, e.clientY, e.pointerType];
       const el = e.target.closest(MINE);
       if (!el || el.dataset.mined) return;
       e.preventDefault();
       const r = el.getBoundingClientRect();
-      dig = { el, t: 0, need: Math.min(1.6, .6 + r.width * r.height / 220000), cells: cracks(r.width, r.height, e.clientX - r.left, e.clientY - r.top), hit: 0, px: e.clientX, py: e.clientY };
+      // les grands blocs sont plus durs ; la pioche s'use un peu à chaque bloc
+      dig = { el, t: 0, need: Math.min(1.8, .55 + r.width * r.height / 200000), cells: cracks(r.width, r.height, e.clientX - r.left, e.clientY - r.top), hit: 0 };
     };
-    const stop = () => { if (dig) { dig.el.style.translate = ''; dig = null; } };
+    const stop = () => { if (dig) { dig.el.style.translate = ''; dig.el.style.filter = ''; dig = null; } if (ptr && ptr[2] !== 'mouse') ptr = null; };
     const block = e => { if (e.target.closest(MINE)) { e.preventDefault(); e.stopPropagation(); } };
-    const move = e => { if (dig) { dig.px = e.clientX; dig.py = e.clientY; if (!dig.el.contains(document.elementFromPoint(e.clientX, e.clientY))) stop(); } };
+    const menu = e => { if (e.target.closest(MINE)) e.preventDefault(); };
+    const move = e => {
+      ptr = [e.clientX, e.clientY, e.pointerType];
+      if (dig && !dig.el.contains(document.elementFromPoint(e.clientX, e.clientY))) stop();
+    };
     addEventListener('pointerdown', start, true); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
-    addEventListener('pointermove', move); addEventListener('click', block, true);
+    addEventListener('pointermove', move); addEventListener('click', block, true); addEventListener('contextmenu', menu);
 
-    const burst = (el) => {
-      const r = el.getBoundingClientRect(), { bits: B } = pal(), n = Math.min(160, 40 + r.width * r.height / 1500 | 0);
+    const collect = (el, x, y) => {
+      const it = itemOf(el);
+      let slot = stock.get(it.key)?.slot;
+      if (!slot) { slot = slots.find(s => !s.dataset.k) || slots[slots.length - 1]; slot.dataset.k = it.key; slot.innerHTML = it.html + '<em></em>'; stock.set(it.key, { slot, n: 0 }); }
+      const fly = document.createElement('div');
+      fly.className = 'mine-item'; fly.innerHTML = it.html; document.body.append(fly);
+      const to = slot.getBoundingClientRect(), tx = to.left + to.width / 2, ty = to.top + to.height / 2;
+      // l'objet saute, flotte un instant en tournant, puis file vers sa case
+      fly.animate([
+        { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(.4)`, opacity: 0 },
+        { transform: `translate(${x}px, ${y - 46}px) translate(-50%, -50%) scale(1.1) rotate(-8deg)`, opacity: 1, offset: .25 },
+        { transform: `translate(${x}px, ${y - 30}px) translate(-50%, -50%) scale(1) rotate(6deg)`, opacity: 1, offset: .5 },
+        { transform: `translate(${tx}px, ${ty}px) translate(-50%, -50%) scale(.7)`, opacity: 1 },
+      ], { duration: 1000, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both' }).onfinish = () => {
+        fly.remove(); sfx('pop');
+        const s = stock.get(it.key); s.n++; s.slot.querySelector('em').textContent = s.n;
+        s.slot.classList.remove('bump'); void s.slot.offsetWidth; s.slot.classList.add('bump');
+      };
+    };
+    const burst = el => {
+      const r = el.getBoundingClientRect(), { bits: B } = pal(), n = Math.min(180, 50 + r.width * r.height / 1300 | 0);
       for (let i = 0; i < n; i++) {
         const x = r.left + Math.random() * r.width, y = r.top + Math.random() * r.height;
-        bits.push({ x, y, vx: (x - (r.left + r.width / 2)) * (1.5 + Math.random() * 2), vy: -120 - Math.random() * 260, s: 3 + Math.random() * 5 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .9 + Math.random() * .7 });
+        bits.push({ x, y, vx: (x - (r.left + r.width / 2)) * (1.5 + Math.random() * 2), vy: -120 - Math.random() * 280, s: 3 + Math.random() * 6 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .9 + Math.random() * .8, spin: Math.random() * 6 - 3 });
       }
-      el.dataset.mined = '1'; el.style.translate = ''; el.style.visibility = 'hidden';
+      el.dataset.mined = '1'; el.style.translate = ''; el.style.filter = ''; el.style.visibility = 'hidden';
+      sfx('break'); collect(el, r.left + r.width / 2, r.top + r.height / 2);
       setTimeout(() => {
         el.style.visibility = '';
-        el.animate([{ scale: .5, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.3,1.5,.5,1)' }).onfinish = () => delete el.dataset.mined;
-      }, 4000);
+        el.animate([{ scale: .5, opacity: 0 }, { scale: 1.04, opacity: 1, offset: .7 }, { scale: 1, opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.3,1.4,.5,1)' }).onfinish = () => delete el.dataset.mined;
+      }, 5000);
+    };
+    const finish = () => {
+      mining = false; root.classList.remove('mining'); cv.remove(); stop();
+      removeEventListener('pointerdown', start, true); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop);
+      removeEventListener('pointermove', move); removeEventListener('click', block, true); removeEventListener('contextmenu', menu); removeEventListener('resize', fit);
+      bar.classList.remove('on'); setTimeout(() => bar.remove(), 600);
+      window.toast?.(FR ? 'La pioche est usée !' : 'The pickaxe broke!', mined ? (FR ? `${mined} bloc${mined > 1 ? 's' : ''} cassé${mined > 1 ? 's' : ''}` : `${mined} block${mined > 1 ? 's' : ''} broken`) : '');
     };
     const frame = now => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (spriteTheme !== light()) { spriteTheme = light(); sprite = pickSprite(4); paintSlot(); }
       cx.clearRect(0, 0, W, H);
-      const { crack } = pal();
+      const { crack, bits: B, txt } = pal();
+      dur.style.transform = `scaleX(${Math.max(0, (end - now) / DURATION)})`;
       if (dig) {
         dig.t += dt; dig.hit += dt;
-        if (dig.hit > .14) { // coup de pioche : le bloc tressaute et lâche quelques éclats
-          dig.hit = 0;
-          dig.el.style.translate = `${(Math.random() - .5) * 3}px ${(Math.random() - .5) * 3}px`;
-          const { bits: B } = pal();
-          for (let i = 0; i < 4; i++) bits.push({ x: dig.px, y: dig.py, vx: (Math.random() - .5) * 220, vy: -80 - Math.random() * 160, s: 2 + Math.random() * 3 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .5 });
+        if (dig.hit > .16) { // coup de pioche : le bloc tressaute, s'assombrit un peu et lâche des éclats
+          dig.hit = 0; sfx('hit');
+          dig.el.style.translate = `${(Math.random() - .5) * 4}px ${(Math.random() - .5) * 4}px`;
+          for (let i = 0; i < 5; i++) bits.push({ x: ptr[0], y: ptr[1], vx: (Math.random() - .5) * 240, vy: -90 - Math.random() * 170, s: 2 + Math.random() * 3 | 0, c: B[Math.random() * B.length | 0], t: 0, l: .55, spin: 0 });
         }
         const p = Math.min(1, dig.t / dig.need), stage = Math.floor(p * 10) / 10; // 10 paliers de fissure
+        dig.el.style.filter = `brightness(${1 - stage * .18})`;
         const r = dig.el.getBoundingClientRect(), shown = Math.ceil(dig.cells.length * stage);
-        cx.fillStyle = `rgba(${crack},${.12 * stage})`; cx.beginPath(); cx.roundRect(r.left, r.top, r.width, r.height, 7); cx.fill();
-        cx.save(); cx.clip();
-        cx.fillStyle = `rgba(${crack},.5)`;
+        cx.save(); cx.beginPath(); cx.roundRect(r.left, r.top, r.width, r.height, 7); cx.clip();
+        cx.fillStyle = `rgba(${crack},.55)`;
         for (let i = 0; i < shown; i++) { const c = dig.cells[i]; cx.fillRect(r.left + c.x * CELL, r.top + c.y * CELL, CELL, CELL); }
         cx.restore();
-        if (p >= 1) { burst(dig.el); mined++; pops.push({ x: dig.px, y: dig.py, t: 0 }); dig = null; }
+        // barre de progression sous la pioche
+        cx.fillStyle = `rgba(${crack},.25)`; cx.fillRect(ptr[0] - 22, ptr[1] + 26, 44, 4);
+        cx.fillStyle = txt; cx.fillRect(ptr[0] - 22, ptr[1] + 26, 44 * p, 4);
+        if (p >= 1) { burst(dig.el); mined++; pops.push({ x: ptr[0], y: ptr[1], t: 0 }); dig = null; }
       }
       for (let i = bits.length - 1; i >= 0; i--) {
         const b = bits[i]; b.t += dt; if (b.t > b.l) { bits.splice(i, 1); continue; }
@@ -672,22 +782,24 @@
       cx.globalAlpha = 1; cx.font = '700 16px "Silkscreen", monospace'; cx.textAlign = 'center';
       for (let i = pops.length - 1; i >= 0; i--) {
         const p = pops[i]; p.t += dt; if (p.t > 1) { pops.splice(i, 1); continue; }
-        cx.globalAlpha = 1 - p.t; cx.fillStyle = light() ? '#df7299' : '#5ee7ff'; cx.fillText(`+1 · ${mined}`, p.x, p.y - 20 - p.t * 40);
+        cx.globalAlpha = 1 - p.t; cx.fillStyle = txt; cx.fillText(`+1 · ${mined}`, p.x, p.y - 40 - p.t * 40);
       }
       cx.globalAlpha = 1;
-      if (now < end || bits.length || dig) requestAnimationFrame(frame);
-      else {
-        mining = false; root.classList.remove('mining'); cv.remove(); stop();
-        removeEventListener('pointerdown', start, true); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop);
-        removeEventListener('pointermove', move); removeEventListener('click', block, true); removeEventListener('resize', fit);
-        window.toast?.(FR ? 'La pioche est usée !' : 'The pickaxe broke!', mined ? (FR ? `${mined} bloc${mined > 1 ? 's' : ''} cassé${mined > 1 ? 's' : ''}` : `${mined} block${mined > 1 ? 's' : ''} broken`) : '');
+      // la pioche suit le pointeur et frappe pendant qu'on creuse (au doigt, elle n'apparaît que pendant le geste)
+      if (ptr) {
+        swing = dig ? (dig.hit / .16) : Math.max(0, swing - dt * 4);
+        const ang = dig ? -.9 * Math.sin(Math.PI * Math.min(1, swing)) + .25 : -.15;
+        cx.save(); cx.translate(ptr[0], ptr[1]); cx.rotate(ang); cx.imageSmoothingEnabled = false;
+        cx.drawImage(sprite, -4, -24); // la pointe gauche de la tête touche le pointeur
+        cx.restore();
       }
+      if (now < end || bits.length || dig) requestAnimationFrame(frame); else finish();
     };
     requestAnimationFrame(frame);
   }
 
   /* ---------- Code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : lance un mini-jeu caché ----------
-     L'indice du pied de page s'allume touche après touche ; on peut aussi taper sur ses touches. */
+     L'indice du pied de page s'allume touche après touche ; un clic dessus joue le code. */
   const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   const keys = [...document.querySelectorAll('.konami .k')];
   let kpos = 0, playing = false;
@@ -697,7 +809,12 @@
     if (kpos === KONAMI.length) { kpos = 0; setTimeout(() => keys.forEach(el => el.classList.remove('hit')), 600); launch(); window.secret?.('konami', FR ? 'Le code des vrais joueurs !' : 'The true gamer code!'); }
   };
   addEventListener('keydown', e => { if (!playing) feed(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
-  keys.forEach((el, i) => el.addEventListener('click', () => feed(KONAMI[i])));
+  // un clic (ou un toucher) sur le code le joue tout seul, touche après touche, puis lance le jeu
+  let auto = false;
+  if (keys.length) keys[0].parentElement.addEventListener('click', () => {
+    if (auto || playing) return; auto = true; kpos = 0;
+    KONAMI.forEach((k, i) => setTimeout(() => { feed(k); if (i === KONAMI.length - 1) auto = false; }, 90 + i * 110));
+  });
   // une lueur passe lentement de gauche à droite : toutes les 9 s, et quand la souris arrive dessus
   let sweeping = false;
   const sweep = () => {

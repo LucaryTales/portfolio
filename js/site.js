@@ -114,6 +114,36 @@
     reduced ? (tEl.textContent = '> ' + T.words[0]) : type();
   }
 
+  /* ---------- Terminal caché : le message de la console, sans ouvrir les outils du navigateur ----------
+     On l'ouvre en cliquant sur la ligne « > … » de l'accueil, ou en tapant « iddqd » (clin d'œil à Doom). */
+  const TERM = LANG === 'fr'
+    ? ['> IDDQD', 'Bien tenté, mais pas de mode dieu ici.', `Il y a ${SECRETS} secrets cachés dans ce site.`, 'Trouvés : {n}/' + SECRETS, 'Indice : les vrais joueurs connaissent un autre code… regarde tout en bas de la page.']
+    : ['> IDDQD', 'Nice try, but there is no god mode here.', `There are ${SECRETS} secrets hidden in this site.`, 'Found: {n}/' + SECRETS, 'Hint: real gamers know another code… look at the very bottom of the page.'];
+  let termEl = null;
+  const openTerm = () => {
+    if (termEl) return;
+    let got = []; try { got = JSON.parse(localStorage.getItem('secrets')) || []; } catch {}
+    termEl = document.createElement('div');
+    termEl.className = 'term'; termEl.setAttribute('role', 'dialog'); termEl.setAttribute('aria-label', 'Console');
+    termEl.innerHTML = `<div class="term-bar"><i></i><i></i><i></i><span class="mono">console</span><button type="button" class="term-x" aria-label="${LANG === 'fr' ? 'Fermer' : 'Close'}"><span class="ms" aria-hidden="true">close</span></button></div><pre></pre>`;
+    document.body.append(termEl);
+    requestAnimationFrame(() => termEl.classList.add('on'));
+    const pre = $('pre', termEl), text = TERM.map(l => l.replace('{n}', got.length)).join('\n');
+    let i = 0;
+    const tick = () => { if (!termEl) return; pre.textContent = text.slice(0, i) + (i < text.length ? '█' : ''); if (i++ < text.length) setTimeout(tick, reduced ? 0 : text[i - 1] === '\n' ? 220 : 22); };
+    tick();
+    const close = () => { if (!termEl) return; const el = termEl; termEl = null; el.classList.remove('on'); setTimeout(() => el.remove(), 400); removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') close(); };
+    $('.term-x', termEl).addEventListener('click', close); addEventListener('keydown', esc);
+  };
+  if (tEl) { tEl.classList.add('term-link'); tEl.addEventListener('click', openTerm); }
+  let godTyped = '';
+  addEventListener('keydown', e => {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+    godTyped = (godTyped + e.key.toLowerCase()).slice(-5);
+    if (godTyped === 'iddqd') { godTyped = ''; openTerm(); }
+  });
+
   /* ---------- Projets ---------- */
   const ORDER = [
     'montage-periado-off', 'trema-identite-atelier', 'creation-logos', 'locfit-location-materiel', 'tregorcine-stop-motion', 'pub-oxxo', 'documentaire-pezh',
@@ -575,25 +605,34 @@
   const CORNERS = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z])));
   const trails = CORNERS.map(() => []);
   const HOT = { dark: ['200,120,255', '215,250,255'], light: ['240,120,165', '255,228,238'] }; // plasma violet et blanc bleuté, ou rose et blanc
-  function heatFx(heat, light) {
+  // en deux temps : les traînées avant les faces (le bloc cache celles qui passent derrière),
+  // puis le halo et les têtes lumineuses des sommets visibles par-dessus
+  function heatFx(heat, light, front) {
     const [warm, white] = HOT[light ? 'light' : 'dark'];
-    CORNERS.forEach((c, k) => { const tr = trails[k]; tr.push(proj(rot(c))); if (tr.length > 16) tr.shift(); });
-    if (heat < .03) { trails.forEach(tr => { if (tr.length > 1) tr.shift(); }); return; }
-    // halo derrière le bloc
-    const g = cx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * .42);
-    g.addColorStop(0, `rgba(${warm},${.28 * heat})`); g.addColorStop(1, `rgba(${warm},0)`);
-    cx.save(); cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.restore();
-    // traînées : plus épaisses et plus claires près du sommet, elles s'effacent vers la queue
-    cx.save(); cx.lineCap = 'round'; cx.shadowColor = `rgb(${warm})`; cx.shadowBlur = 14 * heat;
-    for (const tr of trails) {
-      for (let i = 1; i < tr.length; i++) {
+    if (!front) {
+      CORNERS.forEach((c, k) => { const tr = trails[k]; tr.push(proj(rot(c))); if (tr.length > 16) tr.shift(); });
+      if (heat < .03) { trails.forEach(tr => { if (tr.length > 1) tr.shift(); }); return; }
+      cx.save(); cx.lineCap = 'round'; cx.shadowColor = `rgb(${warm})`; cx.shadowBlur = 14 * heat;
+      for (const tr of trails) for (let i = 1; i < tr.length; i++) {
         const a = i / tr.length;
         cx.strokeStyle = `rgba(${a > .8 ? white : warm},${a * heat})`; cx.lineWidth = 1 + a * 4 * heat;
         cx.beginPath(); cx.moveTo(...tr[i - 1]); cx.lineTo(...tr[i]); cx.stroke();
       }
+      cx.restore();
+      return;
+    }
+    if (heat < .03) return;
+    const g = cx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * .42);
+    g.addColorStop(0, `rgba(${warm},${.28 * heat})`); g.addColorStop(1, `rgba(${warm},0)`);
+    cx.save(); cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.restore();
+    // un sommet se voit si au moins une des trois faces qui le touchent regarde la caméra
+    const seen = c => [[c[0], 0, 0], [0, c[1], 0], [0, 0, c[2]]].some(n => rot(n)[2] > 1 / 6);
+    cx.save(); cx.shadowColor = `rgb(${warm})`; cx.shadowBlur = 14 * heat;
+    trails.forEach((tr, k) => {
+      if (!seen(CORNERS[k])) return;
       const [x, y] = tr[tr.length - 1];
       cx.fillStyle = `rgba(${white},${heat})`; cx.beginPath(); cx.arc(x, y, 2 + 2.5 * heat, 0, Math.PI * 2); cx.fill();
-    }
+    });
     cx.restore();
   }
   function draw(t) {
@@ -613,6 +652,7 @@
     ortho();
     cx.clearRect(0, 0, W, H);
     cx.lineJoin = 'round'; cx.lineCap = 'round'; // pointes et coins des traits arrondis
+    heatFx(heat, C === CUBE.light, false);
     const order = FACES.map((f, i) => ({ i, z: rot(f.n)[2] })).sort((a, b) => a.z - b.z);
     let h = -1, ht = null, keep = null;
     for (const { i, z } of order) {
@@ -649,7 +689,7 @@
       }
     }
     cx.setLineDash([]); cx.shadowBlur = 0;
-    heatFx(heat, C === CUBE.light);
+    heatFx(heat, C === CUBE.light, true);
     if (keep) h = hover; // sur une arête, on garde la face déjà survolée
     if (h !== hover) {
       if (h >= 0 && h !== focus) { // ordre d'apparition : de la case survolée vers les plus éloignées
@@ -667,7 +707,12 @@
   requestAnimationFrame(draw);
   const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   let wx = 0, wy = 0; // vitesse du geste, en radians par image
-  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = 0; vx = vy = wx = wy = 0; lastT = performance.now(); mouse = local(e); });
+  // au doigt, seul le bloc lui-même se fait tourner : à côté, on peut faire défiler la page
+  const onCube = pt => FACES.some((F, i) => rot(F.n)[2] > 1 / 6 && grids[i].some(({ q }) => inside(pt, q.map(p => proj(rot(p))))));
+  let touchIn = false;
+  cv.addEventListener('touchstart', e => { const r = cv.getBoundingClientRect(), t = e.touches[0]; touchIn = onCube([t.clientX - r.left, t.clientY - r.top]); }, { passive: true });
+  cv.addEventListener('touchmove', e => { if (touchIn) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !onCube(local(e))) return; drag = [e.clientX, e.clientY]; moved = 0; vx = vy = wx = wy = 0; lastT = performance.now(); mouse = local(e); });
   cv.addEventListener('pointermove', e => {
     mouse = local(e);
     if (!drag) return;
