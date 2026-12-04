@@ -126,26 +126,22 @@
   const FR = LANG === 'fr';
   // trois indices par secret, du plus flou au plus précis ; « indice » passe d'un secret à l'autre puis précise
   const HINTS = FR ? {
-    logo: ['Il y a quelque chose de fragile en haut à gauche.', 'Le logo n\'aime pas qu\'on clique dessus.', 'Clique cinq fois de suite sur le logo LEE LOUP.'],
-    minecraft: ['Je fais des builds Minecraft. Il me faudrait un outil.', 'Dans « À propos », un petit bloc traîne à côté de « Builder Minecraft ».', 'Clique sur le bloc dans « À propos », ou tape « minecraft » n\'importe où.'],
-    cube: ['Le cube de l\'accueil n\'aime pas trop la vitesse.', 'Attrape le cube de l\'accueil et lance-le fort.', 'Fais tourner le cube très vite, plusieurs fois d\'affilée, jusqu\'à ce qu\'il chauffe.'],
-    gears: ['Ma photo cache une petite machine.', 'Les engrenages autour de ma photo tournent si on les attrape.', 'Fais tourner les engrenages de ma photo au-dessus de 150 tr/min pendant une seconde.'],
-    konami: ['Les vrais joueurs connaissent un code par cœur.', 'Tout en bas de la page, il y a une suite de flèches.', '↑ ↑ ↓ ↓ ← → ← → B A, ou clique sur les flèches en bas de page.'],
-    dash: ['Il y a un point qui n\'est pas qu\'un point.', 'Regarde bien la fin de mon nom, en haut de la page.', 'Clique sur le carré bleu après « Robert ».'],
-    doom: ['IDDQD ne marche pas, mais Doom avait d\'autres codes.', 'Celui qui donne toutes les armes et toutes les clés.', 'Tape « idkfa », ici ou n\'importe où sur la page.'],
+    logo: ['Il y a quelque chose de fragile en haut à gauche.', 'Le logo n\'aime pas qu\'on clique dessus.', 'Clique 5x de suite sur le logo de mon nom en haut à gauche'],
+    minecraft: ['Je fais des builds Minecraft. Il me faudrait un outil.', 'Dans « À propos », un petit bloc traîne à côté de « Builder Minecraft ».', 'Clique sur le bloc dans "À propos", ou tape "minecraft" au clavier'],
+    cube: ['Le cube de l\'accueil n\'aime pas trop la vitesse.', 'Attrape le cube de l\'accueil et lance-le fort.', 'Fais tourner le cube très vite, plusieurs fois d\'affilée, jusqu\'à ce qu\'il chauffe'],
+    gears: ['Ma photo cache une petite machine.', 'Les engrenages autour de ma photo tournent si on les attrape.', 'Fais tourner les engrenages de ma photo au-dessus de 150 tr/min pendant une seconde'],
+    konami: ['Les vrais joueurs connaissent un code par cœur.', 'Tout en bas de la page, il y a une suite de flèches.', '↑ ↑ ↓ ↓ ← → ← → B A, ou clique sur le konami code en bas de page'],
+    dash: ['Il y a un point qui n\'est pas qu\'un point.', 'Regarde bien la fin de mon nom, en haut de la page.', 'Clique sur le carré bleu après mon nom dans l\'accueil'],
+    doom: ['IDDQD ne marche pas, mais Doom avait d\'autres codes.', 'Celui qui donne toutes les armes et toutes les clés.', 'Tape "idkfa", ici ou n\'importe où sur la page'],
   } : {
-    logo: ['Something fragile sits at the top left.', 'The logo doesn\'t like being clicked.', 'Click the LEE LOUP logo five times in a row.'],
-    minecraft: ['I build in Minecraft. I\'d need a tool.', 'In "About", a little block sits next to "Minecraft builder".', 'Click the block in "About", or type "minecraft" anywhere.'],
-    cube: ['The cube on the home screen doesn\'t like speed much.', 'Grab the home cube and fling it hard.', 'Spin the cube really fast, several times in a row, until it heats up.'],
-    gears: ['My photo hides a little machine.', 'The gears around my photo spin when you grab them.', 'Spin the gears around my photo above 150 rpm for a second.'],
-    konami: ['Real gamers know a code by heart.', 'At the very bottom of the page there is a row of arrows.', '↑ ↑ ↓ ↓ ← → ← → B A, or click the arrows at the bottom.'],
-    dash: ['There is a dot that isn\'t just a dot.', 'Look closely at the end of my name, at the top of the page.', 'Click the blue square after "Robert".'],
-    doom: ['IDDQD doesn\'t work, but Doom had other codes.', 'The one that gives you all weapons and all keys.', 'Type "idkfa", here or anywhere on the page.'],
+    logo: ['Something fragile sits at the top left.', 'The logo doesn\'t like being clicked.', 'Click the logo with my name, top left, 5x in a row'],
+    minecraft: ['I build in Minecraft. I\'d need a tool.', 'In "About", a little block sits next to "Minecraft builder".', 'Click the block in "About", or type "minecraft" on your keyboard'],
+    cube: ['The cube on the home screen doesn\'t like speed much.', 'Grab the home cube and fling it hard.', 'Spin the cube really fast, several times in a row, until it heats up'],
+    gears: ['My photo hides a little machine.', 'The gears around my photo spin when you grab them.', 'Spin the gears around my photo above 150 rpm for a second'],
+    konami: ['Real gamers know a code by heart.', 'At the very bottom of the page there is a row of arrows.', '↑ ↑ ↓ ↓ ← → ← → B A, or click the konami code at the bottom of the page'],
+    dash: ['There is a dot that isn\'t just a dot.', 'Look closely at the end of my name, at the top of the page.', 'Click the blue square after my name on the home screen'],
+    doom: ['IDDQD doesn\'t work, but Doom had other codes.', 'The one that gives you all weapons and all keys.', 'Type "idkfa", here or anywhere on the page'],
   };
-  // une fois tout trouvé, « indice » fait découvrir la console elle-même
-  const TIPS = FR
-    ? ['Tu as tout trouvé ! Essaie « blague ».', 'Rien de plus à trouver. Tu connais « meteo » ?', 'Tout est trouvé. Tape « plus » pour toutes les commandes.', 'Bravo, plus de secrets. Va battre ton record sur « dash ».']
-    : ['You found everything! Try "joke".', 'Nothing left to find. Do you know "weather"?', 'All found. Type "more" for every command.', 'Well done, no secrets left. Go beat your record in "dash".'];
   // réponses : un tableau = une phrase au hasard
   const R = FR ? {
     aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape « plus » pour voir tout le reste.',
@@ -169,7 +165,7 @@
     pong: 'ping',
     stage: 'Je cherche un stage, oui. Écris-moi, le mail est tout en bas (ou tape « contact »).',
     meteo: ['Il pleut sûrement, on est en Bretagne.', 'Grand soleil sur Lannion. Profites-en, ça ne va pas durer.', 'Crachin breton, 12 degrés. Le temps idéal pour rester coder.'],
-    blague: ['Pourquoi les développeurs confondent Halloween et Noël ? Parce que Oct 31 = Dec 25.', 'Il y a 10 sortes de gens : ceux qui comprennent le binaire et les autres.', 'Un creeper entre dans un bar. Plus de bar.', 'Mon code marche et je ne sais pas pourquoi. Je n\'y touche plus.'],
+    blague: ['Pourquoi les développeurs confondent Halloween et Noël ? Parce que Oct 31 = Dec 25.', 'Il y a 10 sortes de gens : ceux qui comprennent le binaire et les autres.', 'Un creeper entre dans un bar. Plus de bar.', 'Mon code marche et je ne sais pas pourquoi. Je n\'y touche plus.', 'Un pixel rencontre un autre pixel : « On se voit plus tard ? » « Non, on est déjà côte à côte. »', 'J\'ai demandé un logo simple. Le client voulait plus de jaune. Et plus grand. Et plus simple.', 'Combien de designers faut-il pour changer une ampoule ? Une seule, mais tu es sûr que tu la veux en ampoule ?', 'Un monteur ne meurt jamais. Il fait juste un fondu au noir.', 'Le Comic Sans entre dans un bar. Le barman : « On ne sert pas ton genre ici. »', 'Mon disque dur est plein de rushes. Mes rushes sont pleins de « on la refait ».', 'Steve casse un arbre à mains nues. Personne ne pose de questions.', 'Il y a deux sortes de projets : ceux qui sont en retard et ceux qui n\'ont pas encore commencé.', 'CSS, c\'est facile. Il suffit de centrer une div. ... Il suffit.'],
     creeper: 'Aw man.',
     gg: 'gg wp',
     lol: 'Content de te faire rire.',
@@ -196,7 +192,7 @@
     pong: 'ping',
     stage: 'Yes, I\'m looking for an internship. Write to me, the email is at the bottom (or type "contact").',
     meteo: ['Probably raining, it\'s Brittany.', 'Sunny in Lannion. Enjoy it, it won\'t last.', 'Breton drizzle, 12 degrees. Perfect weather to stay in and code.'],
-    blague: ['Why do developers mix up Halloween and Christmas? Because Oct 31 = Dec 25.', 'There are 10 kinds of people: those who understand binary and those who don\'t.', 'A creeper walks into a bar. No more bar.', 'My code works and I don\'t know why. I\'m not touching it again.'],
+    blague: ['Why do developers mix up Halloween and Christmas? Because Oct 31 = Dec 25.', 'There are 10 kinds of people: those who understand binary and those who don\'t.', 'A creeper walks into a bar. No more bar.', 'My code works and I don\'t know why. I\'m not touching it again.', 'I asked for a simple logo brief. The client wanted it bigger. And more yellow. And simpler.', 'How many designers does it take to change a light bulb? Just one, but are you sure it should be a bulb?', 'Video editors never die. They just fade to black.', 'Comic Sans walks into a bar. The bartender says: "We don\'t serve your type here."', 'My hard drive is full of footage. My footage is full of "let\'s do it again".', 'Steve punches a tree with his bare hands. Nobody asks questions.', 'There are two kinds of projects: the late ones and the ones that haven\'t started yet.', 'CSS is easy. You just center a div. ... You just.'],
     creeper: 'Aw man.',
     gg: 'gg wp',
     lol: 'Glad I made you laugh.',
@@ -231,7 +227,7 @@
     if (q === 'indice') {
       const left = Object.keys(HINTS).filter(k => !gotSecrets().includes(k)), i = hintI++;
       // tout trouvé : on peut relire la solution de chaque secret
-      if (!left.length) return Object.values(HINTS).map(h => '· ' + h[2]).join('\n') + '\n' + TIPS[i % TIPS.length];
+      if (!left.length) return Object.values(HINTS).map(h => '· ' + h[2]).join('\n') + (FR ? '\nTu as tout trouvé !' : '\nYou found everything!');
       const h = HINTS[left[i % left.length]][Math.min(2, Math.floor(i / left.length))];
       return `${h}\n(${FR ? 'encore' : 'still'} ${left.length} secret${left.length > 1 ? 's' : ''} ${FR ? 'à trouver' : 'to find'})`;
     }
