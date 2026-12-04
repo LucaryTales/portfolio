@@ -321,8 +321,8 @@
     const cv = document.createElement('canvas');
     cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
     document.body.append(cv);
-    // surtout du lavande pâle, rarement une touche de violet ; rien sur les images ni sur le jeu de la vie
-    const cx = cv.getContext('2d'), COLORS = ['#a9a4d4', '#a9a4d4', '#ece9ff', '#8b6cff'], G = 4;
+    // nuances de bleu et de violet du dégradé ; rien sur les images ni sur le jeu de la vie
+    const cx = cv.getContext('2d'), COLORS = ['#6d5bff', '#8b6cff', '#7d8bff', '#b06cff', '#5ee7ff'], G = 4;
     const OFF = '.shot, img, video, canvas, .portrait, .contact, #preview, .lightbox, .dialog';
     const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size(); addEventListener('resize', size);
@@ -341,8 +341,8 @@
         dots.push({
           x: Math.round((lx + (x - lx) * k + (Math.random() - .5) * 22) / G) * G,
           y: Math.round((ly + (y - ly) * k + (Math.random() - .5) * 22) / G) * G,
-          s: Math.random() < .7 ? G : G * 2, c: COLORS[Math.random() * COLORS.length | 0],
-          a: .1 + Math.random() * .16, b: performance.now(), l: 450 + Math.random() * 550,
+          c: COLORS[Math.random() * COLORS.length | 0],
+          a: .22 + Math.random() * .2, b: performance.now(), l: 450 + Math.random() * 550,
         });
       }
       lx = x; ly = y;
@@ -353,8 +353,9 @@
       for (let i = dots.length - 1; i >= 0; i--) {
         const p = dots[i], t = (now - p.b) / p.l;
         if (t >= 1) { dots.splice(i, 1); continue; }
-        if (Math.random() < .12) continue; // léger scintillement
-        cx.globalAlpha = p.a * (1 - t); cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.s, p.s);
+        // chaque pixel part de la même taille, puis rétrécit (sur son centre) en s'effaçant
+        const sz = G * (1 - t);
+        cx.globalAlpha = p.a * (1 - t); cx.fillStyle = p.c; cx.fillRect(p.x + (G - sz) / 2, p.y + (G - sz) / 2, sz, sz);
       }
       cx.globalAlpha = 1;
       if (dots.length) requestAnimationFrame(loop); else { run = false; cx.clearRect(0, 0, innerWidth, innerHeight); }

@@ -184,8 +184,8 @@ section { padding: 120px 0 40px; }
 .disc article { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 26px 22px 30px; min-height: 360px; display: flex; flex-direction: column; transition: background .3s; }
 .disc article:hover { background: linear-gradient(180deg, rgba(139, 108, 255, .12), transparent); }
 .disc .n { font-family: var(--mono); font-size: 12px; color: var(--acc2); }
-.disc svg { width: 86px; height: 86px; margin: 34px 0 auto; stroke: var(--ink); fill: none; stroke-width: 1.2; transition: transform .6s var(--ease), stroke .3s, filter .3s; }
-.disc article:hover svg { transform: rotate(-12deg) scale(1.1); stroke: var(--acc2); filter: drop-shadow(0 0 10px var(--acc2)); }
+.disc .ico { font-size: 76px; margin: 30px 0 auto; color: var(--ink); vertical-align: 0; font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 48; transition: transform .6s var(--ease), color .3s, text-shadow .3s; }
+.disc article:hover .ico { transform: rotate(-12deg) scale(1.1); color: var(--acc2); text-shadow: 0 0 14px var(--acc2); }
 .disc h3 { font-weight: 800; font-stretch: 75%; text-transform: uppercase; font-size: 28px; line-height: 1; margin: 30px 0 10px; }
 .disc p { font-size: 15px; color: var(--soft); }
 .disc .tools { margin-top: 16px; color: var(--mute); }
@@ -269,8 +269,8 @@ section { padding: 120px 0 40px; }
 .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 30px; margin-top: 42px; }
 .socials a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; text-decoration: none; color: #cfcaf0; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); transition: color .2s; }
 .socials a:hover { color: var(--acc2); }
-.site-footer { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 26px var(--pad); border-top: 1px solid var(--line); color: var(--mute); }
-.site-footer a { text-decoration: none; }
+.site-footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 26px var(--pad); border-top: 1px solid var(--line); color: var(--mute); }
+.site-footer a { text-decoration: none; justify-self: end; }
 .site-footer a:hover { color: var(--acc2); }
 
 /* ---------- Fenêtre projet ---------- */
@@ -362,7 +362,7 @@ section { padding: 120px 0 40px; }
   section { padding-top: 90px; }
   .disc { grid-template-columns: 1fr; }
   .disc article { min-height: 0; }
-  .disc svg { margin: 20px 0 0; width: 64px; height: 64px; }
+  .disc .ico { margin: 20px 0 0; font-size: 58px; }
   .shots { grid-template-columns: 1fr 1fr; gap: 10px; }
   .dialog-body { padding: 24px 20px 40px; }
   .lang { padding: 7px 8px; }
@@ -423,17 +423,18 @@ html.glitch-in main, html.glitch-in .site-header, html.glitch-in .site-footer { 
 .glitch { position: fixed; inset: 0; z-index: 400; pointer-events: none; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(94, 231, 255, .06) 0 1px, transparent 1px 3px); }
 .glitch i { position: absolute; mix-blend-mode: difference; }
 
-.konami { display: flex; gap: 6px; cursor: default; user-select: none; -webkit-user-select: none; }
+.konami { display: flex; gap: 6px; justify-self: center; cursor: default; user-select: none; -webkit-user-select: none; }
 .konami .k { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--c); color: var(--c); opacity: .025; transition: opacity 1.2s ease-out, box-shadow 1.2s ease-out; }
 .konami .k svg { display: block; }
 .konami .k.lit, .konami .k.hit { opacity: .9; box-shadow: 0 0 12px var(--c); transition-duration: .25s; }
 .konami .k.hit { opacity: 1; }
 
-.egg { position: fixed; inset: 0; z-index: 500; background: rgba(7, 6, 26, .97); opacity: 0; transition: opacity .4s; touch-action: none; }
+.egg { position: fixed; inset: 0; z-index: 500; background: var(--bg); opacity: 0; transition: opacity .4s; touch-action: none; }
 .egg.on { opacity: 1; }
 .egg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.egg-ui { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; padding: 22px 28px; background: rgba(7, 6, 26, .85); border: 1px solid var(--line); pointer-events: none; }
+.egg-ui { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; padding: 22px 28px; background: rgba(7, 6, 26, .85); border: 1px solid var(--line); pointer-events: none; width: min(680px, 86vw); }
 .egg-ui[hidden] { display: none; }
-.egg-ui strong { display: block; font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(36px, 6vw, 72px); line-height: .9; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 10px; }
-.egg-ui .mono { color: var(--soft); }
+.egg-ui strong { display: block; font: 700 clamp(28px, 5vw, 56px)/1 "Silkscreen", monospace; text-transform: uppercase; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 14px; }
+.egg-ui span { font: 400 13px/1.6 "Silkscreen", monospace; color: var(--soft); }
 .egg-x { position: absolute; top: 14px; right: 14px; z-index: 1; }
+@media (max-width: 700px) { .site-footer { grid-template-columns: 1fr 1fr; } .konami { grid-column: 1 / -1; grid-row: 2; } }
