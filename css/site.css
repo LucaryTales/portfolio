@@ -141,7 +141,7 @@ button { font: inherit; color: inherit; }
 section { padding: 120px 0 40px; }
 .sh { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 20px; padding-bottom: 18px; border-bottom: var(--bw) solid transparent; border-color: var(--line); }
 .sh h2 { font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(46px, 6vw, 96px); line-height: .85; }
-.sh p { justify-self: end; max-width: 400px; color: var(--soft); }
+.sh p { justify-self: end; max-width: 460px; color: var(--soft); }
 .sh .mono { display: block; margin-bottom: 14px; color: var(--mute); }
 
 /* ---------- Projets ---------- */
@@ -573,7 +573,7 @@ html.mining .toast { bottom: 104px; }
 
 /* paragraphes : pas de mot seul sur la dernière ligne */
 p, li, dd { text-wrap: pretty; }
-.sh p { text-wrap: balance; }
+.sh p { text-wrap: pretty; }
 
 /* mode pioche : lettres des gros titres cassables une à une */
 .mc-l { display: inline-block; }
