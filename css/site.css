@@ -124,7 +124,7 @@ button { font: inherit; color: inherit; }
 @keyframes breathe { 50% { transform: scale(1.15); opacity: .7; } }
 #cube { position: relative; width: min(460px, 100%); aspect-ratio: 1; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; outline: none; }
 #cube:active { cursor: grabbing; }
-#faceLabel { position: absolute; top: 4%; left: 50%; transform: translateX(-50%); background: var(--grad) border-box; color: #fff; box-shadow: var(--glow); padding: 6px 10px; opacity: 0; transition: opacity .2s; white-space: nowrap; pointer-events: none; }
+#faceLabel { position: absolute; top: 4%; left: 50%; transform: translateX(-50%); background: var(--grad) border-box; color: #fff; box-shadow: var(--glow); padding: 9px 14px; opacity: 0; transition: opacity .2s; white-space: nowrap; pointer-events: none; }
 
 /* ---------- Bandeau chiffres ---------- */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -404,7 +404,8 @@ section { padding: 120px 0 40px; }
 
 /* bouton de la face choisie sur le cube */
 #faceLabel { border: 0; font: inherit; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-#faceLabel.go { pointer-events: auto; padding: 9px 14px; min-height: 44px; }
+#faceLabel.go { pointer-events: auto; }
+#faceLabel.go::after { content: ""; position: absolute; inset: -6px; } /* zone de clic agrandie sans changer la taille du bouton */
 #faceLabel.go:hover, #faceLabel.go:focus-visible { box-shadow: 0 0 40px rgba(139, 108, 255, .75); }
 
 /* accueil : place réservée pour 5 lignes de résumé, les boutons restent au même endroit en FR et en EN */
@@ -413,22 +414,20 @@ section { padding: 120px 0 40px; }
 /* ---------- Traînée de pixels, brouillage de langue, indice et mini-jeu Konami ---------- */
 .trail { position: fixed; inset: 0; z-index: 300; pointer-events: none; image-rendering: pixelated; }
 
-.shot { transition: transform .5s var(--ease); }
+.shot { transition: transform .5s var(--ease); backface-visibility: hidden; }
+.shot span { bottom: -2px; padding-bottom: 14px; } /* recouvre le bord bas, qui laissait voir une ligne de l'image quand elle penche */
 
 .glitch-defs { position: absolute; }
-html.glitching main, html.glitching .site-header, html.glitching .site-footer { filter: url(#glitch); }
+html.glitching main, html.glitching .site-header, html.glitching .site-footer,
+html.glitch-in main, html.glitch-in .site-header, html.glitch-in .site-footer { filter: url(#glitch); }
 .glitch { position: fixed; inset: 0; z-index: 400; pointer-events: none; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(94, 231, 255, .06) 0 1px, transparent 1px 3px); }
 .glitch i { position: absolute; mix-blend-mode: difference; }
 
 .konami { display: flex; gap: 6px; cursor: default; user-select: none; -webkit-user-select: none; }
-.konami .k { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--acc2); color: var(--acc2); font: 700 12px var(--disp); opacity: .04; animation: sweep 9s linear infinite; animation-delay: calc(var(--i) * .11s); transition: opacity .4s, box-shadow .4s; }
-.konami .k.ms { font: 400 16px "Material Symbols Rounded"; letter-spacing: 0; text-transform: none; }
-.konami:hover .k { opacity: .75 !important; }
-.konami .k.hit { opacity: 1 !important; box-shadow: 0 0 12px var(--acc2); }
-@keyframes sweep {
-  0%, 9%, 100% { opacity: .04; box-shadow: none; }
-  4% { opacity: .7; box-shadow: 0 0 14px rgba(94, 231, 255, .6); }
-}
+.konami .k { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--c); color: var(--c); opacity: .025; transition: opacity 1.2s ease-out, box-shadow 1.2s ease-out; }
+.konami .k svg { display: block; }
+.konami .k.lit, .konami .k.hit { opacity: .9; box-shadow: 0 0 12px var(--c); transition-duration: .25s; }
+.konami .k.hit { opacity: 1; }
 
 .egg { position: fixed; inset: 0; z-index: 500; background: rgba(7, 6, 26, .97); opacity: 0; transition: opacity .4s; touch-action: none; }
 .egg.on { opacity: 1; }
