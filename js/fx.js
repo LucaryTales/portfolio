@@ -2,6 +2,7 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = Math.min(devicePixelRatio || 1, 2);
+  const light = () => document.documentElement.dataset.theme === 'light';
 
   /* ---------- Jeu de la vie de Conway, en fond de la section contact ---------- */
   const sec = document.querySelector('.contact');
@@ -47,8 +48,9 @@
       if (pop < cols * rows * .02) for (let k = 0; k < 6; k++) glider(Math.random() * cols | 0, Math.random() * rows | 0);
     };
     // chaque cellule grandit à la naissance et rétrécit en mourant : pas de clignotement sec
-    const PAL = [[94, 231, 255], [176, 108, 255], [109, 91, 255]];
-    const COL = PAL.map(([r, g, b]) => `rgb(${r},${g},${b})`);
+    // couleurs selon l'âge de la cellule ; thème clair : roses et bruns
+    const rgb = ([r, g, b]) => `rgb(${r},${g},${b})`;
+    const COL_D = [[94, 231, 255], [176, 108, 255], [109, 91, 255]].map(rgb), COL_L = [[214, 110, 150], [176, 120, 104], [232, 150, 180]].map(rgb);
     let prevT = 0;
     const render = t => {
       // vitesse indépendante de la fréquence d'affichage (60, 120 ou 144 Hz)
@@ -56,6 +58,7 @@
       const up = 1 - Math.pow(1 - .09, k), down = 1 - Math.pow(1 - .045, k);
       cx.clearRect(0, 0, W, H);
       let cur = -1;
+      const COL = light() ? COL_L : COL_D;
       for (let i = 0; i < grid.length; i++) {
         heat[i] += ((grid[i] ? 1 : 0) - heat[i]) * (grid[i] ? up : down);
         const v = heat[i], a = v * fade[i];
@@ -99,7 +102,8 @@
   // pixels de 2 px environ, calés sur un nombre entier de pixels physiques de l'écran
   const DPR = devicePixelRatio || 1, PX = Math.max(1, Math.round(2 * DPR)) / DPR;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
-  const DARK = 0xff1a0607; // #07061a en ABGR (ordre des octets d'ImageData)
+  // fond derrière la trame, en ABGR (ordre des octets d'ImageData) : #07061a, ou #fbf7f5 en thème clair
+  const bgPx = () => light() ? 0xfff5f7fb : 0xff1a0607;
   const shots = [...document.querySelectorAll('.shot')];
   const live = new Set();
   const init = s => {
@@ -117,7 +121,7 @@
     const cover = (g, filter = 'none') => { g.filter = filter; g.drawImage(img, (cols - img.naturalWidth * k) / 2, (rows - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); g.filter = 'none'; };
     const [D, dx] = mk(); // version tramée de l'image
     // teinte adoucie (80 %) pour que la trame reste discrète
-    const t0 = s.dataset.tint || '#b9a8ff', dim = v => Math.round(parseInt(v, 16) * .8), tr = dim(t0.slice(1, 3)), tg = dim(t0.slice(3, 5)), tb = dim(t0.slice(5, 7));
+    const t0 = s.dataset.tint || '#b9a8ff', DARK = bgPx(), dim = v => Math.round(parseInt(v, 16) * (light() ? .55 : .8)), tr = dim(t0.slice(1, 3)), tg = dim(t0.slice(3, 5)), tb = dim(t0.slice(5, 7));
     const hex = `rgb(${tr},${tg},${tb})`;
     try {
       // 1er choix : on lit les pixels ; trame d'une seule teinte (précalculée dans data-tint)
@@ -212,6 +216,8 @@
     if (w && (!s._px || Math.abs(Math.ceil(s.offsetWidth / PX) - s._px.cols) > 1) && init(s)) { io.unobserve(s); io.observe(s); }
   }));
   shots.forEach(s => ro.observe(s));
+  // changement de thème : la trame est refaite avec le nouveau fond
+  addEventListener('themechange', () => { shots.forEach(s => { if (s._px && init(s)) { io.unobserve(s); io.observe(s); } }); wake(); });
 
   /* ---------- Bandeaux d'outils : défilement continu, ralenti au survol, lancer à la main ---------- */
   document.querySelectorAll('.marquee').forEach(mq => {
@@ -264,7 +270,7 @@
     if (!gal) return;
     const cv = document.createElement('canvas');
     cv.className = 'filaments'; cv.setAttribute('aria-hidden', 'true'); gal.prepend(cv);
-    const cx = cv.getContext('2d'), cols = ['139,108,255', '94,231,255', '255,128,214'];
+    const cx = cv.getContext('2d'), cols = ['139,108,255', '94,231,255', '255,128,214'], colsL = ['212,99,143', '154,106,91', '232,150,180'];
     let W = 0, H = 0, run = false, last = 0, glow = .5, want = .5;
     gal.addEventListener('pointerover', e => { want = e.target.closest('.shots') ? .12 : .5; });
     gal.addEventListener('pointerleave', () => { want = .5; });
@@ -272,7 +278,7 @@
       dir: Math.random() < .5 ? 1 : -1, x: start ? Math.random() : 0, y: .04 + Math.random() * .92, len: .2 + Math.random() * .35, v: .02 + Math.random() * .035,
       amp: 10 + Math.random() * 30, fq: 1 + Math.random() * 2.5, ph: Math.random() * 6.3, w: .7 + Math.random() * .9, al: .3 + Math.random() * .35,
     });
-    const F = Array.from({ length: 34 }, (_, k) => mk({ c: cols[k % 3] }, true));
+    const F = Array.from({ length: 34 }, (_, k) => mk({ k: k % 3 }, true));
     const size = () => {
       const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
       W = r.width; H = r.height; cv.width = W * d | 0; cv.height = H * d | 0; cx.setTransform(d, 0, 0, d, 0, 0);
@@ -280,7 +286,9 @@
     const N = 36, fadeX = x => Math.max(0, Math.min(1, x / (W * .1), (W - x) / (W * .1)));
     const draw = t => {
       cx.clearRect(0, 0, W, H); cx.lineCap = 'round';
+      const pal = light() ? colsL : cols;
       for (const f of F) {
+        const c = pal[f.k];
         // dir = 1 : de gauche à droite ; dir = -1 : de droite à gauche (la traîne reste derrière la tête)
         const L = f.len * W, d = f.dir, head = d > 0 ? f.x * (W + L) : W - f.x * (W + L), al = f.al * glow;
         const yAt = x => f.y * H + Math.sin(x / W * f.fq * 6.283 + f.ph + t * .0005) * f.amp + Math.sin(x / W * 11 - t * .0009 + f.ph) * f.amp * .2;
@@ -289,11 +297,11 @@
         for (let i = 1; i <= N; i++) {
           // la traîne s'efface vers l'arrière, la tête est la partie la plus lumineuse
           const k = i / N, x = head - d * L * (1 - k), y = yAt(x), a = al * k * k * fadeX(x);
-          if (a > .004) { cx.strokeStyle = `rgba(${f.c},${a.toFixed(3)})`; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke(); }
+          if (a > .004) { cx.strokeStyle = `rgba(${c},${a.toFixed(3)})`; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke(); }
           px = x; py = y;
         }
         const a = al * 1.4 * fadeX(head);
-        if (a > .01) { cx.fillStyle = `rgba(${f.c},${Math.min(1, a).toFixed(3)})`; cx.beginPath(); cx.arc(head, py, f.w + .6, 0, 6.283); cx.fill(); }
+        if (a > .01) { cx.fillStyle = `rgba(${c},${Math.min(1, a).toFixed(3)})`; cx.beginPath(); cx.arc(head, py, f.w + .6, 0, 6.283); cx.fill(); }
       }
     };
     const frame = now => {
@@ -322,7 +330,7 @@
     cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
     document.body.append(cv);
     // nuances de bleu et de violet du dégradé ; rien sur les images ni sur le jeu de la vie
-    const cx = cv.getContext('2d'), COLORS = ['#6d5bff', '#8b6cff', '#7d8bff', '#b06cff', '#5ee7ff'], G = 4;
+    const cx = cv.getContext('2d'), COLORS = ['#6d5bff', '#8b6cff', '#7d8bff', '#b06cff', '#5ee7ff'], COLORS_L = ['#e48aab', '#d4638f', '#f0a9c0', '#b58a7e', '#c97b93'], G = 4;
     const OFF = '.shot, img, video, canvas, .portrait, .contact, #preview, .lightbox, .dialog';
     const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size(); addEventListener('resize', size);
@@ -341,7 +349,7 @@
         dots.push({
           x: Math.round((lx + (x - lx) * k + (Math.random() - .5) * 22) / G) * G,
           y: Math.round((ly + (y - ly) * k + (Math.random() - .5) * 22) / G) * G,
-          c: COLORS[Math.random() * COLORS.length | 0],
+          c: (light() ? COLORS_L : COLORS)[Math.random() * 5 | 0],
           a: .22 + Math.random() * .2, b: performance.now(), l: 450 + Math.random() * 550,
         });
       }
@@ -469,6 +477,44 @@
       glitch(650, false);
     }
   } else document.documentElement.classList.remove('glitch-in');
+
+  /* ---------- Thème clair : quelques pétales de cerisier qui tombent doucement ---------- */
+  if (!reduced) {
+    const cv = document.createElement('canvas');
+    cv.className = 'petals'; cv.setAttribute('aria-hidden', 'true');
+    const cx = cv.getContext('2d'), TINTS = ['#f2b8c9', '#eba3b9', '#f7cdd8', '#e6a0b4'];
+    let W = 0, H = 0, run = false, last = 0, P = [];
+    const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const petal = top => ({
+      x: Math.random() * W, y: top ? -20 : Math.random() * H, s: 5 + Math.random() * 6, r: Math.random() * 6.3, vr: (Math.random() - .5) * 2,
+      vy: 16 + Math.random() * 26, sway: 20 + Math.random() * 30, ph: Math.random() * 6.3, c: TINTS[Math.random() * 4 | 0], a: .45 + Math.random() * .35,
+    });
+    const frame = now => {
+      if (!run) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      cx.clearRect(0, 0, W, H);
+      for (const p of P) {
+        p.ph += dt; p.y += p.vy * dt; p.x += (Math.sin(p.ph * 1.3) * p.sway + 12) * dt; p.r += p.vr * dt;
+        if (p.y > H + 20 || p.x > W + 20) Object.assign(p, petal(true));
+        // un pétale : deux arcs qui se rejoignent en pointe, avec une petite encoche au bout
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(1, .55 + .45 * Math.abs(Math.sin(p.ph * 2)));
+        cx.globalAlpha = p.a; cx.fillStyle = p.c; cx.beginPath();
+        cx.moveTo(0, -p.s); cx.quadraticCurveTo(p.s * .9, -p.s * .2, 0, p.s); cx.quadraticCurveTo(-p.s * .9, -p.s * .2, 0, -p.s);
+        cx.fill(); cx.restore();
+      }
+      cx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    };
+    const sync = () => {
+      if (light() && !run) {
+        document.body.prepend(cv); size(); P = Array.from({ length: 16 }, () => petal(false));
+        run = true; last = performance.now(); requestAnimationFrame(frame);
+      } else if (!light() && run) { run = false; cv.remove(); }
+    };
+    addEventListener('resize', () => { if (run) size(); });
+    addEventListener('themechange', sync);
+    sync();
+  }
 
   /* ---------- Code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : lance un mini-jeu caché ----------
      L'indice du pied de page s'allume touche après touche ; on peut aussi taper sur ses touches. */

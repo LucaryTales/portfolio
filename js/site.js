@@ -28,6 +28,24 @@
   burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
   $$('.site-nav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
+  /* ---------- Thème clair (sakura) / sombre, gardé d'une visite à l'autre ---------- */
+  const themeBtn = $('#themeBtn');
+  const THEME = LANG === 'fr' ? ['Passer au thème clair', 'Passer au thème sombre'] : ['Switch to light theme', 'Switch to dark theme'];
+  const showTheme = () => {
+    const isLight = document.documentElement.dataset.theme === 'light';
+    themeBtn.setAttribute('aria-label', THEME[isLight ? 1 : 0]); themeBtn.title = THEME[isLight ? 1 : 0];
+    themeBtn.firstElementChild.textContent = isLight ? 'dark_mode' : 'light_mode';
+    $('meta[name="theme-color"]').content = isLight ? '#fbf7f5' : '#07061a';
+  };
+  themeBtn.addEventListener('click', () => {
+    const root = document.documentElement, isLight = root.dataset.theme !== 'light';
+    if (!reduced) { root.classList.add('theme-fade'); setTimeout(() => root.classList.remove('theme-fade'), 600); }
+    if (isLight) root.dataset.theme = 'light'; else delete root.dataset.theme;
+    try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch {}
+    showTheme(); dispatchEvent(new Event('themechange'));
+  });
+  showTheme();
+
   /* ---------- Changement de langue : garde la section ---------- */
   const lang = $('.lang');
   lang.addEventListener('click', () => { lang.href = lang.getAttribute('href').split('#')[0] + location.hash; });
@@ -481,7 +499,14 @@
   const lift = FACES.map(() => 0); // relief de chaque face, animé (plus de saut net)
   const IDLE = .004;
   let prevDraw = 0;
+  // couleurs du bloc selon le thème (sombre néon, ou clair sakura)
+  const CUBE = {
+    dark: { face: '#0e0c29', on: '94,231,255', front: 'rgba(185,168,255,.9)', back: 'rgba(139,108,255,.25)', glow: '#8b6cff', dot: 'rgba(94,231,255,.8)' },
+    light: { face: '#f6ecea', on: '212,99,143', front: 'rgba(150,95,105,.85)', back: 'rgba(190,140,150,.35)', glow: 'rgba(212,99,143,.5)', dot: 'rgba(212,99,143,.85)' },
+  };
+  let C = CUBE.dark;
   function draw(t) {
+    C = document.documentElement.dataset.theme === 'light' ? CUBE.light : CUBE.dark;
     if (!visible) return;
     const dt = Math.min(50, prevDraw ? t - prevDraw : 16); prevDraw = t;
     // inertie : l'élan du lâcher s'use doucement, puis le bloc retrouve sa rotation tranquille
@@ -506,21 +531,21 @@
         const r = rev[i][k] = want ? Math.min(1, rev[i][k] + dt / 700) : Math.max(0, rev[i][k] - dt / 450);
         cx.shadowBlur = 0;
         if (front) {
-          path(pts); cx.fillStyle = '#0e0c29'; cx.fill();
+          path(pts); cx.fillStyle = C.face; cx.fill();
           if (r > .01 && F.img.complete && F.img.naturalWidth) {
             const e = r * r * r * (r * (r * 6 - 15) + 10), c = pts.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), sc = .88 + .12 * (1 - Math.pow(1 - r, 3)); // fondu très doux, zoom qui se pose
             cx.globalAlpha = e; tile(F.img, pts.map(p => [c[0] + (p[0] - c[0]) * sc, c[1] + (p[1] - c[1]) * sc]), gi, gj); cx.globalAlpha = 1;
           }
           path(pts);
         } else path(pts);
-        cx.strokeStyle = on ? `rgba(94,231,255,${.5 + .5 * rev[i][k]})` : front ? 'rgba(185,168,255,.9)' : 'rgba(139,108,255,.25)';
-        cx.lineWidth = on ? 1.6 : front ? 1.2 : 1; cx.shadowColor = '#8b6cff'; cx.shadowBlur = front ? 8 : 0;
+        cx.strokeStyle = on ? `rgba(${C.on},${.5 + .5 * rev[i][k]})` : front ? C.front : C.back;
+        cx.lineWidth = on ? 1.6 : front ? 1.2 : 1; cx.shadowColor = C.glow; cx.shadowBlur = front ? 8 : 0;
         cx.setLineDash(front ? [] : [3, 4]); cx.stroke();
         // survol testé sur la forme au repos (sans relief) : la face qui bouge ne peut pas se retirer sous le curseur
         if (front && inside(mouse, q.map(p => proj(rot(p))))) { h = i; ht = [gi, gj]; if (i === hover) keep = ht; lastTile = ht; }
       }
       if (front && i !== hover) { // petits points néon aux sommets, comme avant
-        cx.shadowBlur = 0; cx.fillStyle = 'rgba(94,231,255,.8)';
+        cx.shadowBlur = 0; cx.fillStyle = C.dot;
         for (const { q } of grids[i]) for (const p of q) { const [x, y] = proj(rot(p)); cx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); }
       }
     }
