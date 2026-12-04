@@ -558,22 +558,22 @@
   }
 
   /* ---------- Secret : taper « minecraft » au clavier fait tomber des blocs ----------
-     Indice : un petit bloc en pixels à côté de la section Outils. */
-  const tools = document.querySelector('#outils .sh p');
-  if (tools) {
+     Indice : un petit bloc en pixels, de la couleur du texte, à côté de « Builder Minecraft » dans À propos. */
+  const mcDd = [...document.querySelectorAll('#apropos dd')].find(d => /minecraft/i.test(d.textContent));
+  if (mcDd) {
     const hint = document.createElement('span');
     hint.className = 'mc-hint'; hint.tabIndex = 0;
     hint.dataset.hint = FR ? 'Tape mon jeu préféré au clavier…' : 'Type my favourite game on your keyboard…';
     hint.setAttribute('aria-label', hint.dataset.hint);
-    // bloc d'herbe 8 x 8 en pixels
-    const G = ['#7bc35c', '#5fa04e'], D = ['#8b5a3c', '#6e4630', '#9c6b4a'];
+    // bloc d'herbe 8 x 8 en pixels, en nuances de la couleur du texte
+    const OP = [.95, .75, .55, .4];
     let px = '';
     for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-      const c = y < 2 || (y === 2 && (x * 7 + 3) % 3 === 0) ? G[(x + y) % 2] : D[(x * 5 + y * 3) % 3];
-      px += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;
+      const top = y < 2 || (y === 2 && (x * 7 + 3) % 3 === 0);
+      px += `<rect x="${x}" y="${y}" width="1" height="1" fill-opacity="${top ? OP[(x + y) % 2] : OP[2 + (x * 5 + y * 3) % 2]}"/>`;
     }
-    hint.innerHTML = `<svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>`;
-    tools.append(' ', hint);
+    hint.innerHTML = `<svg viewBox="0 0 8 8" width="14" height="14" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${px}</svg>`;
+    mcDd.append(' ', hint);
   }
   const WORD = 'minecraft';
   let typed = '';

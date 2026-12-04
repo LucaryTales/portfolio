@@ -25,8 +25,8 @@
   /* ---------- Secrets : petit message en bas de l'écran, et compteur des secrets trouvés ---------- */
   const SECRETS = 5;
   const SEC = LANG === 'fr'
-    ? { found: 'Secret trouvé', again: 'Déjà trouvé', all: 'Tous les secrets sont trouvés, bravo !', dizzy: 'Tu vas me donner le tournis !', hot: 'Surchauffe ! Les engrenages fument.', more: 'Encore un peu…', rpm: 'tr/min' }
-    : { found: 'Secret found', again: 'Already found', all: 'You found every secret, well done!', dizzy: "You're making me dizzy!", hot: 'Overheat! The gears are smoking.', more: 'A bit more…', rpm: 'rpm' };
+    ? { found: 'Secret trouvé', again: 'Déjà trouvé', all: 'Tous les secrets sont trouvés, bravo !', dizzy: 'Le bloc chauffe à blanc !', hot: 'Surchauffe ! Les engrenages fument.', more: 'Encore un peu…', rpm: 'tr/min' }
+    : { found: 'Secret found', again: 'Already found', all: 'You found every secret, well done!', dizzy: 'The block is white-hot!', hot: 'Overheat! The gears are smoking.', more: 'A bit more…', rpm: 'rpm' };
   const toastEl = document.createElement('div');
   toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
   document.body.append(toastEl);
@@ -45,9 +45,9 @@
     toast(msg, isNew ? (got.length >= SECRETS ? SEC.all : `${SEC.found} · ${got.length}/${SECRETS}`) : SEC.again);
   };
   console.log(LANG === 'fr'
-    ? '%cSalut, curieux·se !%c\nTu fouilles le code ? Il y a 5 secrets cachés dans ce site.\nIndice : les vrais joueurs connaissent un certain code… regarde tout en bas de la page.'
-    : '%cHi there, curious one!%c\nDigging through the code? There are 5 secrets hidden in this site.\nHint: real gamers know a certain code… look at the very bottom of the page.',
-  'font: 900 22px Archivo, sans-serif; color: #b06cff', 'font: 13px Archivo, sans-serif; color: inherit');
+    ? '%cIDDQD%c\nBien tenté, mais pas de mode dieu ici. Il faudra trouver les 5 secrets à la main.\nIndice : les vrais joueurs connaissent un autre code… regarde tout en bas de la page.'
+    : '%cIDDQD%c\nNice try, but there is no god mode here. You will have to find the 5 secrets by hand.\nHint: real gamers know another code… look at the very bottom of the page.',
+  'font: 900 28px Archivo, sans-serif; letter-spacing: .1em; color: #e0362c; text-shadow: 0 0 8px #ff7a1a', 'font: 13px Archivo, sans-serif; color: inherit');
 
   /* ---------- Menu mobile ---------- */
   const burger = $('#burger');
@@ -383,6 +383,22 @@
     let a = 0, w = BASE, pa = 0, pw = 0, drag = null, last = 0, run = false, heat = 0, hotUntil = 0;
     const meter = document.createElement('span');
     meter.className = 'gear-meter mono'; meter.setAttribute('aria-hidden', 'true'); fig.append(meter);
+    // surchauffe : un anneau de feu autour de la photo, et des étincelles qui partent du bord
+    const flame = document.createElement('i');
+    flame.className = 'photo-heat'; flame.setAttribute('aria-hidden', 'true'); fig.append(flame);
+    const sparks = () => {
+      if (reduced) return;
+      const R = img.offsetWidth / 2;
+      for (let n = 0; n < 36; n++) {
+        const sp = document.createElement('i'), ang = Math.random() * Math.PI * 2, d = 40 + Math.random() * 90;
+        sp.className = 'photo-spark'; fig.append(sp);
+        const x0 = Math.cos(ang) * R, y0 = Math.sin(ang) * R;
+        sp.animate([
+          { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1 },
+          { transform: `translate(${x0 + Math.cos(ang) * d}px, ${y0 + Math.sin(ang) * d + 30}px) scale(.2)`, opacity: 0 },
+        ], { duration: 600 + Math.random() * 900, delay: Math.random() * 2400, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).onfinish = () => sp.remove();
+      }
+    };
     const geo = e => {
       const r = fig.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
       return { ang: Math.atan2(y, x) * 180 / Math.PI, d: Math.hypot(x, y) };
@@ -419,6 +435,7 @@
       if (heat > 1 && now > hotUntil) {
         heat = 0; hotUntil = now + 12000;
         fig.classList.add('overdrive'); setTimeout(() => fig.classList.remove('overdrive'), 3200);
+        sparks();
         window.secret('gears', SEC.hot);
       }
       paint();
@@ -548,6 +565,31 @@
     light: { face: '#f6ecea', on: '212,99,143', front: 'rgba(150,95,105,.85)', back: 'rgba(190,140,150,.35)', glow: 'rgba(212,99,143,.5)', dot: 'rgba(212,99,143,.85)' },
   };
   let C = CUBE.dark;
+  // surchauffe : quand on le fait tourner trop vite, le bloc chauffe et ses 8 sommets laissent des traînées de lueur
+  const CORNERS = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z])));
+  const trails = CORNERS.map(() => []);
+  const HOT = { dark: ['255,150,70', '255,236,200'], light: ['232,80,120', '255,214,226'] };
+  function heatFx(heat, light) {
+    const [warm, white] = HOT[light ? 'light' : 'dark'];
+    CORNERS.forEach((c, k) => { const tr = trails[k]; tr.push(proj(rot(c))); if (tr.length > 16) tr.shift(); });
+    if (heat < .03) { trails.forEach(tr => { if (tr.length > 1) tr.shift(); }); return; }
+    // halo derrière le bloc
+    const g = cx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * .42);
+    g.addColorStop(0, `rgba(${warm},${.28 * heat})`); g.addColorStop(1, `rgba(${warm},0)`);
+    cx.save(); cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.restore();
+    // traînées : plus épaisses et plus claires près du sommet, elles s'effacent vers la queue
+    cx.save(); cx.lineCap = 'round'; cx.shadowColor = `rgb(${warm})`; cx.shadowBlur = 14 * heat;
+    for (const tr of trails) {
+      for (let i = 1; i < tr.length; i++) {
+        const a = i / tr.length;
+        cx.strokeStyle = `rgba(${a > .8 ? white : warm},${a * heat})`; cx.lineWidth = 1 + a * 4 * heat;
+        cx.beginPath(); cx.moveTo(...tr[i - 1]); cx.lineTo(...tr[i]); cx.stroke();
+      }
+      const [x, y] = tr[tr.length - 1];
+      cx.fillStyle = `rgba(${white},${heat})`; cx.beginPath(); cx.arc(x, y, 2 + 2.5 * heat, 0, Math.PI * 2); cx.fill();
+    }
+    cx.restore();
+  }
   function draw(t) {
     C = document.documentElement.dataset.theme === 'light' ? CUBE.light : CUBE.dark;
     if (!visible) return;
@@ -559,6 +601,8 @@
     const nowT = performance.now();
     if (dizzy > 9 && nowT > dizzyCool) { dizzy = 0; dizzyUntil = nowT + 3500; dizzyCool = nowT + 12000; window.secret('cube', SEC.dizzy); }
     if (nowT < dizzyUntil) spin(Math.sin(nowT / 90) * .02, Math.cos(nowT / 130) * .025); // il titube
+    // chaleur : monte avec la vitesse, reste au maximum pendant la surchauffe puis retombe
+    const heat = nowT < dizzyUntil ? Math.min(1, (dizzyUntil - nowT) / 1200) : Math.min(.55, Math.max(0, dizzy - 1.5) / 8);
     moreEl.classList.toggle('on', dizzy > 4.5 && nowT > dizzyCool); // indice : il faut aller encore plus vite
     ortho();
     cx.clearRect(0, 0, W, H);
@@ -586,8 +630,8 @@
           }
           path(pts);
         } else path(pts);
-        cx.strokeStyle = on ? `rgba(${C.on},${.5 + .5 * rev[i][k]})` : front ? C.front : C.back;
-        cx.lineWidth = on ? 2.6 : front ? 2 : 1.6; cx.shadowColor = C.glow; cx.shadowBlur = front ? 8 : 0;
+        cx.strokeStyle = heat > .05 && front ? `rgba(${HOT[C === CUBE.light ? 'light' : 'dark'][0]},${.6 + .4 * heat})` : on ? `rgba(${C.on},${.5 + .5 * rev[i][k]})` : front ? C.front : C.back;
+        cx.lineWidth = on ? 2.6 : front ? 2 : 1.6; cx.shadowColor = heat > .05 ? `rgb(${HOT[C === CUBE.light ? 'light' : 'dark'][0]})` : C.glow; cx.shadowBlur = front ? 8 + 16 * heat : 0;
         cx.setLineDash(front ? [] : [3, 4]); cx.stroke();
         // survol testé sur la forme au repos (sans relief) : la face qui bouge ne peut pas se retirer sous le curseur
         if (front && inside(mouse, q.map(p => proj(rot(p))))) { h = i; ht = [gi, gj]; if (i === hover) keep = ht; lastTile = ht; }
@@ -598,6 +642,7 @@
       }
     }
     cx.setLineDash([]); cx.shadowBlur = 0;
+    heatFx(heat, C === CUBE.light);
     if (keep) h = hover; // sur une arête, on garde la face déjà survolée
     if (h !== hover) {
       if (h >= 0 && h !== focus) { // ordre d'apparition : de la case survolée vers les plus éloignées
