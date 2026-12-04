@@ -180,7 +180,11 @@ window.jeuKonami = (FR, onClose) => {
     c = document.createElement('canvas'); c.width = (w + pad * 2) * dpr; c.height = (h + pad * 2) * dpr;
     const x = c.getContext('2d'); x.scale(dpr, dpr);
     let style = fill;
-    if (fill === 'grad') { style = x.createLinearGradient(pad, 0, pad + w, 0); style.addColorStop(0, INDIGO); style.addColorStop(.55, VIOLET); style.addColorStop(1, CYAN); }
+    if (fill === 'grad') {
+      // dégradé doux en diagonale, surtout violet, qui ne finit que sur un bleu lavande
+      style = x.createLinearGradient(pad, pad, pad + w, pad + h);
+      style.addColorStop(0, '#7a63ff'); style.addColorStop(.6, '#a46cff'); style.addColorStop(1, '#9a9cff');
+    }
     x.fillStyle = style;
     if (glow) { x.shadowColor = fill === 'grad' || fill === '#fff' ? VIOLET : fill; x.shadowBlur = glow; }
     for (let j = 0; j < g.length; j++) for (let i = 0; i < g[j].length; i++) if (g[j][i]) x.fillRect(pad + i * s, pad + j * s, s - (s > 2 ? 1 : 0), s - (s > 2 ? 1 : 0));
