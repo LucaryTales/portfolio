@@ -535,7 +535,7 @@
       const ox = off.getContext('2d'); ox.font = `${st.fontWeight} ${st.fontStretch === '62%' ? 'condensed ' : ''}${st.fontSize} ${st.fontFamily}`; ox.textBaseline = 'top';
       const lh = r.height / 2; ox.fillText('LEE', 0, 0); ox.fillText('LOUP.', 0, lh);
       const data = ox.getImageData(0, 0, off.width, off.height).data, STEP = 3, bits = [];
-      const COLS = light() ? ['#d4638f', '#b8527a', '#8f6458', '#3a2b29'] : ['#6d5bff', '#b06cff', '#5ee7ff', '#ece9ff'];
+      const COLS = light() ? ['#d4638f', '#b8527a', '#e58aab', '#3a2b29'] : ['#6d5bff', '#b06cff', '#5ee7ff', '#ece9ff'];
       for (let y = 0; y < off.height; y += STEP) for (let x = 0; x < off.width; x += STEP) {
         if (data[(y * off.width + x) * 4 + 3] > 100) bits.push({ x: r.left + x, y: r.top + y, vx: (Math.random() - .5) * 260, vy: -80 - Math.random() * 260, c: COLS[Math.random() * COLS.length | 0] });
       }

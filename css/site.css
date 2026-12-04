@@ -420,10 +420,10 @@ section { padding: 120px 0 40px; }
 html[data-theme="light"] {
   --bg: #fbf7f5; --bg2: #f4ebe8;
   --ink: #3a2b29; --ink2: #5c4743; --soft: #6f5a56; --mute: #826d68; --line: #e8d9d5;
-  --acc: #d4638f; --acc2: #9a6a5b;
-  --grad: linear-gradient(100deg, #cf5a86, #b8527a 55%, #8f6458);
+  --acc: #d4638f; --acc2: #b8527a;
+  --grad: linear-gradient(100deg, #e58aab, #d4638f 50%, #b8527a);
   --glow: 0 0 24px rgb(212 99 143 / .28);
-  --acc-rgb: 212 99 143; --acc0-rgb: 207 90 134; --acc2-rgb: 154 106 91;
+  --acc-rgb: 212 99 143; --acc0-rgb: 207 90 134; --acc2-rgb: 184 82 122;
   --bg-rgb: 251 247 245; --bg2-rgb: 244 235 232; --shade-rgb: 58 43 41;
   color-scheme: light;
 }
