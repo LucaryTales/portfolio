@@ -554,7 +554,7 @@
         else { cv.remove(); logo.classList.remove('broken', 'knock'); logo.style.removeProperty('--crack'); broken = false; }
       };
       requestAnimationFrame(frame);
-      window.secret?.('logo', FR ? 'Bloc cassé ! Il repousse tout seul.' : 'Block broken! It grows back.');
+      window.secret?.('logo', FR ? 'Tu as cassé mon logo. Il va revenir.' : 'You broke my logo. It’ll come back.');
     });
   }
 
@@ -661,7 +661,7 @@
 
   let mining = false;
   function pickaxe() {
-    window.secret?.('minecraft', FR ? 'Mode pioche ! Maintiens le clic sur un bloc.' : 'Pickaxe mode! Hold click on a block.');
+    window.secret?.('minecraft', FR ? 'Pioche en main. Reste appuyé sur un truc pour le casser.' : 'Pickaxe in hand. Hold down on something to break it.');
     if (mining) return;
     mining = true; letterize();
     const root = document.documentElement; root.classList.add('mining');
@@ -790,7 +790,7 @@
       removeEventListener('pointerdown', start, true); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop);
       removeEventListener('pointermove', move); removeEventListener('click', block, true); removeEventListener('contextmenu', menu); removeEventListener('resize', fit);
       bar.classList.remove('on'); setTimeout(() => bar.remove(), 600);
-      window.toast?.(FR ? 'La pioche est usée !' : 'The pickaxe broke!', mined ? (FR ? `${mined} bloc${mined > 1 ? 's' : ''} cassé${mined > 1 ? 's' : ''}` : `${mined} block${mined > 1 ? 's' : ''} broken`) : '');
+      window.toast?.(FR ? 'Plus de pioche.' : 'Pickaxe’s done.', mined ? (FR ? `${mined} bloc${mined > 1 ? 's' : ''} cassé${mined > 1 ? 's' : ''}` : `${mined} block${mined > 1 ? 's' : ''} broken`) : '');
     };
     const frame = now => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -845,7 +845,7 @@
   const feed = k => {
     kpos = k === KONAMI[kpos] ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
     keys.forEach((el, i) => el.classList.toggle('hit', i < kpos));
-    if (kpos === KONAMI.length) { kpos = 0; setTimeout(() => keys.forEach(el => el.classList.remove('hit')), 600); launch(); window.secret?.('konami', FR ? 'Le code des vrais joueurs !' : 'The true gamer code!'); }
+    if (kpos === KONAMI.length) { kpos = 0; setTimeout(() => keys.forEach(el => el.classList.remove('hit')), 600); launch(); window.secret?.('konami', FR ? 'Tu connais tes classiques.' : 'You know your classics.'); }
   };
   addEventListener('keydown', e => { if (!playing) feed(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
   // un clic (ou un toucher) sur le code le joue tout seul, touche après touche, puis lance le jeu

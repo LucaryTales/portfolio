@@ -25,8 +25,8 @@
   /* ---------- Secrets : petit message en bas de l'écran, et compteur des secrets trouvés ---------- */
   const SECRETS = 5;
   const SEC = LANG === 'fr'
-    ? { found: 'Secret trouvé', again: 'Déjà trouvé', all: 'Tous les secrets sont trouvés, bravo !', dizzy: 'Le bloc chauffe à blanc !', hot: 'Surchauffe ! Les engrenages fument.', more: 'Encore un peu…', rpm: 'tr/min' }
-    : { found: 'Secret found', again: 'Already found', all: 'You found every secret, well done!', dizzy: 'The block is white-hot!', hot: 'Overheat! The gears are smoking.', more: 'A bit more…', rpm: 'rpm' };
+    ? { found: 'Secrets', again: 'Celui-là, tu l’avais déjà', all: 'Les cinq. Tu as fouillé partout.', dizzy: 'Doucement, il va fondre.', hot: 'Ça sent le cramé.', more: 'Encore un peu…', rpm: 'tr/min' }
+    : { found: 'Secrets', again: 'You already had this one', all: 'All five. You checked everywhere.', dizzy: 'Easy, it’s going to melt.', hot: 'Something’s burning.', more: 'A bit more…', rpm: 'rpm' };
   const toastEl = document.createElement('div');
   toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
   document.body.append(toastEl);
