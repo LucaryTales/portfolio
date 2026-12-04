@@ -311,4 +311,138 @@
       else if (!e.isIntersecting) run = false;
     }).observe(gal);
   })();
+
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const FR = document.documentElement.lang.startsWith('fr');
+
+  /* ---------- Curseur pixel : un carré qui suit la souris avec un temps de retard ---------- */
+  if (fine && !reduced) {
+    const cur = document.createElement('div');
+    cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true');
+    document.body.append(cur);
+    let x = -100, y = -100, cx = x, cy = y, on = false;
+    const HOT = 'a, button, [role="button"], label, summary, #cube, .marquee';
+    addEventListener('pointermove', e => {
+      x = e.clientX; y = e.clientY;
+      if (!on) { on = true; cx = x; cy = y; cur.classList.add('on'); requestAnimationFrame(loop); }
+      cur.classList.toggle('hot', !!e.target.closest?.(HOT));
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { on = false; cur.classList.remove('on'); });
+    function loop() {
+      cx += (x - cx) * .22; cy += (y - cy) * .22;
+      cur.style.transform = `translate(${cx}px, ${cy}px)`;
+      if (on) requestAnimationFrame(loop);
+    }
+  }
+
+  /* ---------- Titres de section : les lettres se « décodent » à l'arrivée à l'écran ---------- */
+  if (!reduced) {
+    const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
+    const decode = h => {
+      const txt = h.textContent, t0 = performance.now();
+      h.setAttribute('aria-label', txt);
+      const step = now => {
+        const t = now - t0;
+        let out = '', done = true;
+        for (let i = 0; i < txt.length; i++) {
+          const c = txt[i];
+          if (c === ' ' || t > 120 + i * 45) out += c;
+          else { out += GLYPHS[Math.random() * GLYPHS.length | 0]; done = false; }
+        }
+        h.textContent = out;
+        if (done) h.removeAttribute('aria-label'); else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { io.unobserve(e.target); decode(e.target); }
+    }), { rootMargin: '0px 0px -15% 0px' });
+    document.querySelectorAll('.sh h2').forEach(h => io.observe(h));
+  }
+
+  /* ---------- Images de la galerie : elles penchent vers la souris, avec un reflet ---------- */
+  if (fine && !reduced) {
+    document.querySelectorAll('.shot').forEach(s => {
+      s.addEventListener('pointermove', e => {
+        const r = s.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+        s.style.transform = `perspective(800px) rotateX(${(.5 - v) * 10}deg) rotateY(${(u - .5) * 12}deg)`;
+        s.style.setProperty('--gx', u * 100 + '%'); s.style.setProperty('--gy', v * 100 + '%');
+      });
+      s.addEventListener('pointerleave', () => { s.style.transform = ''; });
+    });
+  }
+
+  /* ---------- Changement de langue : un court brouillage avant de changer de page ---------- */
+  const lang = document.querySelector('.lang');
+  if (lang && !reduced) {
+    const glitch = () => {
+      const g = document.createElement('div');
+      g.className = 'glitch'; g.setAttribute('aria-hidden', 'true');
+      document.body.append(g);
+      document.documentElement.classList.add('glitching');
+      setTimeout(() => { g.remove(); document.documentElement.classList.remove('glitching'); }, 420);
+    };
+    lang.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault(); glitch();
+      sessionStorage.setItem('glitch', '1');
+      setTimeout(() => { location.href = lang.href; }, 260);
+    });
+    if (sessionStorage.getItem('glitch')) { sessionStorage.removeItem('glitch'); glitch(); }
+  }
+
+  /* ---------- Code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : le jeu de la vie envahit l'écran ---------- */
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let kpos = 0, egg = null;
+  addEventListener('keydown', e => {
+    if (egg) { if (e.key === 'Escape') egg(); return; }
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    kpos = k === KONAMI[kpos] ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
+    if (kpos === KONAMI.length) { kpos = 0; invade(); }
+  });
+  function invade() {
+    const box = document.createElement('div');
+    box.className = 'egg'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Easter egg');
+    box.innerHTML = `<canvas aria-hidden="true"></canvas><p><strong>${FR ? 'Code secret trouvé' : 'Secret code found'}</strong>`
+      + `<span class="mono">${FR ? 'Clique pour ajouter des cellules · Échap pour quitter' : 'Click to add cells · Esc to quit'}</span></p>`;
+    document.body.append(box);
+    const cv = box.firstChild, cx = cv.getContext('2d'), C = 10;
+    const W = innerWidth, H = innerHeight, cols = Math.ceil(W / C), rows = Math.ceil(H / C);
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let grid = new Uint8Array(cols * rows), run = true, last = 0, born = performance.now();
+    const at = (x, y) => ((y + rows) % rows) * cols + ((x + cols) % cols);
+    const paint = (mx, my, r) => {
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r && Math.random() < .5) grid[at(mx + x, my + y)] = 1;
+    };
+    // la vague part du centre de l'écran
+    paint(cols >> 1, rows >> 1, Math.min(cols, rows) / 3 | 0);
+    const grad = cx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#6d5bff'); grad.addColorStop(.55, '#b06cff'); grad.addColorStop(1, '#5ee7ff');
+    const draw = () => {
+      cx.clearRect(0, 0, W, H); cx.fillStyle = grad;
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (grid[y * cols + x]) cx.fillRect(x * C, y * C, C - 1, C - 1);
+    };
+    const tick = () => {
+      const next = new Uint8Array(grid.length);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        let n = 0;
+        for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (i || j) n += grid[at(x + i, y + j)];
+        const a = grid[y * cols + x];
+        next[y * cols + x] = n === 3 || (a && n === 2) ? 1 : 0;
+      }
+      grid = next;
+    };
+    const frame = now => {
+      if (!run) return;
+      if (now - last > 70) { last = now; tick(); draw(); }
+      requestAnimationFrame(frame);
+    };
+    draw(); if (!reduced) requestAnimationFrame(frame);
+    box.addEventListener('pointerdown', e => {
+      if (performance.now() - born < 400) return;
+      paint(e.clientX / C | 0, e.clientY / C | 0, 4); draw();
+    });
+    requestAnimationFrame(() => box.classList.add('on'));
+    egg = () => { run = false; egg = null; box.classList.remove('on'); setTimeout(() => box.remove(), 400); };
+  }
 })();
