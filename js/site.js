@@ -22,6 +22,33 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- Secrets : petit message en bas de l'écran, et compteur des secrets trouvés ---------- */
+  const SECRETS = 5;
+  const SEC = LANG === 'fr'
+    ? { found: 'Secret trouvé', again: 'Déjà trouvé', all: 'Tous les secrets sont trouvés, bravo !', dizzy: 'Tu vas me donner le tournis !', hot: 'Surchauffe ! Les engrenages fument.', more: 'Encore un peu…', rpm: 'tr/min' }
+    : { found: 'Secret found', again: 'Already found', all: 'You found every secret, well done!', dizzy: "You're making me dizzy!", hot: 'Overheat! The gears are smoking.', more: 'A bit more…', rpm: 'rpm' };
+  const toastEl = document.createElement('div');
+  toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
+  document.body.append(toastEl);
+  let toastT;
+  const toast = (msg, sub) => {
+    toastEl.innerHTML = ''; toastEl.append(msg);
+    if (sub) { const s2 = document.createElement('small'); s2.textContent = sub; toastEl.append(s2); }
+    toastEl.classList.add('on'); clearTimeout(toastT);
+    toastT = setTimeout(() => toastEl.classList.remove('on'), 3600);
+  };
+  window.secret = (id, msg) => {
+    let got = [];
+    try { got = JSON.parse(localStorage.getItem('secrets') || '[]'); } catch {}
+    const isNew = !got.includes(id);
+    if (isNew) { got.push(id); try { localStorage.setItem('secrets', JSON.stringify(got)); } catch {} }
+    toast(msg, isNew ? (got.length >= SECRETS ? SEC.all : `${SEC.found} · ${got.length}/${SECRETS}`) : SEC.again);
+  };
+  console.log(LANG === 'fr'
+    ? '%cSalut, curieux·se !%c\nTu fouilles le code ? Il y a 5 secrets cachés dans ce site.\nIndice : les vrais joueurs connaissent un certain code… regarde tout en bas de la page.'
+    : '%cHi there, curious one!%c\nDigging through the code? There are 5 secrets hidden in this site.\nHint: real gamers know a certain code… look at the very bottom of the page.',
+  'font: 900 22px Archivo, sans-serif; color: #b06cff', 'font: 13px Archivo, sans-serif; color: inherit');
+
   /* ---------- Menu mobile ---------- */
   const burger = $('#burger');
   const setMenu = open => { document.body.classList.toggle('menu-open', open); document.body.classList.toggle('locked', open); burger.setAttribute('aria-expanded', open); };
@@ -353,7 +380,9 @@
     if (!fig) return;
     const img = $('img', fig), rings = $$('.ring', fig);
     const BASE = reduced ? 0 : 360 / 50, MAX = 1800;
-    let a = 0, w = BASE, pa = 0, pw = 0, drag = null, last = 0, run = false;
+    let a = 0, w = BASE, pa = 0, pw = 0, drag = null, last = 0, run = false, heat = 0, hotUntil = 0;
+    const meter = document.createElement('span');
+    meter.className = 'gear-meter mono'; meter.setAttribute('aria-hidden', 'true'); fig.append(meter);
     const geo = e => {
       const r = fig.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
       return { ang: Math.atan2(y, x) * 180 / Math.PI, d: Math.hypot(x, y) };
@@ -382,6 +411,16 @@
         if (Math.abs(pw) < .5) pw = 0;
       }
       pa = (pa + pw * dt) % 360; a %= 360;
+      // compteur de vitesse : il apparaît quand on lance les anneaux, et la surchauffe arrive au maximum
+      const rpm = Math.abs(w) / 6;
+      meter.classList.toggle('on', rpm > 20);
+      if (rpm > 20) meter.textContent = rpm > 150 ? `MAX · ${Math.round(rpm)} ${SEC.rpm}` : `${Math.round(rpm)} ${SEC.rpm}`;
+      heat = rpm > 150 ? heat + dt : Math.max(0, heat - dt * .8);
+      if (heat > 1 && now > hotUntil) {
+        heat = 0; hotUntil = now + 12000;
+        fig.classList.add('overdrive'); setTimeout(() => fig.classList.remove('overdrive'), 3200);
+        window.secret('gears', SEC.hot);
+      }
       paint();
       if (run || drag || pw) requestAnimationFrame(tick); else last = 0;
     };
@@ -445,6 +484,10 @@
   const mul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
   const Ry = a => { const c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
   const Rx = a => { const c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, s], [0, -s, c]]; };
+  const moreEl = document.createElement('span');
+  moreEl.className = 'cube-more mono'; moreEl.setAttribute('aria-hidden', 'true'); moreEl.textContent = SEC.more;
+  cv.parentElement.append(moreEl);
+  let dizzy = 0, dizzyUntil = 0, dizzyCool = 0; // tournis : se remplit quand on fait tourner le bloc très vite
   let M = mul(Rx(.5), Ry(.7)), vx = 0, vy = .004, drag = null, hover = -1, W = 0, H = 0, visible = true, mouse = [-1, -1], moved = 0, lastT = 0;
   const spin = (ax, ay) => { M = mul(mul(Rx(ax), Ry(ay)), M); };
   const ortho = () => { // évite la dérive numérique
@@ -511,7 +554,12 @@
     const dt = Math.min(50, prevDraw ? t - prevDraw : 16); prevDraw = t;
     // inertie : l'élan du lâcher s'use doucement, puis le bloc retrouve sa rotation tranquille
     if (goal && !drag) { const a = reduced ? 1 : 1 - Math.pow(.88, dt / 16.7); M = M.map((r, i) => r.map((v, j) => v + (goal[i][j] - v) * a)); }
-    else if (!drag && !reduced) { spin(vx, vy); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
+    else if (!drag && !reduced) { spin(vx, vy); dizzy += Math.abs(vx) + Math.abs(vy - IDLE); vx *= .975; vy = IDLE + (vy - IDLE) * .975; }
+    dizzy *= .985;
+    const nowT = performance.now();
+    if (dizzy > 9 && nowT > dizzyCool) { dizzy = 0; dizzyUntil = nowT + 3500; dizzyCool = nowT + 12000; window.secret('cube', SEC.dizzy); }
+    if (nowT < dizzyUntil) spin(Math.sin(nowT / 90) * .02, Math.cos(nowT / 130) * .025); // il titube
+    moreEl.classList.toggle('on', dizzy > 4.5 && nowT > dizzyCool); // indice : il faut aller encore plus vite
     ortho();
     cx.clearRect(0, 0, W, H);
     const order = FACES.map((f, i) => ({ i, z: rot(f.n)[2] })).sort((a, b) => a.z - b.z);
@@ -576,6 +624,7 @@
     if (moved > 6 && !cv.hasPointerCapture(e.pointerId)) { cv.setPointerCapture(e.pointerId); if (focus >= 0) setFocus(-1); }
     const k = 2.4 / Math.max(W, 200); // une largeur de cube glissée ≈ un demi-tour
     spin(dy * k, dx * k); drag = [e.clientX, e.clientY];
+    dizzy += Math.abs(dy * k) + Math.abs(dx * k);
     const now = performance.now(), f = 16.7 / Math.max(now - lastT, 8); lastT = now;
     wx = wx * .5 + dy * k * f * .5; wy = wy * .5 + dx * k * f * .5;
   });

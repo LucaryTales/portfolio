@@ -516,6 +516,114 @@
     sync();
   }
 
+  /* ---------- Secret : le logo, cliqué 5 fois, se casse en pixels comme un bloc ---------- */
+  const logo = document.querySelector('.logo');
+  if (logo) {
+    logo.querySelector('span')?.setAttribute('data-hint', FR ? 'clic ×5' : 'click ×5');
+    let hits = 0, hitT = 0, broken = false;
+    logo.addEventListener('click', () => {
+      const now = performance.now();
+      hits = now - hitT < 700 ? hits + 1 : 1; hitT = now;
+      if (broken) return;
+      logo.classList.remove('knock'); void logo.offsetWidth; logo.classList.add('knock');
+      logo.style.setProperty('--crack', Math.min(hits, 4) / 4);
+      if (hits < 5) return;
+      hits = 0; broken = true;
+      const r = logo.getBoundingClientRect(), st = getComputedStyle(logo);
+      // on redessine le texte du logo dans un canvas pour savoir où sont ses pixels
+      const off = document.createElement('canvas'); off.width = Math.ceil(r.width); off.height = Math.ceil(r.height);
+      const ox = off.getContext('2d'); ox.font = `${st.fontWeight} ${st.fontStretch === '62%' ? 'condensed ' : ''}${st.fontSize} ${st.fontFamily}`; ox.textBaseline = 'top';
+      const lh = r.height / 2; ox.fillText('LEE', 0, 0); ox.fillText('LOUP.', 0, lh);
+      const data = ox.getImageData(0, 0, off.width, off.height).data, STEP = 3, bits = [];
+      const COLS = light() ? ['#d4638f', '#b8527a', '#8f6458', '#3a2b29'] : ['#6d5bff', '#b06cff', '#5ee7ff', '#ece9ff'];
+      for (let y = 0; y < off.height; y += STEP) for (let x = 0; x < off.width; x += STEP) {
+        if (data[(y * off.width + x) * 4 + 3] > 100) bits.push({ x: r.left + x, y: r.top + y, vx: (Math.random() - .5) * 260, vy: -80 - Math.random() * 260, c: COLS[Math.random() * COLS.length | 0] });
+      }
+      const cv = document.createElement('canvas'); cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
+      cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.append(cv);
+      const cx = cv.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      logo.classList.add('broken');
+      let last = performance.now(), t = 0;
+      const frame = n => {
+        const dt = Math.min(.05, (n - last) / 1000); last = n; t += dt;
+        cx.clearRect(0, 0, innerWidth, innerHeight);
+        cx.globalAlpha = Math.max(0, 1 - t / 1.6);
+        for (const b of bits) { b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; cx.fillStyle = b.c; cx.fillRect(b.x, b.y, STEP, STEP); }
+        if (t < 1.6) requestAnimationFrame(frame);
+        else { cv.remove(); logo.classList.remove('broken', 'knock'); logo.style.removeProperty('--crack'); broken = false; }
+      };
+      requestAnimationFrame(frame);
+      window.secret?.('logo', FR ? 'Bloc cassé ! Il repousse tout seul.' : 'Block broken! It grows back.');
+    });
+  }
+
+  /* ---------- Secret : taper « minecraft » au clavier fait tomber des blocs ----------
+     Indice : un petit bloc en pixels à côté de la section Outils. */
+  const tools = document.querySelector('#outils .sh p');
+  if (tools) {
+    const hint = document.createElement('span');
+    hint.className = 'mc-hint'; hint.tabIndex = 0;
+    hint.dataset.hint = FR ? 'Tape mon jeu préféré au clavier…' : 'Type my favourite game on your keyboard…';
+    hint.setAttribute('aria-label', hint.dataset.hint);
+    // bloc d'herbe 8 x 8 en pixels
+    const G = ['#7bc35c', '#5fa04e'], D = ['#8b5a3c', '#6e4630', '#9c6b4a'];
+    let px = '';
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const c = y < 2 || (y === 2 && (x * 7 + 3) % 3 === 0) ? G[(x + y) % 2] : D[(x * 5 + y * 3) % 3];
+      px += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;
+    }
+    hint.innerHTML = `<svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>`;
+    tools.append(' ', hint);
+  }
+  const WORD = 'minecraft';
+  let typed = '';
+  addEventListener('keydown', e => {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.egg')) return;
+    typed = (typed + e.key.toLowerCase()).slice(-WORD.length);
+    if (typed === WORD) { typed = ''; blockRain(); }
+  });
+  function blockRain() {
+    const SZ = 32, P = SZ / 8, cv = document.createElement('canvas');
+    cv.className = 'trail'; cv.setAttribute('aria-hidden', 'true');
+    const W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; document.body.append(cv);
+    const cx = cv.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // textures 8 x 8 : herbe, terre, pierre, minerai de diamant, feuilles de cerisier
+    const tex = (fn) => { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = fn(i, j, Math.random()); x.fillRect(i, j, 1, 1); } return c; };
+    const pick = (a, r) => a[r * a.length | 0];
+    const TEX = [
+      tex((i, j, r) => j < 2 || (j === 2 && r < .4) ? pick(['#7bc35c', '#5fa04e', '#6cb352'], r) : pick(['#8b5a3c', '#6e4630', '#9c6b4a'], r)),
+      tex((i, j, r) => pick(['#8b5a3c', '#6e4630', '#9c6b4a', '#7a4f35'], r)),
+      tex((i, j, r) => pick(['#8f8f8f', '#7a7a7a', '#9d9d9d', '#858585'], r)),
+      tex((i, j, r) => r < .18 ? pick(['#5ee7ff', '#9ff3ff'], r * 5) : pick(['#8f8f8f', '#7a7a7a', '#9d9d9d'], r)),
+      tex((i, j, r) => pick(['#f2b8c9', '#eba3b9', '#f7cdd8', '#d98aa3'], r)),
+    ];
+    const cols = Math.floor(W / SZ), heights = new Array(cols).fill(0), blocks = [];
+    for (let k = 0; k < 46; k++) {
+      const col = Math.random() * cols | 0;
+      blocks.push({ col, x: col * SZ + (W - cols * SZ) / 2, y: -SZ - Math.random() * H * 1.2, vy: 0, t: TEX[Math.random() * TEX.length | 0], done: false });
+    }
+    blocks.sort((a, b) => b.y - a.y); // les plus bas se posent d'abord, comme du sable
+    let last = performance.now(), t = 0;
+    const frame = n => {
+      const dt = Math.min(.05, (n - last) / 1000); last = n; t += dt;
+      cx.clearRect(0, 0, W, H); cx.imageSmoothingEnabled = false;
+      cx.globalAlpha = t > 5 ? Math.max(0, 1 - (t - 5)) : 1;
+      for (const b of blocks) {
+        if (!b.done) {
+          b.vy += 1600 * dt; b.y += b.vy * dt;
+          const floor = H - (heights[b.col] + 1) * SZ;
+          if (b.y >= floor) { b.y = floor; b.done = true; heights[b.col]++; }
+        }
+        cx.drawImage(b.t, b.x, b.y, SZ, SZ);
+        cx.fillStyle = 'rgba(0, 0, 0, .18)'; cx.fillRect(b.x, b.y + SZ - P, SZ, P); // petite ombre sous chaque bloc
+      }
+      if (t < 6) requestAnimationFrame(frame); else cv.remove();
+    };
+    requestAnimationFrame(frame);
+    window.secret?.('minecraft', FR ? 'Il pleut des blocs !' : "It's raining blocks!");
+  }
+
   /* ---------- Code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : lance un mini-jeu caché ----------
      L'indice du pied de page s'allume touche après touche ; on peut aussi taper sur ses touches. */
   const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -524,7 +632,7 @@
   const feed = k => {
     kpos = k === KONAMI[kpos] ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
     keys.forEach((el, i) => el.classList.toggle('hit', i < kpos));
-    if (kpos === KONAMI.length) { kpos = 0; setTimeout(() => keys.forEach(el => el.classList.remove('hit')), 600); launch(); }
+    if (kpos === KONAMI.length) { kpos = 0; setTimeout(() => keys.forEach(el => el.classList.remove('hit')), 600); launch(); window.secret?.('konami', FR ? 'Le code des vrais joueurs !' : 'The true gamer code!'); }
   };
   addEventListener('keydown', e => { if (!playing) feed(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
   keys.forEach((el, i) => el.addEventListener('click', () => feed(KONAMI[i])));
