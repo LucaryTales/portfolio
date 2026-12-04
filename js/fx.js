@@ -589,7 +589,7 @@
   /* Pendant 30 s, maintenir le clic (ou le doigt) sur une carte, une photo ou une case la fissure petit à
      petit sous les coups de pioche ; elle éclate en pixels, lâche un objet qui file dans la barre d'objets,
      puis repousse quelques secondes plus tard. */
-  const MINE = '.disc article, .tool, .shot, .facts > div, .stats > div, .chips li, .row, .timeline li, .mc-l, #bigCta span:not(.sp)';
+  const MINE = '.disc article, .tool, .shot, .facts > div, .stats > div, .chips li, .row, .timeline li, .mc-l, #bigCta span:not(.sp), .btn, .filters button, .tabs button, .row .tag, .portrait, .sh p, .intro, .lead, .mail, footer a, footer > span';
   // les lettres des gros titres deviennent des blocs à casser, une par une
   const letterize = () => document.querySelectorAll('.sh h2, h1 .line > span').forEach(h => {
     if (h.dataset.lettered) return; h.dataset.lettered = '1';
@@ -625,7 +625,7 @@
     const c = document.createElement('canvas'); c.width = c.height = 16 * S;
     const x = c.getContext('2d'), L = light();
     const col = L ? { O: '#3a2b29', H: '#ffd6e4', h: '#f4a5c2', d: '#df7299', S: '#b3a19c', s: '#826d68' }
-      : { O: '#07061a', H: '#c9f7ff', h: '#5ee7ff', d: '#b06cff', S: '#d8d4f5', s: '#8d88b8' };
+      : { O: '#07061a', H: '#dffbff', h: '#5ee7ff', d: '#2b9fd0', S: '#b7b0e8', s: '#6c64a8' };
     PICK.forEach((row, j) => [...row].forEach((ch, i) => { if (col[ch]) { x.fillStyle = col[ch]; x.fillRect(i * S, j * S, S, S); } }));
     return c;
   };
@@ -686,7 +686,7 @@
     requestAnimationFrame(() => bar.classList.add('on'));
     const dur = bar.querySelector('.dur b'), slots = [...bar.querySelectorAll('.slot:not(.pick)')], stock = new Map();
 
-    const CELL = 4, bits = [], pops = [];
+    const CELL = 4, bits = [];
     let dig = null, mined = 0, end = performance.now() + DURATION, last = performance.now(), ptr = null, swing = 0;
 
     // fissure : des marches aléatoires qui partent du point frappé, révélées par paliers
@@ -816,17 +816,12 @@
         // barre de progression sous la pioche
         cx.fillStyle = `rgba(${crack},.25)`; cx.fillRect(ptr[0] - 22, ptr[1] + 26, 44, 4);
         cx.fillStyle = txt; cx.fillRect(ptr[0] - 22, ptr[1] + 26, 44 * p, 4);
-        if (p >= 1) { burst(dig.el); mined++; pops.push({ x: ptr[0], y: ptr[1], t: 0 }); dig = null; }
+        if (p >= 1) { burst(dig.el); mined++; dig = null; }
       }
       for (let i = bits.length - 1; i >= 0; i--) {
         const b = bits[i]; b.t += dt; if (b.t > b.l) { bits.splice(i, 1); continue; }
         b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
         cx.globalAlpha = 1 - b.t / b.l; cx.fillStyle = b.c; cx.fillRect(b.x, b.y, b.s, b.s);
-      }
-      cx.globalAlpha = 1; cx.font = '700 16px "Silkscreen", monospace'; cx.textAlign = 'center';
-      for (let i = pops.length - 1; i >= 0; i--) {
-        const p = pops[i]; p.t += dt; if (p.t > 1) { pops.splice(i, 1); continue; }
-        cx.globalAlpha = 1 - p.t; cx.fillStyle = txt; cx.fillText(`+1 · ${mined}`, p.x, p.y - 40 - p.t * 40);
       }
       cx.globalAlpha = 1;
       // la pioche suit le pointeur et frappe pendant qu'on creuse (au doigt, elle n'apparaît que pendant le geste)

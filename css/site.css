@@ -475,7 +475,7 @@ html.glitch-in main, html.glitch-in .site-header, html.glitch-in .site-footer { 
 .logo { filter: drop-shadow(0 0 calc(var(--crack, 0) * 10px) rgb(var(--acc2-rgb) / .8)); }
 .logo.broken { visibility: hidden; }
 @keyframes knock { 14% { transform: translate(-2px, 1px) rotate(-3deg); } 28% { transform: translate(2px, -2px) rotate(2deg); } 42% { transform: translate(-1px, -2px) rotate(-1deg); } 57% { transform: translate(2px, 2px) rotate(3deg); } 71% { transform: translate(-2px, 0) rotate(-2deg); } 85% { transform: translate(1px, 1px) rotate(1deg); } }
-.mc-hint { display: inline-block; vertical-align: -1px; margin-left: 4px; position: relative; color: var(--mute); opacity: .5; cursor: pointer; transition: opacity .3s, transform .3s var(--ease); }
+.mc-hint { display: inline-block; vertical-align: -1px; margin-left: 4px; position: relative; color: var(--soft); opacity: .75; cursor: pointer; transition: opacity .3s, transform .3s var(--ease); }
 .mc-hint svg { display: block; image-rendering: pixelated; }
 .mc-hint:hover, .mc-hint:focus-visible { opacity: 1; transform: translateY(-2px); outline: none; }
 .mc-hint::after { content: attr(data-hint); position: absolute; right: -4px; bottom: 150%; white-space: nowrap; padding: 6px 10px; background: var(--bg2); border: var(--bw) solid var(--line); color: var(--soft); font: 600 11px var(--mono); letter-spacing: .05em; opacity: 0; pointer-events: none; transition: opacity .25s; }
