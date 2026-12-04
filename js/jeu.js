@@ -71,10 +71,11 @@ window.jeuKonami = (FR, onClose) => {
   };
 
   /* ---------- écran, décor ---------- */
-  let W, H, SIDE, FK, cols, rows, life, born, stars;
+  let W, H, SIDE, FK, EK, cols, rows, life, born, stars;
   const C = 6, LIFE_MS = 3200;
   const resize = () => {
     W = innerWidth; H = innerHeight; SIDE = Math.max(36, W * .1);
+    EK = W < 700 ? 1.35 : 1; // écran étroit et haut : tirs ennemis plus vifs, sinon on a trop de temps pour esquiver
     FK = Math.min(1, (W - 2 * SIDE) / 620); // petits écrans : formations et ennemis rétrécis pour tenir dans la zone de jeu
     cv.width = W * dpr; cv.height = H * dpr;
     cols = Math.ceil(W / C); rows = Math.ceil(H / C);
@@ -395,7 +396,7 @@ window.jeuKonami = (FR, onClose) => {
     const a = Math.atan2(PY() + 10 - y, player.x - x) + spread;
     return { vx: Math.cos(a) * speed, vy: Math.sin(a) * speed };
   };
-  const fire = (x, y, vx, vy, big) => eShots.push({ x: x - 4, y, w: big ? 10 : 8, h: big ? 10 : 8, vx, vy, big });
+  const fire = (x, y, vx, vy, big) => eShots.push({ x: x - 4, y, w: big ? 10 : 8, h: big ? 10 : 8, vx: vx * EK, vy: vy * EK, big });
 
   // position d'un ennemi dans sa formation
   const slotPos = (e, t) => {
@@ -416,7 +417,7 @@ window.jeuKonami = (FR, onClose) => {
 
     // joueur
     const left = keys.has('arrowleft') || keys.has('q') || keys.has('a'), right = keys.has('arrowright') || keys.has('d');
-    if (touchX !== null) player.x += Math.max(-1, Math.min(1, (touchX - player.x) / 30)) * 480 * dt;
+    if (touchX !== null) player.x += Math.max(-1, Math.min(1, (touchX - player.x) / 30)) * 480 * Math.max(.6, Math.min(1, W / 900)) * dt;
     else player.x += ((right ? 1 : 0) - (left ? 1 : 0)) * 480 * dt;
     player.x = Math.max(SIDE + player.w / 2, Math.min(W - SIDE - player.w / 2, player.x));
     cool -= dt; missT -= dt;
@@ -463,7 +464,7 @@ window.jeuKonami = (FR, onClose) => {
       } else if (e.state === 'form') { e.x = tx; e.y = ty; }
       else if (e.state === 'dive') {
         e.dt += edt;
-        e.y += (190 + wave * 10) * edt;
+        e.y += (190 + wave * 10) * EK * edt;
         e.x += (Math.sin(e.dt * 3.5) * 220 + (player.x - e.x - e.w / 2) * 1.1) * edt;
         if (!e.fired && e.dt > .55) { e.fired = true; const v = aimAt(e.x + e.w / 2, e.y + e.h, 260); fire(e.x + e.w / 2, e.y + e.h, v.vx, v.vy); }
         if (e.y > H + 30) { e.state = 'return'; e.y = -50; e.fired = false; }
@@ -485,7 +486,7 @@ window.jeuKonami = (FR, onClose) => {
     // tirs de la formation
     fireT -= edt;
     if (fireT <= 0 && live.length) {
-      fireT = Math.max(.28, 1.05 - wave * .08) * (.6 + Math.random() * .8);
+      fireT = Math.max(.28, 1.05 - wave * .08) * (.6 + Math.random() * .8) / EK;
       const shooters = live.filter(e => e.state === 'form');
       if (shooters.length) {
         const e = shooters[Math.random() * shooters.length | 0], x = e.x + e.w / 2, y = e.y + e.h;

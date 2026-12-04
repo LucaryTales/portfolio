@@ -112,19 +112,19 @@ window.arcade = (game, FR, onClose) => {
   const dash = () => {
     const T = FR ? { help: touchOnly ? 'Touche l\'écran pour sauter · maintiens pour enchaîner' : 'Espace, ↑ ou clic : sauter · maintiens pour enchaîner', attempt: 'Essai', done: 'Niveau terminé !', lvl: 'Niveau', best: 'Record', newBest: 'Nouveau record !', coins: 'Étoiles' }
       : { help: touchOnly ? 'Tap to jump · hold to keep jumping' : 'Space, ↑ or click: jump · hold to keep jumping', attempt: 'Attempt', done: 'Level complete!', lvl: 'Level', best: 'Best', newBest: 'New best!', coins: 'Stars' };
-    const S = 38, G = 3900, V0 = 820, LEN = 10000;
+    const S = 38, G = 3400, V0 = 780, PADV = V0 * 1.45, LEN = 10000;
     // motifs : [type, décalage en cubes, étage] ; s pic, b bloc, p tremplin, o anneau de saut, c étoile à ramasser
     const PAT = [
       [['s', 0, 0], ['c', 0, 3]],
       [['s', 0, 0], ['s', 1, 0], ['c', .5, 3]],
-      [['b', 0, 0], ['b', 1, 0], ['b', 2, 0], ['c', 1, 2], ['s', 5, 0]],
+      [['b', 0, 0], ['b', 1, 0], ['b', 2, 0], ['c', 1, 2], ['s', 6, 0]],
+      [['p', 0, 0], ['s', 2, 0], ['s', 3, 0], ['s', 4, 0], ['c', 2.5, 4]],
+      [['b', 0, 0], ['s', 1, 0], ['s', 2, 0], ['b', 3, 0], ['c', 2, 2]],
       [['s', 0, 0], ['s', 1, 0], ['s', 2, 0], ['c', 1, 3]],
       [['b', 0, 0], ['b', 1, 0], ['b', 3, 1], ['b', 4, 1], ['c', 4, 3]],
-      [['p', 0, 0], ['s', 2, 0], ['s', 3, 0], ['s', 4, 0], ['s', 5, 0], ['c', 3.5, 5]],
-      [['b', 0, 0], ['s', 1, 0], ['s', 2, 0], ['b', 3, 0], ['c', 2, 2]],
-      [['s', 0, 0], ['b', 3, 0], ['b', 4, 0], ['s', 4, 1]],
+      [['s', 0, 0], ['b', 3, 0], ['b', 4, 0], ['b', 5, 0], ['b', 6, 0], ['s', 6, 1], ['c', 5, 3]],
       [['s', 0, 0], ['s', 1, 0], ['o', 3, 2], ['s', 3, 0], ['s', 4, 0], ['s', 5, 0], ['s', 6, 0], ['c', 5, 4]],
-      [['b', 0, 0], ['b', 1, 1], ['b', 2, 2], ['s', 3, 0], ['s', 4, 0], ['s', 5, 0], ['c', 2, 4]],
+      [['b', 0, 0], ['b', 1, 0], ['b', 2, 0], ['b', 2, 1], ['b', 3, 0], ['b', 3, 1], ['s', 5, 0], ['s', 6, 0], ['c', 3, 3]],
     ];
     const BASS = [55, 0, 55, 0, 65.4, 0, 73.4, 0, 55, 0, 55, 0, 82.4, 0, 73.4, 65.4];
     const LEAD = [440, 0, 523, 0, 659, 523, 0, 440, 0, 587, 0, 523, 494, 0, 440, 0];
@@ -150,7 +150,7 @@ window.arcade = (game, FR, onClose) => {
     const restart = () => { attempt++; dist = 0; y = 0; vy = 0; rot = 0; onGround = true; dead = false; deadT = 0; won = false; squash = 0; trail = []; mile = 0; stars = 0; combo = 0; comboT = 0; bestShown = false; build(); };
     restart();
     const inZone = () => zones.some(z => dist >= z.from && dist < z.to);
-    const speed = () => (360 + level * 40) * (inZone() ? 1.3 : 1);
+    const speed = () => (430 + level * 30) * (inZone() ? 1.3 : 1);
     const g0 = () => Math.round(H * .7), PX = () => Math.round(W * .25);
     const hue = () => hueR;
     const die = () => {
@@ -158,20 +158,21 @@ window.arcade = (game, FR, onClose) => {
       beep(160, .45, 'sawtooth', .08, 35); noise(.3, .08, 600);
       burst(PX() + S / 2, g0() - y - S / 2, 46, [C.a, C.b, C.c, C.ink], 620, 1, 9);
       const pc = Math.floor(dist / LEN * 100);
+      pop(pc + '%', PX() + S / 2, g0() - y - S * 2, C.ink, 30);
       if (pc > best) { best = pc; localStorage.setItem('dash.best', best); }
     };
     const jump = (v = V0) => { vy = v; onGround = false; squash = -.25; beep(520, .07, 'square', .035, 860); };
-    let pressed = false; // un nouvel appui, pour les anneaux
+    let buf = 0, air = 0; // appui mémorisé un court instant, et temps passé en l'air (on peut encore sauter juste après le bord)
     return {
-      key: k => { if (k === ' ' || k === 'arrowup' || k === 'z' || k === 'w') pressed = true; },
-      tap: () => { pressed = true; },
+      key: k => { if (k === ' ' || k === 'arrowup' || k === 'z' || k === 'w') buf = .12; },
+      tap: () => { buf = .12; },
       update(dt) {
         introT -= dt; mus.tick(); fxUpdate(dt);
         squash += (0 - squash) * Math.min(1, dt * 14); comboT -= dt; if (comboT <= 0) combo = 0;
-        if (dead) { deadT += dt; if (deadT > 1) restart(); pressed = false; return; }
+        if (dead) { deadT += dt; if (deadT > .8) restart(); buf = 0; return; }
         if (won) { wonT += dt; if (Math.random() < .5) burst(Math.random() * W, -10, 3, [C.a, C.b, C.gold, C.hit], 200, 2, 8); if (wonT > 3) { level++; attempt = 0; restart(); } return; }
         const hold = keys.has(' ') || keys.has('arrowup') || keys.has('pointer');
-        const prev = y;
+        const prev = y; buf -= dt;
         dist += speed() * dt;
         vy -= G * dt; y += vy * dt; // y : hauteur du bas du cube au-dessus du sol
         let ground = false;
@@ -183,9 +184,9 @@ window.arcade = (game, FR, onClose) => {
             if (prev >= top - 2 && y <= top) { y = top; vy = 0; ground = true; }
             else if (y < top - 6 && y + S > bot + 4) return die();
           } else if (o.t === 's' && dist + S > o.x + S * .3 && dist < o.x + S * .7 && y < top - S * .45 && y + S > bot) return die();
-          else if (o.t === 'p' && over && y < 8 && !o.used) { o.used = true; jump(V0 * 1.32); burst(PX() + S / 2, g0(), 16, [C.gold], 300, .5, 5); beep(330, .2, 'square', .05, 990); }
-          else if (o.t === 'o' && !o.used && Math.abs(dist + S / 2 - (o.x + S / 2)) < S * .9 && Math.abs(y + S / 2 - (bot + S / 2)) < S * 1.1 && pressed) {
-            o.used = true; jump(V0 * 1.05); burst(o.x - dist + PX() + S / 2, g0() - bot - S / 2, 22, [C.gold, C.ink], 380, .6, 6); beep(660, .15, 'square', .05, 1320);
+          else if (o.t === 'p' && over && y < S * .5 && !o.used) { o.used = true; jump(Math.max(vy, PADV)); ground = false; air = 1; burst(PX() + S / 2, g0(), 16, [C.gold], 300, .5, 5); beep(330, .2, 'square', .05, 990); }
+          else if (o.t === 'o' && !o.used && Math.abs(dist + S / 2 - (o.x + S / 2)) < S * .9 && Math.abs(y + S / 2 - (bot + S / 2)) < S * 1.1 && (buf > 0 || hold)) {
+            o.used = true; buf = 0; jump(V0 * 1.05); air = 1; burst(o.x - dist + PX() + S / 2, g0() - bot - S / 2, 22, [C.gold, C.ink], 380, .6, 6); beep(660, .15, 'square', .05, 1320);
           } else if (o.t === 'c' && !o.got && Math.abs(dist + S / 2 - (o.x + S / 2)) < S * .8 && Math.abs(y + S / 2 - (bot + S / 2)) < S * .9) {
             o.got = true; stars++; combo++; comboT = 1.6;
             const sx = o.x - dist + PX() + S / 2, sy = g0() - bot - S / 2;
@@ -195,11 +196,11 @@ window.arcade = (game, FR, onClose) => {
           }
         }
         if (ground && !onGround) { squash = .3; burst(PX() + S / 2, g0() - y, 6, [C.soft], 160, .35, 4); }
-        onGround = ground;
-        if (onGround && hold) jump(); // maintenir = sauter dès qu'on retouche le sol
-        pressed = false;
+        onGround = ground; air = ground ? 0 : air + dt;
+        // maintenir = sauter dès qu'on retouche le sol ; un appui un peu tôt ou juste après le bord compte aussi
+        if ((ground || (air < .08 && vy <= 0)) && (hold || buf > 0)) { jump(); buf = 0; air = 1; }
         if (onGround) rot += (Math.round(rot / (Math.PI / 2)) * (Math.PI / 2) - rot) * Math.min(1, dt * 20);
-        else rot += Math.PI * dt / .42;
+        else rot += Math.PI * dt / .46;
         trail.unshift({ x: PX(), y: g0() - y - S / 2, r: rot }); trail.length = Math.min(trail.length, 8);
         for (const z of zones) if (!z.hit && dist >= z.from) { z.hit = 1; pop(FR ? 'Vitesse x1,3 !' : 'Speed x1.3!', W / 2, H * .3, C.gold, 30); beep(440, .25, 'sawtooth', .04, 1760); }
         const pc = dist / LEN * 100;
@@ -259,6 +260,7 @@ window.arcade = (game, FR, onClose) => {
           } else if (o.t === 'p') {
             cx.shadowColor = C.gold; cx.shadowBlur = 16; cx.fillStyle = C.gold;
             cx.beginPath(); cx.ellipse(sx + S / 2, bot - 4, S / 2, 6 + (o.used ? 0 : Math.sin(t * 10) * 2), 0, Math.PI, 0); cx.fill(); cx.shadowBlur = 0;
+            if (!o.used) { cx.strokeStyle = C.gold; cx.lineWidth = 3; for (let k = 0; k < 3; k++) { const cy = bot - 16 - ((t * 60 + k * 16) % 48); cx.globalAlpha = .7 * (1 - (bot - 16 - cy) / 48); cx.beginPath(); cx.moveTo(sx + 10, cy + 7); cx.lineTo(sx + S / 2, cy); cx.lineTo(sx + S - 10, cy + 7); cx.stroke(); } cx.globalAlpha = 1; }
           } else if (o.t === 'o') {
             if (o.used) continue;
             const r = S * .42 + Math.sin(t * 8) * 3;
@@ -315,8 +317,8 @@ window.arcade = (game, FR, onClose) => {
   /* ================= DOOM ================= */
   const doom = () => {
     const T = FR
-      ? { help: touchOnly ? 'Glisse pour bouger et tourner · touche pour tirer' : 'ZQSD / WASD : bouger · ← → ou souris : tourner · Espace ou clic : tirer', hp: 'Vie', kills: 'Monstres', score: 'Score', dead: 'Tu es mort', again: touchOnly ? 'Touche pour recommencer' : 'Entrée ou clic pour recommencer', clear: 'Zone nettoyée !', lvl: 'Niveau', streak: ['', '', 'Doublé !', 'Triplé !', 'Carnage !', 'Inarrêtable !'], heal: '+20 vie' }
-      : { help: touchOnly ? 'Drag to move and turn · tap to shoot' : 'WASD / ZQSD: move · ← → or mouse: turn · Space or click: shoot', hp: 'Health', kills: 'Monsters', score: 'Score', dead: 'You died', again: touchOnly ? 'Tap to restart' : 'Enter or click to restart', clear: 'Area cleared!', lvl: 'Level', streak: ['', '', 'Double kill!', 'Triple kill!', 'Rampage!', 'Unstoppable!'], heal: '+20 health' };
+      ? { help: touchOnly ? 'Pouce gauche : avancer · pouce droit : regarder · le tir est automatique' : 'ZQSD / WASD : bouger · ← → ou souris : tourner · Espace ou clic : tirer', hp: 'Vie', kills: 'Monstres', score: 'Score', dead: 'Tu es mort', again: touchOnly ? 'Touche pour recommencer' : 'Entrée ou clic pour recommencer', clear: 'Zone nettoyée !', lvl: 'Niveau', streak: ['', '', 'Doublé !', 'Triplé !', 'Carnage !', 'Inarrêtable !'], heal: '+20 vie' }
+      : { help: touchOnly ? 'Left thumb: move · right thumb: look · shooting is automatic' : 'WASD / ZQSD: move · ← → or mouse: turn · Space or click: shoot', hp: 'Health', kills: 'Monsters', score: 'Score', dead: 'You died', again: touchOnly ? 'Tap to restart' : 'Enter or click to restart', clear: 'Area cleared!', lvl: 'Level', streak: ['', '', 'Double kill!', 'Triple kill!', 'Rampage!', 'Unstoppable!'], heal: '+20 health' };
     // labyrinthe tiré au hasard à chaque niveau : couloirs creusés en profondeur, puis des boucles et quelques salles
     let MAP = [];
     const genMap = () => {
@@ -377,19 +379,23 @@ window.arcade = (game, FR, onClose) => {
     const see = (x0, y0, x1, y1) => { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d * 8); for (let i = 1; i < n; i++) if (wall(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; };
     const move = (dx, dy) => { if (!wall(p.x + dx + Math.sign(dx) * .2, p.y)) p.x += dx; if (!wall(p.x, p.y + dy + Math.sign(dy) * .2)) p.y += dy; };
     const restart = () => { level = 1; p = null; reset(); };
-    const shoot = () => {
-      if (over) { restart(); return; }
-      if (fireT > 0) return;
-      fireT = rapid > 0 ? .09 : .28; muzzle = .07; recoil = 1; shake = Math.max(shake, .12);
-      beep(220, .14, 'sawtooth', .07, 50); noise(.12, .09, 900);
-      // la cible : le monstre le plus proche dans l'axe, s'il n'y a pas de mur devant
+    // la cible : le monstre le plus proche dans l'axe, s'il n'y a pas de mur devant (visée un peu plus large au doigt)
+    const target = () => {
       let best = null;
       for (const f of foes) {
         if (!f.alive) continue;
         const dx = f.x - p.x, dy = f.y - p.y, d = Math.hypot(dx, dy);
         let da = Math.atan2(dy, dx) - p.a; da = Math.atan2(Math.sin(da), Math.cos(da));
-        if (Math.abs(da) < Math.atan(.38 / d) && see(p.x, p.y, f.x, f.y) && (!best || d < best.d)) best = { f, d };
+        if (Math.abs(da) < Math.atan((touchOnly ? .55 : .38) / d) && see(p.x, p.y, f.x, f.y) && (!best || d < best.d)) best = { f, d };
       }
+      return best;
+    };
+    const shoot = () => {
+      if (over) { restart(); return; }
+      if (fireT > 0) return;
+      fireT = rapid > 0 ? .09 : .28; muzzle = .07; recoil = 1; shake = Math.max(shake, .12);
+      beep(220, .14, 'sawtooth', .07, 50); noise(.12, .09, 900);
+      const best = target();
       if (!best) return;
       const f = best.f; f.hp--; f.hit = .12; hitT = .15; beep(110, .08, 'square', .06);
       if (f.ss) burst(f.sx, f.sy, 8, [C.hit, '#fff'], 260, .4, 6);
@@ -403,7 +409,7 @@ window.arcade = (game, FR, onClose) => {
       if (Math.random() < .35) items.push({ x: f.x, y: f.y, t: 0, type: Math.random() < .75 ? 'hp' : 'rapid' }); // trousse de soin ou tir rapide
     };
     // souris : on garde le pointeur pour tourner, comme dans un vrai jeu de tir
-    let drag = null;
+    let stick = null, look = null; // tactile : stick virtuel à gauche, zone pour regarder à droite
     const onMouse = e => { if (document.pointerLockElement === cv) p.a += e.movementX * .0032; };
     addEventListener('mousemove', onMouse);
     // projection d'un point du monde sur l'écran (pour les monstres, tirs et trousses)
@@ -416,10 +422,18 @@ window.arcade = (game, FR, onClose) => {
       key: k => { if (k === ' ') shoot(); if (k === 'enter' && over) restart(); },
       tap: e => {
         if (e.pointerType === 'mouse') { if (document.pointerLockElement !== cv && !over) cv.requestPointerLock?.(); shoot(); return; }
-        drag = { x: e.clientX, y: e.clientY, moved: false };
+        if (over) { restart(); return; }
+        if (e.clientX < W / 2) stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+        else look = { id: e.pointerId, x: e.clientX, moved: 0 };
       },
-      tmove: e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true; drag.dx = dx; drag.dy = dy; },
-      tup: () => { if (drag && !drag.moved) shoot(); drag = null; },
+      tmove: e => {
+        if (stick?.id === e.pointerId) { stick.dx = e.clientX - stick.x; stick.dy = e.clientY - stick.y; }
+        if (look?.id === e.pointerId) { const d = e.clientX - look.x; p.a += d * .007; look.x = e.clientX; look.moved += Math.abs(d); }
+      },
+      tup: e => {
+        if (look?.id === e?.pointerId) { if (look.moved < 8) shoot(); look = null; }
+        if (stick?.id === e?.pointerId) stick = null;
+      },
       cleanup: () => { removeEventListener('mousemove', onMouse); if (document.pointerLockElement === cv) document.exitPointerLock(); },
       update(dt) {
         introT -= dt; fireT -= dt; rapid -= dt; muzzle -= dt; hitT -= dt; streakT -= dt; recoil = Math.max(0, recoil - dt * 6);
@@ -429,12 +443,12 @@ window.arcade = (game, FR, onClose) => {
         const f = (keys.has('z') || keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
         const st = (keys.has('d') ? 1 : 0) - (keys.has('q') || keys.has('a') ? 1 : 0);
         p.a += ((keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0)) * 2.6 * dt;
-        let fw = f;
-        if (drag?.moved) { p.a += Math.max(-1, Math.min(1, (drag.dx || 0) / 80)) * 2.4 * dt; fw += Math.max(-1, Math.min(1, -(drag.dy || 0) / 60)); }
+        let fw = f, sw = st;
+        if (stick) { fw += Math.max(-1, Math.min(1, -stick.dy / 50)); sw += Math.max(-1, Math.min(1, stick.dx / 50)); }
         const sp = 3 * dt, ca = Math.cos(p.a), sa = Math.sin(p.a);
-        move((ca * fw - sa * st) * sp, (sa * fw + ca * st) * sp);
-        if (fw || st) bob += dt * 11;
-        if (keys.has(' ') || keys.has('pointer')) shoot();
+        move((ca * fw - sa * sw) * sp, (sa * fw + ca * sw) * sp);
+        if (fw || sw) bob += dt * 11;
+        if (keys.has(' ') || keys.has('pointer') || (touchOnly && target())) shoot();
         const hurt = n => { p.hp -= n; flashA = .45; flashC = C.hit; shake = Math.max(shake, .35); beep(70, .25, 'sawtooth', .09); if (p.hp <= 0) { p.hp = 0; over = true; document.exitPointerLock?.(); best = Math.max(best, score); localStorage.setItem('doom.best', best); } };
         for (const e of foes) {
           if (!e.alive) continue;
@@ -565,12 +579,20 @@ window.arcade = (game, FR, onClose) => {
         cx.fillStyle = 'rgba(255,255,255,.12)'; cx.fillRect(24, H - 32, hw, 12);
         cx.fillStyle = p.hp > 30 ? C.green : C.hit; cx.fillRect(24, H - 32, hw * p.hp / 100, 12);
         text(`${p.hp}`, 32 + hw, H - 21, 16, '#fff', 'left');
-        text(`${T.score} ${score}`, W / 2, H - 19, 18, C.gold, 'center', 10);
+        text(`${T.score} ${score}`, W / 2, W < 560 ? 40 : H - 19, 18, C.gold, 'center', 10);
         text(`${T.kills} ${kills}/${foes.length}`, W - 24, H - 19, 15, '#fff', 'right');
         text(`${T.lvl} ${level}`, 16, 40, 14, C.soft, 'left');
         if (rapid > 0) text(`${FR ? 'Tir rapide' : 'Rapid fire'} ${Math.ceil(rapid)}`, W / 2, H - 62, 14, C.gold, 'center', 10);
         if (streak > 1) text(`x${streak}`, W / 2, H / 2 + 60, 18 + streak * 3, C.hit, 'center', 14);
-        if (introT > 0) { cx.globalAlpha = Math.min(1, introT); text(T.help, W / 2, H * .22, Math.min(14, W / 52), LIGHT ? C.ink : '#fff', 'center', LIGHT ? 0 : 8); cx.globalAlpha = 1; }
+        // stick virtuel : là où le doigt s'est posé, sinon un rappel discret en bas à gauche
+        if (touchOnly && !over) {
+          const sx = stick ? stick.x : 80, sy = stick ? stick.y : H - 130, k = stick ? Math.min(1, 50 / (Math.hypot(stick.dx, stick.dy) || 1)) : 0;
+          cx.globalAlpha = stick ? .5 : .2; cx.strokeStyle = '#fff'; cx.lineWidth = 3;
+          cx.beginPath(); cx.arc(sx, sy, 50, 0, Math.PI * 2); cx.stroke();
+          cx.fillStyle = C.a; cx.beginPath(); cx.arc(sx + (stick ? stick.dx * k : 0), sy + (stick ? stick.dy * k : 0), 22, 0, Math.PI * 2); cx.fill();
+          cx.globalAlpha = 1;
+        }
+        if (introT > 0) { cx.globalAlpha = Math.min(1, introT); (W < 700 ? T.help.split(' · ') : [T.help]).forEach((l, n) => text(l, W / 2, H * .22 + n * 24, 14, LIGHT ? C.ink : '#fff', 'center', LIGHT ? 0 : 8)); cx.globalAlpha = 1; }
         if (over) {
           cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(0, 0, W, H);
           text(T.dead, W / 2, H / 2 - 20, 48, C.hit, 'center', 24);
@@ -596,7 +618,7 @@ window.arcade = (game, FR, onClose) => {
     if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
   };
   const down = e => { if (e.target === btnX || btnX.contains(e.target)) return; e.preventDefault(); audio(); if (game === 'dash' || e.pointerType === 'mouse') keys.add('pointer'); g.tap?.(e); };
-  const up = () => { keys.delete('pointer'); g.tup?.(); };
+  const up = e => { keys.delete('pointer'); g.tup?.(e); };
   const onBlur = () => { keys.clear(); paused = true; };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey); addEventListener('resize', resize); addEventListener('blur', onBlur);
   box.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
