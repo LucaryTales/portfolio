@@ -847,7 +847,7 @@
     keys.forEach((el, i) => el.classList.toggle('hit', i < kpos));
     if (kpos === KONAMI.length) { kpos = 0; setTimeout(() => keys.forEach(el => el.classList.remove('hit')), 600); launch(); window.secret?.('konami', FR ? '↑↑↓↓←→←→BA : tu connais tes classiques !' : '↑↑↓↓←→←→BA: you know your classics!'); }
   };
-  addEventListener('keydown', e => { if (!playing) feed(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
+  addEventListener('keydown', e => { if (!playing && !document.querySelector('.egg')) feed(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
   // un clic (ou un toucher) sur le code le joue tout seul, touche après touche, puis lance le jeu
   let auto = false;
   if (keys.length) keys[0].parentElement.addEventListener('click', () => {

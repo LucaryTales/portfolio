@@ -278,7 +278,7 @@
   if (tEl) { tEl.classList.add('term-link'); tEl.title = LANG === 'fr' ? 'Ouvrir la console' : 'Open the console'; tEl.addEventListener('click', openTerm); }
   let godTyped = '';
   addEventListener('keydown', e => {
-    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.egg')) return; // pas pendant un mini-jeu
     godTyped = (godTyped + e.key.toLowerCase()).slice(-5);
     if (godTyped === 'iddqd') { godTyped = ''; openTerm(); }
     if (godTyped === 'idkfa' && document.activeElement?.tagName !== 'INPUT') { godTyped = ''; playArcade('doom'); }

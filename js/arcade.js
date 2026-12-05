@@ -1,7 +1,7 @@
 // Deux mini-jeux cachés, chargés seulement quand on les lance :
 // "dash" : dans js/dash.js, chargé à part (clin d'œil à Geometry Dash), lancé par le point bleu après mon nom ;
-// "doom" : un petit jeu de tir en vue subjective dans un labyrinthe (raycasting), lancé par le code idkfa.
-// Tout est dessiné et joué ici : pas d'image ni de fichier son, la musique est synthétisée en direct.
+// "doom" : dans js/doom.js, jeu de tir en vue subjective façon Doom / Wolfenstein, lancé par le code idkfa.
+// Ce fichier garde le socle commun : fenêtre, son synthétisé, effets, commandes. Pas d'image ni de fichier son.
 window.arcadeV = document.currentScript?.src.split('?')[1] || '';
 window.arcade = (game, FR, onClose) => {
   if (!document.querySelector('link[data-pixel-font]')) {
@@ -110,308 +110,18 @@ window.arcade = (game, FR, onClose) => {
   const keys = new Set();
   let paused = false;
 
-  /* ================= DOOM ================= */
-  const doom = () => {
-    const T = FR
-      ? { help: touchOnly ? 'Pouce gauche : avancer · pouce droit : regarder · le tir est automatique' : 'ZQSD / WASD : bouger · ← → ou souris : tourner · Espace ou clic : tirer', hp: 'Vie', kills: 'Monstres', score: 'Score', dead: 'Tu es mort', again: touchOnly ? 'Touche pour recommencer' : 'Entrée ou clic pour recommencer', clear: 'Zone nettoyée !', lvl: 'Niveau', streak: ['', '', 'Doublé !', 'Triplé !', 'Carnage !', 'Inarrêtable !'], heal: '+20 vie' }
-      : { help: touchOnly ? 'Left thumb: move · right thumb: look · shooting is automatic' : 'WASD / ZQSD: move · ← → or mouse: turn · Space or click: shoot', hp: 'Health', kills: 'Monsters', score: 'Score', dead: 'You died', again: touchOnly ? 'Tap to restart' : 'Enter or click to restart', clear: 'Area cleared!', lvl: 'Level', streak: ['', '', 'Double kill!', 'Triple kill!', 'Rampage!', 'Unstoppable!'], heal: '+20 health' };
-    // labyrinthe tiré au hasard à chaque niveau : couloirs creusés en profondeur, puis des boucles et quelques salles
-    let MAP = [];
-    const genMap = () => {
-      const N = 6 + Math.min(4, level), M = N * 2 + 1;
-      const g = Array.from({ length: M }, () => Array(M).fill('#'));
-      const st = [[1, 1]]; g[1][1] = '.';
-      while (st.length) {
-        const [x, y] = st[st.length - 1];
-        const nb = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => [x + dx, y + dy, x + dx / 2, y + dy / 2]).filter(([nx, ny]) => nx > 0 && ny > 0 && nx < M - 1 && ny < M - 1 && g[ny][nx] === '#');
-        if (!nb.length) { st.pop(); continue; }
-        const [nx, ny, wx, wy] = nb[Math.random() * nb.length | 0];
-        g[wy][wx] = g[ny][nx] = '.'; st.push([nx, ny]);
-      }
-      for (let i = 0; i < M * 2; i++) {
-        const x = 1 + Math.random() * (M - 2) | 0, y = 1 + Math.random() * (M - 2) | 0;
-        if (g[y][x] === '#' && ((g[y][x - 1] === '.' && g[y][x + 1] === '.') || (g[y - 1][x] === '.' && g[y + 1][x] === '.'))) g[y][x] = '.';
-      }
-      for (let r = 0; r < 2 + level % 3; r++) {
-        const w = 2 + Math.random() * 3 | 0, h = 2 + Math.random() * 3 | 0, x0 = 1 + Math.random() * (M - w - 2) | 0, y0 = 1 + Math.random() * (M - h - 2) | 0;
-        for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) g[y][x] = '.';
-      }
-      return g.map(r => r.join(''));
-    };
-    const wall = (x, y) => MAP[y | 0]?.[x | 0] !== '.';
-    const RW = 320, RH = 200, TX = 16, off = document.createElement('canvas'); off.width = RW; off.height = RH;
-    const oc = off.getContext('2d'), zbuf = new Float32Array(RW);
-    // texture de briques 16 x 16 : 1 = joint, 0 = brique, avec un peu de grain
-    const BRICK = Array.from({ length: TX * TX }, (_, i) => {
-      const x = i % TX, y = i / TX | 0, row = y >> 2;
-      return (y % 4 === 3 || (x + (row % 2) * 8) % 16 === 15) ? .55 : .9 + ((x * 7 + y * 13) % 5) * .03;
-    });
-    // monstres en pixels : 1 corps, 2 yeux, 3 bouche, 4 cornes
-    const MON = [['4......4', '.111111.', '11211211', '11111111', '11333311', '11111111', '.11..11.', '.1....1.'],
-      ['..1111..', '.111111.', '12222221', '12.22.21', '11111111', '.133331.', '..1..1..', '.11..11.']];
-    const GUN = ['....11....', '...1221...', '...1221...', '...1221...', '..133331..', '.13333331.', '1333333331', '1334444331', '1333333331', '.11111111.'];
-    const BASS = [41.2, 0, 41.2, 41.2, 0, 41.2, 49, 0, 41.2, 0, 41.2, 41.2, 0, 55, 49, 46.2];
-    const mus = music(150, BASS, null);
-    let p, foes, shots, items, rapid = 0, level = 1, kills, score = 0, best = +localStorage.getItem('doom.best') || 0, fireT, bob, introT = 4, over, hitT, streak, streakT, recoil, muzzle;
-    const reset = keepScore => {
-      foes = []; shots = []; items = []; rapid = 0; kills = 0; fireT = 0; bob = 0; over = false; hitT = 0; streak = 0; streakT = 0; recoil = 0; muzzle = 0;
-      if (!keepScore) score = 0;
-      MAP = genMap();
-      p = { x: 1.5, y: 1.5, a: MAP[1][2] === '.' ? 0 : Math.PI / 2, hp: p?.hp && keepScore ? p.hp : 100 };
-      // cases libres loin du joueur, mélangées
-      const free = [];
-      MAP.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.' && Math.hypot(x - 1, y - 1) > 4) free.push([x + .5, y + .5]); }));
-      free.sort(() => Math.random() - .5);
-      // 0 marcheur, 1 tireur, 2 coureur (petit et rapide), 3 brute (lente et solide) ; les plus durs arrivent avec les niveaux
-      const pool = [0, 0, 0, 1, 2, ...(level > 1 ? [1, 3] : []), ...(level > 2 ? [2, 3] : [])];
-      const HP = [3, 2, 1, 8];
-      for (let i = 0; i < Math.min(free.length - 3, 5 + level * 2, 18); i++) {
-        const [x, y] = free.pop(), kind = pool[Math.random() * pool.length | 0];
-        foes.push({ x, y, hp: HP[kind] + level, kind, cool: 1 + Math.random(), hit: 0, alive: true, ph: Math.random() * 6, sx: -1, sy: 0, ss: 0 });
-      }
-      for (const type of ['hp', 'hp', 'rapid']) if (free.length) { const [x, y] = free.pop(); items.push({ x, y, t: 0, type }); }
-    };
-    reset();
-    const see = (x0, y0, x1, y1) => { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d * 8); for (let i = 1; i < n; i++) if (wall(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false; return true; };
-    const move = (dx, dy) => { if (!wall(p.x + dx + Math.sign(dx) * .2, p.y)) p.x += dx; if (!wall(p.x, p.y + dy + Math.sign(dy) * .2)) p.y += dy; };
-    const restart = () => { level = 1; p = null; reset(); };
-    // la cible : le monstre le plus proche dans l'axe, s'il n'y a pas de mur devant (visée un peu plus large au doigt)
-    const target = () => {
-      let best = null;
-      for (const f of foes) {
-        if (!f.alive) continue;
-        const dx = f.x - p.x, dy = f.y - p.y, d = Math.hypot(dx, dy);
-        let da = Math.atan2(dy, dx) - p.a; da = Math.atan2(Math.sin(da), Math.cos(da));
-        if (Math.abs(da) < Math.atan((touchOnly ? .55 : .38) / d) && see(p.x, p.y, f.x, f.y) && (!best || d < best.d)) best = { f, d };
-      }
-      return best;
-    };
-    const shoot = () => {
-      if (over) { restart(); return; }
-      if (fireT > 0) return;
-      fireT = rapid > 0 ? .09 : .28; muzzle = .07; recoil = 1; shake = Math.max(shake, .12);
-      beep(220, .14, 'sawtooth', .07, 50); noise(.12, .09, 900);
-      const best = target();
-      if (!best) return;
-      const f = best.f; f.hp--; f.hit = .12; hitT = .15; beep(110, .08, 'square', .06);
-      if (f.ss) burst(f.sx, f.sy, 8, [C.hit, '#fff'], 260, .4, 6);
-      if (f.hp > 0) return;
-      f.alive = false; kills++; streak++; streakT = 1.6;
-      const pts = [100, 150, 120, 300][f.kind] * streak;
-      score += pts;
-      if (f.ss) { burst(f.sx, f.sy, 40, [C.hit, C.b, C.ink, '#fff'], 560, .9, 9); pop(`+${pts}`, f.sx, f.sy - f.ss * .4, C.gold, 20 + streak * 3); }
-      if (T.streak[Math.min(streak, 5)]) pop(T.streak[Math.min(streak, 5)], W / 2, H * .3, C.hit, 34);
-      [0, 5, 9].forEach((s, i) => beep(330 * 2 ** ((s + streak * 2) / 12), .1, 'square', .04, 0, i * .05));
-      if (Math.random() < .35) items.push({ x: f.x, y: f.y, t: 0, type: Math.random() < .75 ? 'hp' : 'rapid' }); // trousse de soin ou tir rapide
-    };
-    // souris : on garde le pointeur pour tourner, comme dans un vrai jeu de tir
-    let stick = null, look = null; // tactile : stick virtuel à gauche, zone pour regarder à droite
-    const onMouse = e => { if (document.pointerLockElement === cv) p.a += e.movementX * .0032; };
-    addEventListener('mousemove', onMouse);
-    // projection d'un point du monde sur l'écran (pour les monstres, tirs et trousses)
-    const project = (wx, wy, dx, dy, plx, ply) => {
-      const inv = 1 / (plx * dy - dx * ply), ex = wx - p.x, ey = wy - p.y;
-      const tx = inv * (dy * ex - dx * ey), ty = inv * (-ply * ex + plx * ey);
-      return { ty, sx: (RW / 2) * (1 + tx / ty) };
-    };
-    return {
-      key: k => { if (k === ' ') shoot(); if (k === 'enter' && over) restart(); },
-      tap: e => {
-        if (e.pointerType === 'mouse') { if (document.pointerLockElement !== cv && !over) cv.requestPointerLock?.(); shoot(); return; }
-        if (over) { restart(); return; }
-        if (e.clientX < W / 2) stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
-        else look = { id: e.pointerId, x: e.clientX, moved: 0 };
-      },
-      tmove: e => {
-        if (stick?.id === e.pointerId) { stick.dx = e.clientX - stick.x; stick.dy = e.clientY - stick.y; }
-        if (look?.id === e.pointerId) { const d = e.clientX - look.x; p.a += d * .007; look.x = e.clientX; look.moved += Math.abs(d); }
-      },
-      tup: e => {
-        if (look?.id === e?.pointerId) { if (look.moved < 8) shoot(); look = null; }
-        if (stick?.id === e?.pointerId) stick = null;
-      },
-      cleanup: () => { removeEventListener('mousemove', onMouse); if (document.pointerLockElement === cv) document.exitPointerLock(); },
-      update(dt) {
-        introT -= dt; fireT -= dt; rapid -= dt; muzzle -= dt; hitT -= dt; streakT -= dt; recoil = Math.max(0, recoil - dt * 6);
-        if (streakT <= 0) streak = 0;
-        mus.tick(); fxUpdate(dt);
-        if (over) return;
-        const f = (keys.has('z') || keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
-        const st = (keys.has('d') ? 1 : 0) - (keys.has('q') || keys.has('a') ? 1 : 0);
-        p.a += ((keys.has('arrowright') ? 1 : 0) - (keys.has('arrowleft') ? 1 : 0)) * 2.6 * dt;
-        let fw = f, sw = st;
-        if (stick) { fw += Math.max(-1, Math.min(1, -stick.dy / 50)); sw += Math.max(-1, Math.min(1, stick.dx / 50)); }
-        const sp = 3 * dt, ca = Math.cos(p.a), sa = Math.sin(p.a);
-        move((ca * fw - sa * sw) * sp, (sa * fw + ca * sw) * sp);
-        if (fw || sw) bob += dt * 11;
-        if (keys.has(' ') || keys.has('pointer') || (touchOnly && target())) shoot();
-        const hurt = n => { p.hp -= n; flashA = .45; flashC = C.hit; shake = Math.max(shake, .35); beep(70, .25, 'sawtooth', .09); if (p.hp <= 0) { p.hp = 0; over = true; document.exitPointerLock?.(); best = Math.max(best, score); localStorage.setItem('doom.best', best); } };
-        for (const e of foes) {
-          if (!e.alive) continue;
-          e.hit -= dt; e.cool -= dt; e.ph += dt * 5;
-          const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
-          if (d < 10 && see(e.x, e.y, p.x, p.y)) {
-            const keep = e.kind === 1 ? 3 : .8; // les tireurs gardent leurs distances
-            if (d > keep) { const v = (1.15 + level * .15) * [1, 1, 2.1, .65][e.kind] * dt; const nx = e.x + dx / d * v, ny = e.y + dy / d * v; if (!wall(nx, e.y)) e.x = nx; if (!wall(e.x, ny)) e.y = ny; }
-            if (e.kind === 1 && e.cool <= 0) { e.cool = 1.8 - Math.min(.8, level * .1); shots.push({ x: e.x, y: e.y, vx: dx / d * 4, vy: dy / d * 4 }); beep(500, .15, 'square', .025, 200); }
-            else if (e.kind !== 1 && d <= .9 && e.cool <= 0) { e.cool = e.kind === 2 ? .6 : .9; hurt([8, 0, 5, 18][e.kind] + level * 2); }
-          }
-        }
-        for (const s of shots) {
-          s.x += s.vx * dt; s.y += s.vy * dt;
-          if (wall(s.x, s.y)) s.dead = true;
-          else if (Math.hypot(s.x - p.x, s.y - p.y) < .35) { s.dead = true; hurt(10 + level * 2); }
-        }
-        shots = shots.filter(s => !s.dead);
-        for (const it of items) {
-          it.t += dt;
-          if (it.got || Math.hypot(it.x - p.x, it.y - p.y) > .5) continue;
-          if (it.type === 'rapid') { it.got = true; rapid = 7; pop(FR ? 'Tir rapide !' : 'Rapid fire!', W / 2, H * .62, C.gold, 26); beep(523, .1, 'square', .05); beep(1047, .2, 'square', .05, 0, .08); flashA = .25; flashC = C.gold; }
-          else if (p.hp < 100) { it.got = true; p.hp = Math.min(100, p.hp + 20); pop(T.heal, W / 2, H * .62, C.green, 22); beep(660, .1, 'triangle', .06, 990); flashA = .25; flashC = C.green; }
-        }
-        items = items.filter(it => !it.got);
-        if (foes.every(e => !e.alive)) {
-          level++; introT = 0; score += 500;
-          pop(T.clear, W / 2, H * .4, C.a, 40); burst(W / 2, H / 2, 90, [C.a, C.b, C.gold, '#fff'], 800, 1.5, 9);
-          [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, 'square', .05, 0, i * .1));
-          reset(true); p.hp = Math.min(100, p.hp + 30);
-        }
-      },
-      draw() {
-        const [fr, fg, fb] = C.fog, dx = Math.cos(p.a), dy = Math.sin(p.a), plx = -dy * .66, ply = dx * .66;
-        const light = 1 + Math.max(0, muzzle) * 6; // le tir éclaire les murs
-        // plafond et sol, avec un brouillard vers l'horizon
-        const cg = oc.createLinearGradient(0, 0, 0, RH);
-        cg.addColorStop(0, LIGHT ? '#f3dfe4' : '#0d0b26'); cg.addColorStop(.5, `rgb(${fr},${fg},${fb})`); cg.addColorStop(1, LIGHT ? '#ead2d8' : '#1a1440');
-        oc.fillStyle = cg; oc.fillRect(0, 0, RW, RH);
-        // lignes du sol qui défilent quand on avance
-        oc.fillStyle = LIGHT ? 'rgba(217,106,151,.18)' : 'rgba(110,90,255,.18)';
-        for (let r = 1; r < 12; r++) { const yy = RH / 2 + RH / 2 / (r * .55 + ((p.x + p.y) * 2 % 1)) ; if (yy < RH) oc.fillRect(0, yy | 0, RW, 1); }
-        for (let col = 0; col < RW; col++) {
-          const cam = 2 * col / RW - 1, rx = dx + plx * cam, ry = dy + ply * cam;
-          let mx = p.x | 0, my = p.y | 0;
-          const ddx = Math.abs(1 / rx), ddy = Math.abs(1 / ry), sx = rx < 0 ? -1 : 1, sy = ry < 0 ? -1 : 1;
-          let sdx = (rx < 0 ? p.x - mx : mx + 1 - p.x) * ddx, sdy = (ry < 0 ? p.y - my : my + 1 - p.y) * ddy, side = 0;
-          for (let n = 0; n < 64; n++) { if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; } if (wall(mx, my)) break; }
-          const pd = Math.max(.05, side ? sdy - ddy : sdx - ddx); zbuf[col] = pd;
-          const h = RH / pd, top = (RH - h) / 2;
-          let wx = side ? p.x + pd * rx : p.y + pd * ry; wx -= Math.floor(wx);
-          const tx = wx * TX | 0, fog = Math.min(1, pd / 10), shade = (side ? .72 : 1) * light;
-          const [r, g, b] = C.wall, step = h / TX;
-          for (let ty = 0; ty < TX; ty++) {
-            const k = Math.min(1.4, BRICK[ty * TX + tx] * shade);
-            const R = r * k * (1 - fog) + fr * fog, G = g * k * (1 - fog) + fg * fog, B = b * k * (1 - fog) + fb * fog;
-            oc.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`;
-            oc.fillRect(col, top + ty * step, 1, step + 1);
-          }
-        }
-        // objets du monde, du plus loin au plus proche, cachés par les murs
-        const things = [
-          ...foes.filter(e => e.alive).map(e => ({ e, kind: 'foe', x: e.x, y: e.y })),
-          ...shots.map(s => ({ kind: 'shot', x: s.x, y: s.y })),
-          ...items.map(it => ({ it, kind: 'item', x: it.x, y: it.y })),
-        ].map(o => ({ ...o, d: (o.x - p.x) ** 2 + (o.y - p.y) ** 2 })).sort((a, b) => b.d - a.d);
-        const sc = Math.max(W / RW, H / RH), ox = (W - RW * sc) / 2, oy = (H - RH * sc) / 2;
-        for (const o of things) {
-          const { ty, sx: sxc } = project(o.x, o.y, dx, dy, plx, ply);
-          if (ty <= .15) { if (o.e) o.e.ss = 0; continue; }
-          const fog = Math.min(.85, Math.sqrt(o.d) / 11);
-          if (o.kind === 'foe') {
-            const e = o.e, hh = Math.abs(RH / ty), size = hh * [.72, .72, .48, .95][e.kind], x0 = sxc - size / 2, y0 = RH / 2 + hh * .5 - size + Math.sin(e.ph * (e.kind === 2 ? 2 : 1)) * size * .05, px = size / 8, spr = MON[e.kind === 1 ? 1 : 0];
-            e.sx = ox + sxc * sc; e.sy = oy + (RH / 2 + size * .2) * sc; e.ss = size * sc;
-            for (let c = 0; c < 8; c++) {
-              const c0 = Math.floor(x0 + c * px), c1 = Math.ceil(x0 + (c + 1) * px);
-              for (let col = Math.max(0, c0); col < Math.min(RW, c1); col++) {
-                if (ty >= zbuf[col]) continue;
-                for (let r = 0; r < 8; r++) {
-                  const ch = spr[r][c]; if (ch === '.') continue;
-                  oc.globalAlpha = 1 - fog * .6;
-                  oc.fillStyle = e.hit > 0 ? '#fff' : ch === '2' ? (e.kind === 3 ? C.hit : e.kind ? C.gold : C.ink) : ch === '3' ? C.bg : ch === '4' ? (e.kind === 3 ? C.hit : C.gold) : [C.hit, C.b, C.gold, C.c][e.kind];
-                  oc.fillRect(col, Math.floor(y0 + r * px), 1, Math.ceil(px));
-                }
-              }
-            }
-            oc.globalAlpha = 1;
-          } else {
-            const size = Math.abs(RH / ty) * (o.kind === 'shot' ? .18 : .26), cxp = sxc, cyp = RH / 2 + (o.kind === 'item' ? RH / ty * .3 : 0);
-            const col = Math.round(cxp); if (col < 0 || col >= RW || ty >= zbuf[col]) continue;
-            if (o.kind === 'shot') { oc.fillStyle = C.gold; oc.beginPath(); oc.arc(cxp, cyp, size / 2, 0, Math.PI * 2); oc.fill(); oc.fillStyle = '#fff'; oc.beginPath(); oc.arc(cxp, cyp, size / 4, 0, Math.PI * 2); oc.fill(); }
-            else { const s = size, bob2 = Math.sin(o.it.t * 4) * s * .15; oc.fillStyle = o.it.type === 'rapid' ? C.gold : C.green; oc.fillRect(cxp - s / 2, cyp - s / 2 + bob2, s, s); oc.fillStyle = '#fff'; oc.fillRect(cxp - s / 8, cyp - s * .35 + bob2, s / 4, s * .7); oc.fillRect(cxp - s * .35, cyp - s / 8 + bob2, s * .7, s / 4); }
-          }
-        }
-        cx.save();
-        if (shake && !reduced) cx.translate((Math.random() - .5) * shake * 30, (Math.random() - .5) * shake * 30);
-        cx.imageSmoothingEnabled = false;
-        cx.drawImage(off, ox, oy, RW * sc, RH * sc);
-        // arme en pixels : balance en marchant, recule et crache une flamme au tir
-        const u = Math.max(6, Math.round(Math.min(W, H) / 70)), gw = GUN[0].length * u;
-        const gx = W / 2 - gw / 2 + Math.sin(bob) * u * 1.6, gy = H - 50 - GUN.length * u + u * 2 + Math.abs(Math.cos(bob)) * u + recoil * u * 2.4;
-        if (muzzle > 0) {
-          const rg = cx.createRadialGradient(W / 2, gy, 0, W / 2, gy, u * 10); rg.addColorStop(0, '#fff'); rg.addColorStop(.3, C.gold); rg.addColorStop(1, 'rgba(0,0,0,0)');
-          cx.fillStyle = rg; cx.fillRect(W / 2 - u * 10, gy - u * 10, u * 20, u * 20);
-        }
-        GUN.forEach((row, r) => [...row].forEach((ch, c) => {
-          if (ch === '.') return;
-          cx.fillStyle = ch === '1' ? C.ink : ch === '2' ? C.a : ch === '3' ? C.b : C.c;
-          cx.fillRect(gx + c * u, gy + r * u, u, u);
-        }));
-        fxDraw();
-        cx.restore();
-        // viseur qui grossit et rougit quand on touche
-        const ch = hitT > 0 ? 14 : 9; cx.fillStyle = hitT > 0 ? C.hit : C.a;
-        cx.fillRect(W / 2 - 1, H / 2 - ch, 2, ch * .6); cx.fillRect(W / 2 - 1, H / 2 + ch * .4, 2, ch * .6);
-        cx.fillRect(W / 2 - ch, H / 2 - 1, ch * .6, 2); cx.fillRect(W / 2 + ch * .4, H / 2 - 1, ch * .6, 2);
-        // mini-carte
-        const ms = Math.max(4, Math.min(7, W / 180)), mx0 = 16, my0 = 60;
-        cx.globalAlpha = .75;
-        MAP.forEach((r, y) => [...r].forEach((c, x) => { if (wall(x, y)) { cx.fillStyle = C.c; cx.fillRect(mx0 + x * ms, my0 + y * ms, ms, ms); } }));
-        foes.forEach(e => { if (e.alive) { cx.fillStyle = [C.hit, C.b, C.gold, C.c][e.kind]; cx.fillRect(mx0 + e.x * ms - 2, my0 + e.y * ms - 2, 4, 4); } });
-        cx.fillStyle = C.a; cx.beginPath(); cx.arc(mx0 + p.x * ms, my0 + p.y * ms, 3, 0, Math.PI * 2); cx.fill();
-        cx.strokeStyle = C.a; cx.beginPath(); cx.moveTo(mx0 + p.x * ms, my0 + p.y * ms); cx.lineTo(mx0 + (p.x + dx * 1.2) * ms, my0 + (p.y + dy * 1.2) * ms); cx.stroke();
-        cx.globalAlpha = 1;
-        // barre du bas, façon statut des vieux jeux de tir
-        cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, H - 50, W, 50);
-        const hw = Math.min(220, W * .3);
-        cx.fillStyle = 'rgba(255,255,255,.12)'; cx.fillRect(24, H - 32, hw, 12);
-        cx.fillStyle = p.hp > 30 ? C.green : C.hit; cx.fillRect(24, H - 32, hw * p.hp / 100, 12);
-        text(`${p.hp}`, 32 + hw, H - 21, 16, '#fff', 'left');
-        text(`${T.score} ${score}`, W / 2, W < 560 ? 40 : H - 19, 18, C.gold, 'center', 10);
-        text(`${T.kills} ${kills}/${foes.length}`, W - 24, H - 19, 15, '#fff', 'right');
-        text(`${T.lvl} ${level}`, 16, 40, 14, C.soft, 'left');
-        if (rapid > 0) text(`${FR ? 'Tir rapide' : 'Rapid fire'} ${Math.ceil(rapid)}`, W / 2, H - 62, 14, C.gold, 'center', 10);
-        if (streak > 1) text(`x${streak}`, W / 2, H / 2 + 60, 18 + streak * 3, C.hit, 'center', 14);
-        // stick virtuel : là où le doigt s'est posé, sinon un rappel discret en bas à gauche
-        if (touchOnly && !over) {
-          const sx = stick ? stick.x : 80, sy = stick ? stick.y : H - 130, k = stick ? Math.min(1, 50 / (Math.hypot(stick.dx, stick.dy) || 1)) : 0;
-          cx.globalAlpha = stick ? .5 : .2; cx.strokeStyle = '#fff'; cx.lineWidth = 3;
-          cx.beginPath(); cx.arc(sx, sy, 50, 0, Math.PI * 2); cx.stroke();
-          cx.fillStyle = C.a; cx.beginPath(); cx.arc(sx + (stick ? stick.dx * k : 0), sy + (stick ? stick.dy * k : 0), 22, 0, Math.PI * 2); cx.fill();
-          cx.globalAlpha = 1;
-        }
-        if (introT > 0) { cx.globalAlpha = Math.min(1, introT); (W < 700 ? T.help.split(' · ') : [T.help]).forEach((l, n) => text(l, W / 2, H * .22 + n * 24, 14, LIGHT ? C.ink : '#fff', 'center', LIGHT ? 0 : 8)); cx.globalAlpha = 1; }
-        if (over) {
-          cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(0, 0, W, H);
-          text(T.dead, W / 2, H / 2 - 20, 48, C.hit, 'center', 24);
-          text(`${T.score} ${score} · Record ${best}`, W / 2, H / 2 + 22, 16, C.gold);
-          text(T.again, W / 2, H / 2 + 56, 14, '#fff');
-        }
-      },
-    };
-  };
-
   // outils partagés avec les jeux chargés à part (dash.js)
   const A = {
-    FR, C, LIGHT, PF, cx, touchOnly, reduced, keys, text, beep, noise, music, pop, burst, fxUpdate, fxDraw,
+    FR, C, LIGHT, PF, cx, cv, touchOnly, reduced, keys, text, beep, noise, music, pop, burst, fxUpdate, fxDraw,
     get W() { return W; }, get H() { return H; },
     get shake() { return shake; }, set shake(v) { shake = v; },
     get flashA() { return flashA; }, set flashA(v) { flashA = v; },
     get flashC() { return flashC; }, set flashC(v) { flashC = v; },
   };
-  if (game === 'dash') {
-    const go = () => { g = window.arcadeDash(A); };
-    if (window.arcadeDash) go();
-    else { const sc = document.createElement('script'); sc.src = 'js/dash.js' + (window.arcadeV ? '?' + window.arcadeV : ''); sc.onload = go; document.head.append(sc); }
-  } else g = doom();
+  // chaque jeu est dans son fichier (js/dash.js, js/doom.js), chargé à la première partie
+  const fn = game === 'dash' ? 'arcadeDash' : 'arcadeDoom', go = () => { g = window[fn](A); };
+  if (window[fn]) go();
+  else { const sc = document.createElement('script'); sc.src = `js/${game}.js` + (window.arcadeV ? '?' + window.arcadeV : ''); sc.onload = go; document.head.append(sc); }
 
   // commandes
   const onKey = e => {
@@ -423,7 +133,7 @@ window.arcade = (game, FR, onClose) => {
       if (!keys.has(k)) g?.key?.(k);
       keys.add(k);
     } else keys.delete(k);
-    if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+    if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault();
   };
   const down = e => { if (e.target === btnX || btnX.contains(e.target)) return; e.preventDefault(); audio(); if (game === 'dash' || e.pointerType === 'mouse') keys.add('pointer'); g?.tap?.(e); };
   const up = e => { keys.delete('pointer'); g?.tup?.(e); };
@@ -432,13 +142,16 @@ window.arcade = (game, FR, onClose) => {
   box.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   box.addEventListener('pointermove', e => g?.tmove?.(e));
 
-  let raf = 0, last = performance.now();
+  let raf = 0, last = performance.now(), fpsN = 0, fpsT = 0, fps = 0;
   const loop = now => {
-    const dt = Math.min(.033, (now - last) / 1000); last = now;
+    const raw = (now - last) / 1000, dt = Math.min(.033, raw); last = now;
+    // images par seconde, moyennées sur une demi-seconde, affichées en haut à droite
+    fpsN++; fpsT += raw; if (fpsT >= .5) { fps = Math.round(fpsN / fpsT); fpsN = 0; fpsT = 0; }
     if (!g) { cx.fillStyle = C.bg; cx.fillRect(0, 0, W, H); text('…', W / 2, H / 2, 30, C.soft); raf = requestAnimationFrame(loop); return; }
     if (!paused) g.update(dt);
     g.draw();
-    if (!touchOnly) text(FR ? (muted ? 'M : son coupé' : 'M : son') : (muted ? 'M: sound off' : 'M: sound'), W - 80, H - 14 - (game === 'doom' ? 50 : 0), 11, C.soft);
+    if (!touchOnly) text(FR ? (muted ? 'M : son coupé' : 'M : son') : (muted ? 'M: sound off' : 'M: sound'), W - 80, H - 14 - (g.barH || 0), 11, C.soft);
+    if (fps) text(`${fps} FPS`, W - 20, 76, 12, fps >= 50 ? C.green : fps >= 30 ? C.gold : C.hit, 'right');
     if (paused) { cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, 0, W, H); text('PAUSE', W / 2, H / 2, 44, '#fff', 'center', 16); }
     raf = requestAnimationFrame(loop);
   };
