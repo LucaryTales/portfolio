@@ -150,7 +150,7 @@
   // réponses : un tableau = une phrase au hasard
   const R = FR ? {
     aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape "plus" pour voir tout le reste.',
-    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
+    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
     bonjour: ['Salut, moi c\'est Lee-Loup ! Bienvenue dans les coulisses du site. Fouille, teste des trucs, casse deux-trois blocs, c\'est fait pour.', 'Hey ! Content de te voir ici, peu de gens trouvent cette console. Tape "aide" pour la suite.', 'Yo ! Tu es dans les coulisses. Fais comme chez toi, mais essuie tes pieds.'],
     sudo: ['Bien essayé. Ici, l\'admin c\'est moi.', 'Permission refusée. Même avec sudo.', 'Ce n\'est pas parce que tu demandes poliment que je dis oui.'],
     ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt  jeux/',
@@ -177,7 +177,7 @@
     lannion: 'La meilleure ville des Côtes-d\'Armor. Je ne suis pas du tout objectif.',
   } : {
     aide: 'The basics: hello, hint, secrets, contact, cv, clear, exit.\nType "more" to see everything else.',
-    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, clear, exit.\nAnd maybe a few things I won\'t tell you.',
+    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
     bonjour: ['Hi, I\'m Lee-Loup! Welcome backstage. Dig around, try stuff, break a few blocks, that\'s what it\'s for.', 'Hey! Glad to see you here, not many people find this console. Type "help" for more.', 'Yo! You\'re backstage. Make yourself at home, but wipe your feet.'],
     sudo: ['Nice try. I\'m the admin here.', 'Permission denied. Even with sudo.', 'Asking politely doesn\'t mean I say yes.'],
     ls: 'projects/  skills/  about/  path/  secrets.txt  games/',
@@ -237,6 +237,7 @@
       return `${h}\n(${FR ? 'encore' : 'still'} ${left.length} secret${left.length > 1 ? 's' : ''} ${FR ? 'à trouver' : 'to find'})`;
     }
     if (q === 'secrets') return (FR ? 'Trouvés : ' : 'Found: ') + gotSecrets().length + '/' + SECRETS;
+    if (q === 'reset') { try { localStorage.removeItem('secrets'); } catch {} hintI = 0; return FR ? 'Secrets remis à zéro : 0/' + SECRETS + '. Bonne chasse !' : 'Secrets reset: 0/' + SECRETS + '. Happy hunting!'; }
     if (q === 'contact') return $('#mail')?.dataset.mail || '';
     if (q === 'cv') { const a = $('a[href*="CV_"]'); if (a) window.open(a.href, '_blank', 'noopener'); return FR ? 'Ouverture du CV…' : 'Opening the CV…'; }
     if (q === 'date') return new Date().toLocaleString(FR ? 'fr-FR' : 'en-GB', { dateStyle: 'full', timeStyle: 'short' });
