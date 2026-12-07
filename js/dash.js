@@ -278,7 +278,8 @@
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
   window.arcadeDash = A => {
-    const { FR, LIGHT, cx, text, beep, noise, music, pop, burst, fxUpdate, fxDraw, keys, reduced } = A;
+    const { FR, LIGHT, cx, text, beep, noise, sfx, music, pop, burst, fxUpdate, fxDraw, keys, reduced } = A;
+    A.loadSfx(['jump', 'die', 'win', 'pad', 'orb', 'portal', 'ship', 'star', 'mile']);
     const T = FR
       ? { help: A.touchOnly ? 'Touche l\'écran pour sauter · maintiens pour enchaîner' : 'Espace, ↑ ou clic : sauter · maintiens pour enchaîner', attempt: 'Essai', done: 'Niveau terminé !', lvl: 'Niveau', best: 'Record', newBest: 'Nouveau record !', ship: 'Maintiens pour voler', grav: 'Gravité inversée !', loading: 'Construction du niveau…' }
       : { help: A.touchOnly ? 'Tap to jump · hold to keep jumping' : 'Space, ↑ or click: jump · hold to keep jumping', attempt: 'Attempt', done: 'Level complete!', lvl: 'Level', best: 'Best', newBest: 'New best!', ship: 'Hold to fly', grav: 'Gravity flipped!', loading: 'Building the level…' };
@@ -373,7 +374,7 @@
     const sx = wx => PX + wx - s.dist, sy = wy => gy0 + camY - wy;
     const die = () => {
       dead = true; deadT = 0; A.shake = .6; A.flashA = .5; A.flashC = rgb(pal.cur.obj);
-      beep(160, .45, 'sawtooth', .08, 35); noise(.3, .08, 600);
+      if (!sfx('die', .55)) { beep(160, .45, 'sawtooth', .08, 35); noise(.3, .08, 600); }
       const x = (sx(s.dist) + S / 2) * Z, y = sy(s.y + S / 2) * Z;
       burst(x, y, 46, [rgb(pal.cur.line), rgb(pal.cur.obj), '#fff'], 620, 1, 9);
       const pc = Math.floor(s.dist / world.len * 100);
@@ -384,20 +385,20 @@
       won = true; wonT = 0; run.best = 100;
       totalStars += stars; localStorage.setItem('dash.stars', totalStars);
       burst(A.W / 2, A.H / 2, 140, [rgb(pal.cur.line), rgb(pal.cur.obj), rgb(pal.cur.sunA), '#fff'], 900, 2, 10); A.flashA = .6; A.flashC = '#fff';
-      [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .22, 'square', .05, 0, i * .1));
+      if (!sfx('win', .5)) [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .22, 'square', .05, 0, i * .1));
     };
     const onEv = ([e, o]) => {
       const x = (sx(s.dist) + S / 2) * Z, y = sy(s.y + S / 2) * Z;
-      if (e === 'jump') { buf = 0; squash = -.25; beep(520, .07, 'square', .035, 860); }
+      if (e === 'jump') { buf = 0; squash = -.25; sfx('jump', .22) || beep(520, .07, 'square', .035, 860); }
       else if (e === 'land') { squash = .3; burst(x, sy(s.g > 0 ? s.y : s.y + S) * Z, 6, [rgb(pal.cur.line, .8)], 160, .35, 4); }
-      else if (e === 'pad') { burst(x, y + S / 2 * Z, 18, [rgb(pal.cur.sunA), '#fff'], 320, .5, 5); beep(330, .2, 'square', .05, 990); rings.push({ x: o.x + S / 2, y: o.y, t: 0, c: pal.cur.sunA }); }
-      else if (e === 'orb') { buf = 0; const c = o.t === 'pink' ? hex('#ff6cd9') : hex('#ffd34e'); rings.push({ x: o.x, y: o.y, t: 0, c }); burst(sx(o.x) * Z, sy(o.y) * Z, 22, [rgb(c), '#fff'], 380, .6, 6); beep(o.t === 'pink' ? 880 : 660, .15, 'square', .05, 1320); }
+      else if (e === 'pad') { burst(x, y + S / 2 * Z, 18, [rgb(pal.cur.sunA), '#fff'], 320, .5, 5); sfx('pad', .4) || beep(330, .2, 'square', .05, 990); rings.push({ x: o.x + S / 2, y: o.y, t: 0, c: pal.cur.sunA }); }
+      else if (e === 'orb') { buf = 0; const c = o.t === 'pink' ? hex('#ff6cd9') : hex('#ffd34e'); rings.push({ x: o.x, y: o.y, t: 0, c }); burst(sx(o.x) * Z, sy(o.y) * Z, 22, [rgb(c), '#fff'], 380, .6, 6); sfx('orb', .4, o.t === 'pink' ? 1.2 : 1) || beep(o.t === 'pink' ? 880 : 660, .15, 'square', .05, 1320); }
       else if (e === 'portal') {
         A.flashA = .18; A.flashC = rgb(portalCol(o));
-        if (o.t === 'speed') { if (o.v > 1) { pop(FR ? 'Vitesse x1,3 !' : 'Speed x1.3!', A.W / 2, A.H * .3, '#ffd34e', 30); beep(440, .25, 'sawtooth', .04, 1760); } else beep(880, .2, 'sawtooth', .03, 330); }
-        else if (o.t === 'grav') { beep(o.v < 0 ? 300 : 600, .3, 'triangle', .06, o.v < 0 ? 900 : 200); if (o.v < 0) { tip = T.grav; tipT = 1.6; } }
-        else if (o.t === 'ship') { beep(220, .35, 'sawtooth', .05, 660); tip = T.ship; tipT = 1.8; }
-        else beep(660, .2, 'square', .04, 330);
+        if (o.t === 'speed') { if (o.v > 1) { pop(FR ? 'Vitesse x1,3 !' : 'Speed x1.3!', A.W / 2, A.H * .3, '#ffd34e', 30); sfx('portal', .4, 1.3) || beep(440, .25, 'sawtooth', .04, 1760); } else sfx('portal', .35, .8) || beep(880, .2, 'sawtooth', .03, 330); }
+        else if (o.t === 'grav') { sfx('portal', .4, o.v < 0 ? 1.15 : .85) || beep(o.v < 0 ? 300 : 600, .3, 'triangle', .06, o.v < 0 ? 900 : 200); if (o.v < 0) { tip = T.grav; tipT = 1.6; } }
+        else if (o.t === 'ship') { sfx('ship', .45) || beep(220, .35, 'sawtooth', .05, 660); tip = T.ship; tipT = 1.8; }
+        else sfx('portal', .35, .9) || beep(660, .2, 'square', .04, 330);
       }
     };
     const portalCol = p => p.t === 'grav' ? hex(p.v < 0 ? '#ffd34e' : '#5ee7ff') : p.t === 'ship' ? hex('#ff6cd9') : p.t === 'cube' ? hex('#7dffb2') : hex(p.v > 1 ? '#ffb347' : '#5ee7ff');
@@ -440,7 +441,7 @@
             const x = sx(st.x) * Z, y = sy(st.y) * Z;
             burst(x, y, 18, ['#ffd34e', '#fff'], 300, .6, 5);
             pop(combo > 1 ? `+${combo}` : '+1', x, y - 20, '#ffd34e', 18 + Math.min(combo, 6) * 3);
-            [0, 4, 7].forEach((n, i) => beep(880 * 2 ** ((n + combo) / 12), .09, 'square', .03, 0, i * .05));
+            if (!sfx('star', .45, 2 ** (Math.min(combo - 1, 7) / 12))) [0, 4, 7].forEach((n, i) => beep(880 * 2 ** ((n + combo) / 12), .09, 'square', .03, 0, i * .05));
           }
           if (s.dist >= world.len) { win(); return; }
         }
@@ -461,7 +462,7 @@
         camY = Math.max(.1 * VH - gy0 + s.y + S, Math.min(camY, .86 * VH - gy0 + s.y));
         camY = Math.max(0, camY);
         const pc = s.dist / world.len * 100;
-        if (pc >= (mile + 1) * 25 && mile < 3) { mile++; pop(`${mile * 25}%`, A.W / 2, A.H * .32, rgb(pal.cur.line), 46); beep(784, .12, 'square', .04); beep(1047, .2, 'square', .04, 0, .1); }
+        if (pc >= (mile + 1) * 25 && mile < 3) { mile++; pop(`${mile * 25}%`, A.W / 2, A.H * .32, rgb(pal.cur.line), 46); if (!sfx('mile', .5)) { beep(784, .12, 'square', .04); beep(1047, .2, 'square', .04, 0, .1); } }
         if (!bestShown && run.best > 5 && pc > run.best && run.att > 1) { bestShown = true; pop(T.newBest, A.W / 2, A.H * .22, '#ffd34e', 26); }
       },
       draw() {

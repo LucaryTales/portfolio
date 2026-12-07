@@ -107,12 +107,10 @@ button { font: inherit; color: inherit; }
   display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto 1fr;
   padding-top: 96px; padding-bottom: 40px; gap: 0 40px;
 }
-.hero-top-l { grid-column: 1; color: var(--soft); }
 .hero-top-r { grid-column: 2; text-align: right; color: var(--soft); }
 .typing::after { content: "_"; animation: blink 1s steps(1) infinite; color: var(--acc2); }
 @keyframes blink { 50% { opacity: 0; } }
 .hero-txt { grid-column: 1; grid-row: 2; align-self: start; } /* calé en haut : le nom ne bouge pas quand on change de langue (résumé plus ou moins long) */
-.status { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: var(--soft); }
 .hero h1 { font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(64px, 10.5vw, 176px); line-height: .84; letter-spacing: -.01em; margin-bottom: 34px; }
 .hero h1 em { font-style: normal; color: var(--acc2); }
 .hero .intro { max-width: 480px; font-size: 18px; color: var(--soft); }
@@ -308,7 +306,7 @@ section { padding: 120px 0 40px; }
 .dialog-body h2 { font-weight: 900; font-stretch: 70%; text-transform: uppercase; font-size: clamp(34px, 4vw, 52px); line-height: .92; margin: 16px 0 6px; }
 .dialog-body .sub { color: var(--soft); margin-bottom: 24px; }
 .dialog-body h3 { margin: 30px 0 10px; color: var(--mute); }
-.dialog-body p { color: #d4d0f2; }
+.dialog-body p { color: var(--ink2); }
 .result { border-left: 2px solid var(--acc); padding: 4px 0 4px 18px; background: linear-gradient(90deg, rgb(var(--acc-rgb) / .12), transparent); }
 .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .links { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
@@ -348,7 +346,7 @@ section { padding: 120px 0 40px; }
   .burger { display: block; }
   .cta { display: none; }
   .hero { grid-template-columns: 1fr; grid-template-rows: auto auto auto; padding-top: 86px; }
-  .hero-top-l { grid-row: 1; } .hero-top-r { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; }
+  .hero-top-r { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; }
   .hero-txt { margin-top: 30px; }
   #cubeWrap { grid-column: 1; grid-row: 3; min-height: 0; margin-top: 20px; }
   #cube { width: min(360px, 90vw); }
@@ -422,7 +420,7 @@ section { padding: 120px 0 40px; }
 html[data-theme="light"] {
   --bg: #fbf7f5; --bg2: #f4ebe8;
   --ink: #3a2b29; --ink2: #5c4743; --soft: #6f5a56; --mute: #826d68; --line: #e8d9d5;
-  --acc: #d4638f; --acc2: #d96a97;
+  --acc: #d4638f; --acc2: #b0457a;
   --grad: linear-gradient(100deg, #f4a5c2, #ea86ac 50%, #df7299);
   --glow: 0 0 24px rgb(212 99 143 / .28);
   --acc-rgb: 212 99 143; --acc0-rgb: 207 90 134; --acc2-rgb: 217 106 151;
@@ -457,6 +455,7 @@ html.glitch-in main, html.glitch-in .site-header, html.glitch-in .site-footer { 
 
 .egg { position: fixed; inset: 0; z-index: 500; background: #07061a; opacity: 0; transition: opacity .4s; touch-action: none; }
 .egg.on { opacity: 1; }
+body.gaming > :not(.egg) { visibility: hidden; } /* rien à peindre derrière un mini-jeu */
 .egg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .egg-ui { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; padding: 22px 28px; background: rgba(7, 6, 26, .85); border: var(--bw) solid var(--line); pointer-events: none; width: min(680px, 86vw); }
 .egg-ui[hidden] { display: none; }

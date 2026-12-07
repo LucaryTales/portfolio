@@ -65,18 +65,22 @@
     themeBtn.firstElementChild.textContent = isLight ? 'dark_mode' : 'light_mode';
     $('meta[name="theme-color"]').content = isLight ? '#fbf7f5' : '#07061a';
   };
-  themeBtn.addEventListener('click', () => {
-    const root = document.documentElement, isLight = root.dataset.theme !== 'light';
+  // le thème suit celui de l'appareil ; le bouton ne garde un choix que s'il diffère du système
+  const sysLight = matchMedia('(prefers-color-scheme: light)');
+  const setTheme = (isLight, remember) => {
+    const root = document.documentElement;
     const apply = () => {
       if (isLight) root.dataset.theme = 'light'; else delete root.dataset.theme;
-      try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch {}
+      if (remember) try { if (isLight === sysLight.matches) localStorage.removeItem('theme'); else localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch {}
       showTheme(); dispatchEvent(new Event('themechange'));
     };
     // fondu de toute la page d'un coup : les dégradés des boutons ne changent plus avant le reste
     if (reduced) apply();
     else if (document.startViewTransition) document.startViewTransition(apply);
     else { root.classList.add('theme-fade'); setTimeout(() => root.classList.remove('theme-fade'), 600); apply(); }
-  });
+  };
+  themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'light', true));
+  sysLight.addEventListener('change', e => { let t = null; try { t = localStorage.getItem('theme'); } catch {} if (!t && (document.documentElement.dataset.theme === 'light') !== e.matches) setTheme(e.matches, false); });
   showTheme();
 
   /* ---------- Changement de langue : garde la section ---------- */
@@ -588,6 +592,7 @@
       img.style.rotate = `${pa}deg`;
     };
     const tick = now => {
+      if (window.gaming) { last = now; requestAnimationFrame(tick); return; }
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (drag) {
         if (now - drag.t > 60) w *= Math.exp(-dt * 12); // tenu sans bouger : il s'arrête

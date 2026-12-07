@@ -72,6 +72,7 @@
     };
     const loop = t => {
       if (!run) return;
+      if (window.gaming) { requestAnimationFrame(loop); return; } // en pause sous un mini-jeu
       if (t - last > 280) { step(); last = t; }
       render(t); requestAnimationFrame(loop);
     };
@@ -229,6 +230,7 @@
     const wrap = () => { if (loop) { x %= loop; if (x > 0) x -= loop; } };
     const frame = now => {
       if (!run) { prev = 0; return; }
+      if (window.gaming) { prev = 0; requestAnimationFrame(frame); return; }
       // vitesse rapportée au temps : même allure sur un écran 60 Hz et sur un téléphone 120 Hz
       const k = prev ? Math.min(3, (now - prev) / 16.7) : 1; prev = now;
       if (!drag) {
@@ -306,6 +308,7 @@
     };
     const frame = now => {
       if (!run) return;
+      if (window.gaming) { last = now; requestAnimationFrame(frame); return; }
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       glow += (want - glow) * (1 - Math.exp(-dt * 4));
       for (const f of F) { f.x += f.v * dt; if (f.x > 1) mk(f, false); }
@@ -689,18 +692,27 @@
     const CELL = 4, bits = [];
     let dig = null, mined = 0, end = performance.now() + DURATION, last = performance.now(), ptr = null, swing = 0;
 
-    // fissure : des marches aléatoires qui partent du point frappé, révélées par paliers
+    // fissure : des branches partent du point frappé, se divisent en chemin et finissent par couvrir tout le bloc ;
+    // chaque case garde sa distance au point d'impact, donc la fissure pousse branche par branche à chaque palier
     const cracks = (w, h, ox, oy) => {
       const cells = [], cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL), seen = new Set();
-      const arms = 5 + Math.random() * 3 | 0;
-      for (let k = 0; k < arms; k++) {
-        let x = ox / CELL | 0, y = oy / CELL | 0, a = Math.random() * Math.PI * 2;
-        for (let n = 0; n < 60; n++) {
-          a += (Math.random() - .5) * .9; x += Math.round(Math.cos(a)); y += Math.round(Math.sin(a));
-          if (x < 0 || y < 0 || x >= cols || y >= rows) break;
-          const key = x + ',' + y; if (seen.has(key)) continue; seen.add(key);
-          cells.push({ x, y, d: n + Math.random() * 4 });
-        }
+      const max = Math.max(40, cols * rows * .3), reach = Math.hypot(cols, rows);
+      const live = [];
+      const arms = 4 + Math.random() * 3 | 0;
+      for (let k = 0; k < arms; k++) live.push({ x: ox / CELL | 0, y: oy / CELL | 0, a: (k + Math.random() * .6) / arms * Math.PI * 2, n: 0, gen: 0 });
+      let steps = max * 12;
+      while (live.length && cells.length < max && steps--) {
+        const br = live.shift();
+        br.a += (Math.random() - .5) * 1.1;
+        br.x += Math.round(Math.cos(br.a)); br.y += Math.round(Math.sin(br.a)); br.n++;
+        if (br.x < 0 || br.y < 0 || br.x >= cols || br.y >= rows || br.n > reach * 1.2) continue;
+        const key = br.x + ',' + br.y;
+        if (seen.has(key)) { if (Math.random() < .5) continue; } // deux branches qui se croisent s'arrêtent souvent là
+        else { seen.add(key); cells.push({ x: br.x, y: br.y, d: br.n + Math.random() * 2 }); }
+        // une branche se divise de temps en temps, et les petites branches s'épuisent plus vite
+        if (Math.random() < .09 && br.gen < 5) live.push({ ...br, a: br.a + (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .7), gen: br.gen + 1 });
+        if (br.gen && Math.random() < .015 * br.gen) continue;
+        live.push(br);
       }
       return cells.sort((p, q) => p.d - q.d);
     };
