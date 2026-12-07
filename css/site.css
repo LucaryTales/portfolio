@@ -616,7 +616,7 @@ html.mining .mc-l, html.mining #bigCta span { cursor: none; }
 .trophy:hover, .trophy:focus-visible { background: rgb(var(--acc-rgb) / .2); box-shadow: var(--glow); transform: translateY(-2px); }
 .trophy.ping { animation: trophyPing .9s var(--ease); }
 @keyframes trophyPing { 30% { transform: scale(1.25) rotate(-10deg); box-shadow: 0 0 30px rgb(var(--acc-rgb) / .8); } }
-.trophy.done { color: #fff; background: var(--grad); border-color: transparent; box-shadow: var(--glow); }
+.trophy.done { color: #fff; background: var(--grad) border-box; border-color: transparent; box-shadow: var(--glow); }
 .toast.on { pointer-events: auto; cursor: pointer; }
 .ach { margin: auto; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 26px; color: var(--ink); background: var(--bg2); border: var(--bw) solid rgb(var(--acc-rgb) / .35); border-radius: var(--rad); box-shadow: 0 30px 90px rgb(0 0 0 / .5); }
 .ach::backdrop { background: rgb(var(--shade-rgb) / .75); backdrop-filter: blur(4px); }
@@ -693,3 +693,38 @@ html.mining .mc-l, html.mining #bigCta span { cursor: none; }
 @keyframes charge { 0%, 100% { translate: -50% -50%; } 20% { translate: calc(-50% - 4px) calc(-50% + 2px); } 40% { translate: calc(-50% + 5px) calc(-50% - 3px); } 60% { translate: calc(-50% - 6px) calc(-50% + 3px); } 80% { translate: calc(-50% + 6px) -50%; } to { transform: scale(.82); filter: brightness(1.6) drop-shadow(0 0 50px #5ee7ff); } }
 .cheer.boom { animation: shake .45s; }
 @keyframes shake { 20% { translate: -10px 5px; } 40% { translate: 9px -6px; } 60% { translate: -6px 3px; } 80% { translate: 3px -2px; } }
+/* Mode dessin : le pinceau de la case Design & dessin l'ouvre ; on dessine ensuite directement sur la page */
+button.draw-pen { position: relative; background: none; border: 0; padding: 0; cursor: pointer; align-self: flex-start; }
+button.draw-pen::after { content: ""; position: absolute; left: 10%; bottom: 2px; width: 80%; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #6d5bff, #5ee7ff); box-shadow: 0 0 8px #5ee7ff; transform: scaleX(0); transform-origin: left; animation: penHint 7s 3s infinite; }
+@keyframes penHint { 0%, 80% { transform: scaleX(0); opacity: 1; } 88% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+button.draw-pen:hover { animation: penWiggle .6s ease-in-out infinite; }
+@keyframes penWiggle { 0%, 100% { rotate: -8deg; } 50% { rotate: 10deg; translate: 4px 2px; } }
+button.draw-pen:focus-visible { outline: 2px solid var(--acc2); outline-offset: 4px; border-radius: 8px; }
+.draw { position: fixed; inset: 0; z-index: 700; pointer-events: none; opacity: 0; transition: opacity .3s; box-shadow: inset 0 0 0 3px rgb(139 108 255 / .5), inset 0 0 60px rgb(139 108 255 / .18); }
+.draw.on { opacity: 1; }
+.draw-cv, .draw-cur { position: absolute; inset: 0; width: 100%; height: 100%; }
+.draw-svg { position: absolute; width: 0; height: 0; }
+html.drawing:not(.draw-pan-on) { touch-action: none; }
+html.drawing:not(.draw-pan-on) body, html.drawing:not(.draw-pan-on) body * { cursor: none !important; user-select: none; -webkit-user-select: none; }
+@media (pointer: coarse) { html.drawing body * { cursor: auto !important; } }
+/* l'élément sous le crayon « boue » ; entouré, il saute et s'illumine */
+.draw-boil { filter: url(#boil); }
+.draw-say { position: absolute; padding: 6px 12px; border-radius: 99px 99px 99px 4px; background: var(--c); color: #07061a; font: 800 13px var(--disp); white-space: nowrap; box-shadow: 0 0 20px var(--c); animation: sayIn 1.8s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+@keyframes sayIn { 0% { opacity: 0; transform: translateY(10px) scale(.5) rotate(-8deg); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+.draw-tip { position: absolute; top: 84px; left: 50%; translate: -50% 0; margin: 0; padding: 6px 14px; border-radius: 99px; background: rgb(7 6 26 / .85); color: #cfcaf0; font-size: 12px; text-align: center; max-width: calc(100% - 32px); animation: tipOut .6s 6s forwards; }
+@keyframes tipOut { to { opacity: 0; } }
+.draw-bar { pointer-events: auto; position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 99px; background: rgb(15 13 43 / .92); border: var(--bw) solid #231f4d; box-shadow: 0 10px 40px rgb(0 0 0 / .5); backdrop-filter: blur(8px); transition: opacity .2s; }
+html.draw-busy .draw-bar { opacity: .25; pointer-events: none; }
+.draw-bar button { all: unset; box-sizing: border-box; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #cfcaf0; cursor: pointer; transition: background .2s, color .2s, transform .2s var(--ease); }
+.draw-bar button:hover { background: rgb(255 255 255 / .08); color: #fff; }
+.draw-bar button:focus-visible { outline: 2px solid #5ee7ff; outline-offset: 2px; }
+.draw-bar button[aria-pressed="true"]:not(.draw-col) { background: #8b6cff; color: #fff; }
+.draw-col::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); transition: transform .2s var(--ease); }
+.draw-col[aria-pressed="true"]::before { transform: scale(1.25); outline: 2px solid #fff; outline-offset: 3px; }
+.draw-sep { width: 1px; height: 22px; background: #231f4d; margin: 0 2px; }
+.draw-pan { display: none !important; }
+@media (pointer: coarse) { .draw-pan { display: grid !important; } }
+@media (max-width: 460px) { .draw-bar { gap: 0; padding: 5px; } .draw-bar button { width: 32px; height: 32px; } .draw-sep { display: none; } }
+@media (prefers-reduced-motion: reduce) { button.draw-pen::after, button.draw-pen:hover { animation: none; } .draw-boil { filter: none; } }
+/* pendant le dessin, les toasts (succès) passent au-dessus de la barre d'outils */
+html.drawing .toast { z-index: 710; bottom: 96px; }
