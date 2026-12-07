@@ -322,6 +322,7 @@
       else if (!e.isIntersecting) run = false;
     }).observe(gal);
   };
+  window.filaments = filaments; // aussi pour l'écran de victoire (site.js)
   filaments(document.querySelector('.gallery'));
   filaments(document.querySelector('#parcours'), true);
   filaments(document.querySelector('#outils'));

@@ -30,6 +30,7 @@
   const toastEl = document.createElement('div');
   toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
   document.body.append(toastEl);
+  toastEl.addEventListener('click', () => window.achievements?.()); // le compteur ouvre la vitrine des succès
   let toastT;
   const toast = (msg, sub) => {
     toastEl.innerHTML = ''; toastEl.append(msg);
@@ -42,8 +43,16 @@
     let got = [];
     try { got = JSON.parse(localStorage.getItem('secrets') || '[]'); } catch {}
     const isNew = !got.includes(id);
-    if (isNew) { got.push(id); try { localStorage.setItem('secrets', JSON.stringify(got)); } catch {} }
+    if (isNew) {
+      got.push(id);
+      // chrono de la vitrine : [premier secret, dernier secret]
+      let t = []; try { t = JSON.parse(localStorage.getItem('secretsT') || '[]'); } catch {}
+      if (got.length === 1 || !t[0]) t = [Date.now()];
+      if (got.length >= SECRETS) t[1] = Date.now();
+      try { localStorage.setItem('secrets', JSON.stringify(got)); localStorage.setItem('secretsT', JSON.stringify(t)); } catch {}
+    }
     toast(msg, isNew ? (got.length >= SECRETS ? SEC.all : `${SEC.found} · ${got.length}/${SECRETS}`) : SEC.again);
+    if (isNew) { window.trophyUpdate?.(true); if (got.length >= SECRETS) window.celebrate?.(); }
   };
   console.log(LANG === 'fr'
     ? '%cIDDQD%c\nBien tenté, mais pas de mode dieu ici. Il faudra trouver les 8 secrets à la main.\nIndice : les vrais joueurs connaissent un autre code… regarde tout en bas de la page.'
@@ -150,7 +159,7 @@
   // réponses : un tableau = une phrase au hasard
   const R = FR ? {
     aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape "plus" pour voir tout le reste.',
-    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
+    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, succes, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
     bonjour: ['Salut, moi c\'est Lee-Loup ! Bienvenue dans les coulisses du site. Fouille, teste des trucs, casse deux-trois blocs, c\'est fait pour.', 'Hey ! Content de te voir ici, peu de gens trouvent cette console. Tape "aide" pour la suite.', 'Yo ! Tu es dans les coulisses. Fais comme chez toi, mais essuie tes pieds.'],
     sudo: ['Bien essayé. Ici, l\'admin c\'est moi.', 'Permission refusée. Même avec sudo.', 'Ce n\'est pas parce que tu demandes poliment que je dis oui.'],
     ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt  jeux/',
@@ -177,7 +186,7 @@
     lannion: 'La meilleure ville des Côtes-d\'Armor. Je ne suis pas du tout objectif.',
   } : {
     aide: 'The basics: hello, hint, secrets, contact, cv, clear, exit.\nType "more" to see everything else.',
-    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
+    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, achievements, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
     bonjour: ['Hi, I\'m Lee-Loup! Welcome backstage. Dig around, try stuff, break a few blocks, that\'s what it\'s for.', 'Hey! Glad to see you here, not many people find this console. Type "help" for more.', 'Yo! You\'re backstage. Make yourself at home, but wipe your feet.'],
     sudo: ['Nice try. I\'m the admin here.', 'Permission denied. Even with sudo.', 'Asking politely doesn\'t mean I say yes.'],
     ls: 'projects/  skills/  about/  path/  secrets.txt  games/',
@@ -208,6 +217,158 @@
   const UNKNOWN = FR ? ['Commande inconnue. Tape "aide".', 'Je n\'ai pas compris. Essaie "aide".', 'Hmm, non. "aide", peut-être ?', 'Ça ne me dit rien. "plus" pour la liste complète.'] : ['Unknown command. Type "help".', 'I didn\'t get that. Try "help".', 'Hmm, no. Maybe "help"?', 'Doesn\'t ring a bell. "more" for the full list.'];
   const pick = v => Array.isArray(v) ? v[Math.random() * v.length | 0] : v;
   const gotSecrets = () => { try { return JSON.parse(localStorage.getItem('secrets')) || []; } catch { return []; } };
+
+  /* ---------- Vitrine des succès : les secrets trouvés, les autres en silhouette, et le chrono ---------- */
+  const ACH = FR ? {
+    title: 'Succès', close: 'Fermer', hint: 'Indice', locked: '???', time: 'Tout trouvé en', since: 'Chrono lancé il y a', none: 'Aucun secret trouvé pour l’instant. Le chrono démarre au premier.',
+    list: { console: ['Accès root', 'Tu as ouvert la console cachée.'], logo: ['Casse-logo', 'Tu as cassé mon logo en pixels.'], minecraft: ['Coup de pioche', 'Tu as pris la pioche pour casser le site.'], cube: ['Surchauffe', 'Tu as fait chauffer le cube.'], gears: ['Mécano', 'Tu as emballé les engrenages.'], konami: ['Old school', 'Tu as tapé le code Konami.'], dash: ['Saut de puce', 'Le point après mon nom était un jeu.'], doom: ['Rip and tear', 'Tu as lancé Doom avec idkfa.'] },
+    consoleHint: ['Il existe une console cachée.', 'Doom avait un code pour le mode dieu.', 'Tape "iddqd" n’importe où sur la page'],
+  } : {
+    title: 'Achievements', close: 'Close', hint: 'Hint', locked: '???', time: 'All found in', since: 'Timer started', none: 'No secret found yet. The timer starts with the first one.',
+    list: { console: ['Root access', 'You opened the hidden console.'], logo: ['Logo breaker', 'You broke my logo into pixels.'], minecraft: ['Strike the earth', 'You grabbed the pickaxe to break the site.'], cube: ['Overheat', 'You made the cube overheat.'], gears: ['Mechanic', 'You spun the gears up.'], konami: ['Old school', 'You entered the Konami code.'], dash: ['Leap of faith', 'The dot after my name was a game.'], doom: ['Rip and tear', 'You launched Doom with idkfa.'] },
+    consoleHint: ['There is a hidden console.', 'Doom had a code for god mode.', 'Type "iddqd" anywhere on the page'],
+  };
+  const dur = ms => { const s = Math.round(ms / 1000), h = s / 3600 | 0, m = s / 60 % 60 | 0; return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`; };
+  let achDlg;
+  const openAchievements = () => {
+    if (!achDlg) {
+      achDlg = document.createElement('dialog'); achDlg.className = 'ach';
+      achDlg.addEventListener('click', e => { if (e.target === achDlg) achDlg.close(); }); // clic sur le fond
+      document.body.append(achDlg);
+    }
+    const got = gotSecrets(); let t = []; try { t = JSON.parse(localStorage.getItem('secretsT') || '[]'); } catch {}
+    const clock = t[1] ? `${ACH.time} ${dur(t[1] - t[0])}` : t[0] && got.length ? `${ACH.since} ${dur(Date.now() - t[0])}` : ACH.none;
+    achDlg.innerHTML = `<div class="ach-head"><h2>${ACH.title} <span class="mono">${got.length}/${SECRETS}</span></h2>
+      <button class="icon-btn" type="button" aria-label="${ACH.close}"><span class="ms" aria-hidden="true">close</span></button></div>
+      <p class="ach-clock mono">${clock}</p>
+      <div class="ach-bar"><i style="width:${got.length / SECRETS * 100}%"></i></div>
+      <ul class="ach-list">${Object.entries(ACH.list).map(([id, [name, desc]]) => got.includes(id)
+        ? `<li class="is-got"><span class="ms" aria-hidden="true">check</span><div><b>${name}</b><p>${desc}</p></div></li>`
+        : `<li><span class="ms" aria-hidden="true">lock</span><div><b>${ACH.locked}</b><p><button type="button" class="ach-hint mono" data-id="${id}">${ACH.hint}</button></p></div></li>`).join('')}</ul>`;
+    achDlg.querySelector('.ach-head button').addEventListener('click', () => achDlg.close());
+    // chaque clic sur "Indice" donne un indice plus précis
+    achDlg.querySelectorAll('.ach-hint').forEach(b => { let n = 0; b.addEventListener('click', () => {
+      const h = (HINTS[b.dataset.id] || ACH.consoleHint)[Math.min(2, n++)];
+      let p = b.nextElementSibling; if (!p) { p = document.createElement('span'); p.className = 'ach-hint-text'; b.after(p); }
+      p.textContent = h;
+    }); });
+    if (!achDlg.open) achDlg.showModal();
+  };
+  window.achievements = openAchievements;
+  // trophée du pied de page : compteur, petit sursaut à chaque secret, doré à 100 %
+  const trophy = $('.trophy');
+  const trophyUpdate = ping => {
+    if (!trophy) return;
+    const n = gotSecrets().length;
+    trophy.querySelector('.trophy-n').textContent = `${n}/${SECRETS}`;
+    trophy.classList.toggle('done', n >= SECRETS);
+    if (ping) { trophy.classList.remove('ping'); void trophy.offsetWidth; trophy.classList.add('ping'); }
+  };
+  window.trophyUpdate = trophyUpdate;
+  trophy?.addEventListener('click', openAchievements);
+  trophyUpdate();
+
+  // 100 % : bannière de félicitations et pluie de pixels
+  // trois secrets lancent un mini-jeu : on attend qu'il soit fermé pour fêter ça
+  window.celebrate = () => { const wait = () => (window.gaming || $('.egg')) ? setTimeout(wait, 800) : cheer(); setTimeout(wait, 700); };
+  const cheer = () => {
+    if ($('.cheer')) return;
+    let t = []; try { t = JSON.parse(localStorage.getItem('secretsT') || '[]'); } catch {}
+    const names = Object.values(ACH.list).map(([n]) => n);
+    // petit synthé : bips du compteur et fanfare finale
+    let ac;
+    const beep = (f, d = .09, type = 'square', v = .045, when = 0) => { try {
+      ac ??= new (window.AudioContext || window.webkitAudioContext)();
+      const at = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0001, at + d);
+      o.connect(g).connect(ac.destination); o.start(at); o.stop(at + d);
+    } catch {} };
+    // bruitages Kenney des mini-jeux (CC0), le synthé reste en secours
+    const sfx = (n, v = .5, rate = 1, alt) => { const a = new Audio('media/sfx/' + n + '.ogg'); a.volume = v; a.preservesPitch = false; a.playbackRate = rate; a.play().catch(() => alt?.()); };
+    const title = FR ? 'Chasseur de secrets' : 'Secret hunter';
+    // deux banderoles en croix qui tombent puis défilent en sens inverse
+    const band = (txt, cls) => `<div class="cheer-band ${cls}" aria-hidden="true"><p>${('<span>' + txt + '</span><b>★</b>').repeat(8)}</p></div>`;
+    const el = document.createElement('div');
+    el.className = 'cheer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', FR ? 'Tous les secrets trouvés' : 'All secrets found');
+    el.innerHTML = `<div class="cheer-rays" aria-hidden="true"></div><canvas class="cheer-fx" aria-hidden="true"></canvas><i class="cheer-wave" aria-hidden="true"></i>
+      ${band(title, "b1")}${band(`100 %</span><b>★</b><span>${SECRETS}/${SECRETS} secrets</span><b>★</b><span>Respect`, 'b2')}
+      <ul class="cheer-tags" aria-hidden="true">${names.map((n, i) => { const a = i / names.length * 6.283 + Math.random() * .5; return `<li style="--x:${(Math.cos(a) * 62) | 0}vw;--y:${(Math.sin(a) * 62) | 0}vh;--r:${(Math.random() * 80 - 40) | 0}deg;--d:${i * 190}ms">${n}</li>`; }).join('')}</ul>
+      <div class="cheer-stage">
+        <b class="cheer-n" aria-hidden="true"><span>0</span>%</b>
+        <h2 class="sr-only">${title}</h2>
+        <p class="cheer-sub">${FR ? 'Les ' + SECRETS + ' secrets' : 'All ' + SECRETS + ' secrets'}${t[1] ? (FR ? ' trouvés en ' : ' found in ') + dur(t[1] - t[0]) : ''}. Respect.</p>
+        <div class="cheer-btns"><button class="btn full" type="button">${FR ? 'Voir mes succès' : 'See my achievements'}</button><button class="btn" type="button">${FR ? 'Fermer' : 'Close'}</button></div>
+      </div>`;
+    document.body.append(el); window.filaments?.(el, false, 1.6);
+    let alive = true;
+    const root = document.documentElement, ov = root.style.overflow; root.style.overflow = 'hidden'; // la page ne défile plus derrière
+    const bye = () => { if (!alive) return; alive = false; root.style.overflow = ov; removeEventListener('keydown', esc); removeEventListener('resize', fit); el.classList.add('out'); setTimeout(() => el.remove(), 500); };
+    const esc = e => { if (e.key === 'Escape') bye(); };
+    addEventListener('keydown', esc);
+    const [seeBtn, closeBtn] = el.querySelectorAll('.cheer-btns button');
+    seeBtn.addEventListener('click', () => { bye(); openAchievements(); });
+    closeBtn.addEventListener('click', bye);
+    // un clic pendant l'intro la saute, un clic après l'explosion ferme
+    el.addEventListener('click', e => { if (e.target.closest('button')) return; if (el.classList.contains('boom')) bye(); else skip(); });
+    const num = el.querySelector('.cheer-n'), numT = num.querySelector('span'), tags = el.querySelectorAll('.cheer-tags li');
+    // particules : petites gerbes à chaque succès absorbé, puis feux d'artifice
+    const cv = el.querySelector('.cheer-fx'), cx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+    let W, H; const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }; fit(); addEventListener('resize', fit);
+    const cols = ['#6d5bff', '#8b6cff', '#b06cff', '#5ee7ff', '#ff80d6', '#ffffff']; // couleurs du site (fond toujours sombre)
+    const P = [], col = () => cols[Math.random() * cols.length | 0];
+    let running = false, last = 0;
+    const step = now => {
+      if (!alive) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      cx.clearRect(0, 0, W, H);
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i]; p.life -= dt;
+        if (p.rocket && p.vy > -60) { P.splice(i, 1); burst(p.x, p.y, 90, 140, 420, p.c); sfx('boom', .18, .8 + Math.random() * .5); vib(30); continue; }
+        if (p.rocket && Math.random() < .8) P.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 40, vy: 30, s: 2.5, c: '#cfeeff', life: .4, g: 0, drag: 2 });
+        if (p.life <= 0 || p.y > H + 40) { P.splice(i, 1); continue; }
+        p.vx -= p.vx * p.drag * dt; p.vy += p.g * dt - p.vy * p.drag * dt * .5; p.x += p.vx * dt; p.y += p.vy * dt;
+        cx.globalAlpha = Math.min(1, p.life * 1.5); cx.fillStyle = p.c;
+        if (p.flat) { p.r += p.vr * dt; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * (.4 + Math.abs(Math.sin(p.r * 2)))); cx.restore(); }
+        else cx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+      }
+      cx.globalAlpha = 1;
+      // après l'explosion, une petite pluie de confettis continue tant que l'écran est ouvert
+      if (el.classList.contains('boom') && !reduced && Math.random() < dt * 14) P.push({ x: Math.random() * W, y: -12, vx: (Math.random() - .5) * 40, vy: 60 + Math.random() * 80, s: 5 + Math.random() * 5, c: col(), life: 9, g: 20, drag: .2, r: Math.random() * 6, vr: (Math.random() - .5) * 8, flat: 1 });
+      if (P.length) requestAnimationFrame(step); else running = false;
+    };
+    const kick = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } };
+    const burst = (x, y, n = 70, v0 = 120, v1 = 380, c = col()) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = v0 + Math.random() * v1; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 3 + Math.random() * 3, c: Math.random() < .25 ? '#fff' : c, life: 1.2 + Math.random() * .6, g: 260, drag: 1.6 }); } kick(); };
+    const vib = p => { try { navigator.vibrate?.(p); } catch {} };
+    const rocket = (x, ty) => { P.push({ x, y: H + 10, vx: (Math.random() - .5) * 80, vy: -Math.sqrt(2 * 520 * (H - ty)), s: 4, c: col(), life: 4, g: 520, drag: 0, rocket: 1 }); beep(900, .35, 'triangle', .012); kick(); };
+    const boom = () => {
+      if (!alive || el.classList.contains('boom')) return;
+      el.classList.remove('charge'); vib([60, 40, 120]);
+      el.classList.add('boom'); seeBtn.focus({ preventScroll: true });
+      sfx('win', .6, 1, () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, .12, 'square', .05, i * .09)); [1047, 1319, 1568].forEach(f => beep(f, .9, 'triangle', .05, .38)); }); sfx('boom', .5, .7);
+      if (reduced) return;
+      beep(70, .5, 'sine', .25); // le coup sourd sous la fanfare
+      burst(W / 2, H * .36, 160, 300, 700, '#5ee7ff');
+      // deux canons latéraux, une pluie, puis des bouquets de feux d'artifice
+      for (let i = 0; i < 120; i++) { const L = i % 2; P.push({ x: L ? -10 : W + 10, y: H * .85, vx: (L ? 1 : -1) * (250 + Math.random() * 650), vy: -(500 + Math.random() * 700), s: 5 + Math.random() * 6, c: col(), life: 3.5, g: 900, drag: .8, r: Math.random() * 6, vr: (Math.random() - .5) * 10, flat: 1 }); }
+      for (let i = 0; i < 160; i++) P.push({ x: Math.random() * W, y: -20 - Math.random() * H * .5, vx: (Math.random() - .5) * 60, vy: 80 + Math.random() * 160, s: 5 + Math.random() * 6, c: col(), life: 6, g: 40, drag: .2, r: Math.random() * 6, vr: (Math.random() - .5) * 8, flat: 1 });
+      [[.2, .25], [.8, .22], [.5, .12], [.12, .4], [.88, .35], [.35, .2], [.65, .18], [.3, .3], [.7, .3]].forEach(([x, y], i) => setTimeout(() => alive && rocket(W * x, H * y), 300 + i * 420));
+      kick();
+    };
+    if (reduced) { numT.textContent = 100; num.style.setProperty('--f', '100%'); return boom(); }
+    // les succès arrivent des bords de l'écran, chacun absorbé fait grimper le compteur
+    let got = 0;
+    const charge = () => { if (!alive) return; el.classList.add('charge'); for (let i = 0; i < 6; i++) beep(300 + i * 120, .08, 'square', .03, i * .07); setTimeout(boom, 520); };
+    const skip = () => { tags.forEach(t => t.style.display = 'none'); got = tags.length; numT.textContent = 100; num.style.setProperty('--f', '100%'); boom(); };
+    tags.forEach(tag => tag.addEventListener('animationend', () => {
+      if (!alive) return;
+      got++; const n = Math.round(got / tags.length * 100);
+      numT.textContent = n; num.style.setProperty('--f', n + '%');
+      num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop');
+      sfx('pickup', .35, 2 ** (got * 2 / 12), () => beep(440 * 2 ** (got * 2 / 12), .08, 'square', .04));
+      burst(W / 2, H * .36, 24, 80, 220);
+      if (got === tags.length) charge();
+    }, { once: true }));
+  };
   // mini-jeux de arcade.js, chargé seulement à la première partie
   const AV = ($('script[src*="site.js"]')?.src.split('?')[1]) || '';
   const playArcade = name => {
@@ -237,7 +398,8 @@
       return `${h}\n(${FR ? 'encore' : 'still'} ${left.length} secret${left.length > 1 ? 's' : ''} ${FR ? 'à trouver' : 'to find'})`;
     }
     if (q === 'secrets') return (FR ? 'Trouvés : ' : 'Found: ') + gotSecrets().length + '/' + SECRETS;
-    if (q === 'reset') { try { localStorage.removeItem('secrets'); } catch {} hintI = 0; return FR ? 'Secrets remis à zéro : 0/' + SECRETS + '. Bonne chasse !' : 'Secrets reset: 0/' + SECRETS + '. Happy hunting!'; }
+    if (q === 'succes' || q === 'achievements' || q === 'trophees') { document.querySelector('.term-x')?.click(); openAchievements(); return ''; }
+    if (q === 'reset') { try { localStorage.removeItem('secrets'); localStorage.removeItem('secretsT'); } catch {} hintI = 0; trophyUpdate(); return FR ? 'Secrets remis à zéro : 0/' + SECRETS + '. Bonne chasse !' : 'Secrets reset: 0/' + SECRETS + '. Happy hunting!'; }
     if (q === 'contact') return $('#mail')?.dataset.mail || '';
     if (q === 'cv') { const a = $('a[href*="CV_"]'); if (a) window.open(a.href, '_blank', 'noopener'); return FR ? 'Ouverture du CV…' : 'Opening the CV…'; }
     if (q === 'date') return new Date().toLocaleString(FR ? 'fr-FR' : 'en-GB', { dateStyle: 'full', timeStyle: 'short' });
