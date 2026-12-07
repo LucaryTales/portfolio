@@ -149,7 +149,7 @@ window.arcade = (game, FR, onClose) => {
       if (!keys.has(k)) g?.key?.(k);
       keys.add(k);
     } else keys.delete(k);
-    if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault();
+    if ([' ', 'enter', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); // Entrée ou Espace fermeraient le jeu par le bouton ×
   };
   const down = e => { if (e.target === btnX || btnX.contains(e.target)) return; e.preventDefault(); audio(); if (game === 'dash' || e.pointerType === 'mouse') keys.add('pointer'); g?.tap?.(e); };
   const up = e => { keys.delete('pointer'); g?.tup?.(e); };

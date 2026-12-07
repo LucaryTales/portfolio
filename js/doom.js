@@ -1036,6 +1036,8 @@
           const c = frontCell();
           if (c >= 0 && c === pushCell) { pushT += dt; if (pushT > (DOORS.includes(map[c]) ? .05 : .35)) { use(c); pushT = -1; } } else { pushCell = c; pushT = 0; }
         } else pushT = 0;
+        // l'interrupteur de sortie se déclenche dès qu'on arrive contre lui, sans touche à chercher
+        { const qx = p.x | 0, qy = p.y | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (ch(qx + a, qy + b) === 'E') { const d = a ? (a > 0 ? qx + 1 - p.x : p.x - qx) : (b > 0 ? qy + 1 - p.y : p.y - qy); if (d < .45) { use(idx(qx + a, qy + b)); break; } } }
         if (keys.has(' ') || keys.has('pointer') || (touchOnly && aimed())) shoot();
         // portes : s'ouvrent, attendent, se referment si personne n'est dessous
         for (const d of doors.values()) {
