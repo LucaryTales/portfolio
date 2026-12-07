@@ -8,13 +8,13 @@
       cats: { all: 'Tout', design: 'Design & jeu', audiovisuel: 'Audiovisuel', com: 'Strat & com', dev: 'Web' },
       words: ['game designer', 'level designer', 'monteur vidéo', 'builder minecraft', 'doubleur', 'illustrateur', 'dev front-end', 'tape iddqd ou clique ici'],
       faces: ['Projets', 'Savoir-faire', 'Outils', 'À propos', 'Parcours', 'Contact'],
-      copied: 'check', copy: 'content_copy', copyLabel: "Copier l'adresse e-mail", open: 'Voir le projet', more: 'Voir plus', less: 'Voir moins',
+      copied: 'check', copy: 'content_copy', copyLabel: "Copier l'adresse e-mail", open: 'Voir le projet', more: n => `Voir les ${n} autres projets`, less: 'Replier la liste',
     },
     en: {
       cats: { all: 'All', design: 'Design & games', audiovisuel: 'Video & audio', com: 'Strategy & comms', dev: 'Web' },
       words: ['game designer', 'level designer', 'video editor', 'minecraft builder', 'voice actor', 'illustrator', 'front-end dev', 'type iddqd or click here'],
       faces: ['Projects', 'Skills', 'Tools', 'About', 'Education', 'Contact'],
-      copied: 'check', copy: 'content_copy', copyLabel: 'Copy email address', open: 'View project', more: 'Show more', less: 'Show less',
+      copied: 'check', copy: 'content_copy', copyLabel: 'Copy email address', open: 'View project', more: n => `Show the ${n} other projects`, less: 'Collapse the list',
     },
   }[LANG];
 
@@ -96,6 +96,7 @@
     requestAnimationFrame(() => {
       const max = document.documentElement.scrollHeight - innerHeight;
       progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      if (!reduced) document.body.style.setProperty('--py', `${-scrollY * .15}px`); // parallaxe des courbes de niveau
       ticking = false;
     });
   }, { passive: true });
@@ -289,13 +290,13 @@
   });
 
   /* ---------- Projets ---------- */
-  const ORDER = [
-    'montage-periado-off', 'trema-identite-atelier', 'creation-logos', 'locfit-location-materiel', 'tregorcine-stop-motion', 'pub-oxxo', 'documentaire-pezh',
-    'gestion-devenement-en-ligne', 'experience-freelance-prestation', 'post-production-montage-strategie-video',
-    'doublage-amateur-interpretation-mixage', 'court-metrage-last-night', 'podcast-radio-lia-face-a-lart',
-    'creation-daffiche-a-lwest-fest', 'infographie-biodiversite-de-la-roche-jagu', 'diaporama-araki', 'site-web-pokedex',
-    'audit-de-marque-diagnostic-digital', 'audit-festival-mmi', 'strategie-marketing-promotion-dune-ville',
-    'simulation-dentreprise-serious-game', 'engagement-associatif-maison-des-lyceens',
+  const ORDER = [ // du plus parlant au moins parlant : les premiers sont visibles sans « En voir plus »
+    'experience-freelance-prestation', 'gestion-devenement-en-ligne', 'pub-oxxo', 'montage-periado-off', 'tregorcine-stop-motion',
+    'locfit-location-materiel', 'court-metrage-last-night', 'trema-identite-atelier',
+    'post-production-montage-strategie-video', 'documentaire-pezh', 'creation-logos', 'simulation-dentreprise-serious-game',
+    'doublage-amateur-interpretation-mixage', 'diaporama-araki', 'creation-daffiche-a-lwest-fest', 'infographie-biodiversite-de-la-roche-jagu',
+    'podcast-radio-lia-face-a-lart', 'site-web-pokedex', 'audit-de-marque-diagnostic-digital', 'audit-festival-mmi',
+    'strategie-marketing-promotion-dune-ville', 'engagement-associatif-maison-des-lyceens',
   ];
   const all = window.PROJECTS[LANG];
   const projects = ORDER.map(id => all.find(p => p.id === id)).filter(Boolean)
@@ -345,21 +346,21 @@
   });
 
   /* sur téléphone : quelques projets seulement, fondus vers le bas, puis "Voir plus" pour le reste */
-  const MOBILE = matchMedia('(max-width: 700px)'), LIMIT = 6;
+  const MOBILE = matchMedia('(max-width: 700px)');
   const more = document.createElement('button');
   more.type = 'button'; more.className = 'btn more-btn'; rows.after(more);
   let moreOpen = false;
   function applyMore() {
     const cat = $('button[aria-pressed="true"]', filters).dataset.cat;
     const list = $$('.row', rows), vis = list.filter(r => cat === 'all' || r.dataset.cat === cat);
-    const clamp = MOBILE.matches && !moreOpen && vis.length > LIMIT;
+    const LIMIT = MOBILE.matches ? 6 : 8, clamp = !moreOpen && vis.length > LIMIT;
     list.forEach(r => r.classList.remove('is-more'));
     if (clamp) vis.slice(LIMIT).forEach(r => r.classList.add('is-more'));
     rows.classList.toggle('clamped', clamp);
-    more.hidden = !MOBILE.matches || vis.length <= LIMIT;
+    more.hidden = vis.length <= LIMIT;
     more.setAttribute('aria-expanded', moreOpen);
     more.innerHTML = moreOpen ? `${T.less} <span class="ms" aria-hidden="true">expand_less</span>`
-      : `${T.more} (${vis.length - LIMIT}) <span class="ms" aria-hidden="true">expand_more</span>`;
+      : `${T.more(vis.length - LIMIT)} <span class="ms" aria-hidden="true">expand_more</span>`;
   }
   more.addEventListener('click', () => {
     moreOpen = !moreOpen; applyMore();
@@ -375,11 +376,12 @@
   const slideshow = (box, list, alt, ms, dots) => {
     clearTimeout(box._t); box._list = list.join('|');
     if (box._media) box._media.forEach(m => { m.onended = null; });
+    const film = dots && list.length === 1 && isVid(list[0]); // un vrai film (champ "video") : lecteur avec le son, pas une boucle
     box.innerHTML = list.map((src, k) => isVid(src)
-      ? `<video src="${src}" muted playsinline preload="${k ? 'metadata' : 'auto'}" class="${k ? '' : 'is-on'}"${alt && !k ? ` aria-label="${alt}"` : ''}></video>`
+      ? `<video src="${src}" muted playsinline${film ? ' controls' : ''} preload="${k ? 'metadata' : 'auto'}" class="${k ? '' : 'is-on'}"${alt && !k ? ` aria-label="${alt}"` : ''}></video>`
       : `<img src="${src}" alt="${k ? '' : alt}" class="${k ? '' : 'is-on'}"${k ? ' loading="lazy"' : ''}>`).join('')
       + (dots && list.length > 1 ? `<div class="dots">${list.map((_, k) => `<button type="button" class="${k ? '' : 'is-on'}" aria-label="${k + 1} / ${list.length}"></button>`).join('')}</div>` : '')
-      + (dots && list.some(isVid) && !reduced ? `<button type="button" class="icon-btn vid-toggle" aria-label="${PAUSE[0]}"><span class="ms" aria-hidden="true">pause</span></button>` : '');
+      + (dots && list.some(isVid) && !film && !reduced ? `<button type="button" class="icon-btn vid-toggle" aria-label="${PAUSE[0]}"><span class="ms" aria-hidden="true">pause</span></button>` : '');
     const media = box._media = [...box.querySelectorAll('img, video')];
     let n = 0, paused = false;
     // une vidéo repart du début quand elle s'affiche ; le diaporama attend qu'elle soit finie
@@ -428,7 +430,7 @@
   const visibleIdx = () => $$('.row:not(.is-hidden) button', rows).map(b => +b.dataset.i);
   function openProject(i) {
     const p = projects[i]; current = i;
-    slideshow($('#dImg'), pics(p), p.title, 2600, true);
+    slideshow($('#dImg'), p.video ? [p.video] : pics(p), p.title, 2600, true);
     $('#dCat').textContent = T.cats[p.category];
     $('#dTitle').textContent = p.title;
     $('#dSub').textContent = p.subtitle;
@@ -674,7 +676,7 @@
   const targets = ['#projets', '#savoir-faire', '#outils', '#apropos', '#parcours', '#contact'];
   const FACES = [[0, 0, 1], [1, 0, 0], [0, -1, 0], [-1, 0, 0], [0, 0, -1], [0, 1, 0]]
     .map((n, i) => {
-      const img = new Image(); img.decoding = 'async'; img.src = `media/cube/face${i}.webp`;
+      const img = new Image(); img.decoding = 'async'; img.src = `media/cube/face${i}.webp?v=2`; // ?v= à monter quand une face change
       return { n, img, label: T.faces[i] + ' <span class="ms" aria-hidden="true">arrow_forward</span>', target: targets[i] };
     });
   const N = 3, S = 160;

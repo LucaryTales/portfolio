@@ -36,6 +36,7 @@ const projectEntriesFr = [
     },
 {
     "id": "documentaire-pezh",
+    "links": [{ "label": "Le portfolio de Coline", "url": "https://fernandezcoline64-hub.github.io/" }],
     "title": "Le Pezh, documentaire sur une monnaie locale",
     "subtitle": "R3.11 · en trio",
     "image": "media/photos/pezh.webp",
@@ -68,6 +69,7 @@ const projectEntriesFr = [
 },
 {
     "id": "trema-identite-atelier",
+    "links": [{ "label": "Le portfolio de Coline", "url": "https://fernandezcoline64-hub.github.io/" }],
     "title": "L'identité visuelle de l'Atelier Tréma",
     "subtitle": "Créa IUT · en cours",
     "image": "media/photos/trema.webp",
@@ -91,9 +93,11 @@ const projectEntriesFr = [
 },
 {
     "id": "pub-oxxo",
+    "links": [{ "label": "Le portfolio de Coline", "url": "https://fernandezcoline64-hub.github.io/" }],
     "title": "Un spot pub pour OxxO",
     "subtitle": "Spot pub · acteur",
     "image": "media/photos/oxxo.webp",
+    "video": "media/photos/oxxo.mp4",
     "images": ["media/photos/oxxo.webp", "media/photos/oxxo-2.webp", "media/photos/oxxo-3.webp", "media/photos/oxxo-4.webp"],
     "category": "audiovisuel",
     "summary": "Écriture et tournage en équipe d'une publicité pour OxxO, une marque imaginaire que nous avions créée lors d'un projet précédent.",
@@ -312,6 +316,7 @@ const projectEntriesEn = [
     },
 {
     "id": "documentaire-pezh",
+    "links": [{ "label": "Coline’s portfolio", "url": "https://fernandezcoline64-hub.github.io/" }],
     "title": "The Pezh, a documentary on a local currency",
     "subtitle": "R3.11 · team of three",
     "image": "media/photos/pezh.webp",
@@ -344,6 +349,7 @@ const projectEntriesEn = [
 },
 {
     "id": "trema-identite-atelier",
+    "links": [{ "label": "Coline’s portfolio", "url": "https://fernandezcoline64-hub.github.io/" }],
     "title": "A visual identity for Atelier Tréma",
     "subtitle": "Créa IUT · in progress",
     "image": "media/photos/trema.webp",
@@ -367,9 +373,11 @@ const projectEntriesEn = [
 },
 {
     "id": "pub-oxxo",
+    "links": [{ "label": "Coline’s portfolio", "url": "https://fernandezcoline64-hub.github.io/" }],
     "title": "An ad for OxxO",
     "subtitle": "Commercial · actor",
     "image": "media/photos/oxxo.webp",
+    "video": "media/photos/oxxo.mp4",
     "images": ["media/photos/oxxo.webp", "media/photos/oxxo-2.webp", "media/photos/oxxo-3.webp", "media/photos/oxxo-4.webp"],
     "category": "audiovisuel",
     "summary": "Writing and shooting, as a team, a commercial for OxxO, a fictional brand we had created in an earlier project.",

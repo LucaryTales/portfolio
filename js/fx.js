@@ -265,19 +265,19 @@
     mq.addEventListener('pointercancel', release);
   });
 
-  /* ---------- Filaments lumineux qui filent dans les deux sens derrière la galerie ----------
-     Discrets, et encore plus quand on regarde les images (souris sur la grille). */
-  (() => {
-    const gal = document.querySelector('.gallery');
+  /* ---------- Filaments lumineux qui filent derrière une section (galerie, parcours, contact) ----------
+     Discrets, et encore plus quand on regarde les images (souris sur la grille). oneWay : tous de gauche à droite. */
+  const filaments = (gal, oneWay, base = .5) => { // base : intensité au repos
     if (!gal) return;
+    gal.classList.add('fil-host');
     const cv = document.createElement('canvas');
     cv.className = 'filaments'; cv.setAttribute('aria-hidden', 'true'); gal.prepend(cv);
     const cx = cv.getContext('2d'), cols = ['139,108,255', '94,231,255', '255,128,214'], colsL = ['236,128,168', '226,112,156', '244,168,196'];
-    let W = 0, H = 0, run = false, last = 0, glow = .5, want = .5;
-    gal.addEventListener('pointerover', e => { want = e.target.closest('.shots') ? .12 : .5; });
-    gal.addEventListener('pointerleave', () => { want = .5; });
+    let W = 0, H = 0, run = false, last = 0, glow = base, want = base;
+    gal.addEventListener('pointerover', e => { want = e.target.closest('.shots') ? .12 : base; });
+    gal.addEventListener('pointerleave', () => { want = base; });
     const mk = (f, start) => Object.assign(f, {
-      dir: Math.random() < .5 ? 1 : -1, x: start ? Math.random() : 0, y: .04 + Math.random() * .92, len: .2 + Math.random() * .35, v: .02 + Math.random() * .035,
+      dir: oneWay || Math.random() < .5 ? 1 : -1, x: start ? Math.random() : 0, y: .04 + Math.random() * .92, len: .2 + Math.random() * .35, v: .02 + Math.random() * .035,
       amp: 10 + Math.random() * 30, fq: 1 + Math.random() * 2.5, ph: Math.random() * 6.3, w: .7 + Math.random() * .9, al: .3 + Math.random() * .35,
     });
     const F = Array.from({ length: 34 }, (_, k) => mk({ k: k % 3 }, true));
@@ -321,7 +321,11 @@
       if (e.isIntersecting && !run) { run = true; last = performance.now(); size(); requestAnimationFrame(frame); }
       else if (!e.isIntersecting) run = false;
     }).observe(gal);
-  })();
+  };
+  filaments(document.querySelector('.gallery'));
+  filaments(document.querySelector('#parcours'), true);
+  filaments(document.querySelector('#outils'));
+  filaments(document.querySelector('.nf'), false, 1); // page 404 : presque vide, on peut les montrer plus
 
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const FR = document.documentElement.lang.startsWith('fr');

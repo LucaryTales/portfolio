@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/portfolio/css/site.css?v=63">
+  <link rel="stylesheet" href="/portfolio/css/site.css?v=73">
   <style>
     .nf { min-height: 100vh; display: grid; place-content: center; gap: 28px; padding: 40px 24px; text-align: center; }
     .nf h1 { font-size: clamp(96px, 26vw, 260px); line-height: .85; margin: 0; }
@@ -31,5 +31,18 @@
     <a class="btn" href="/portfolio/en.html" lang="en">English version</a>
   </div>
 </main>
+<script>
+  // GitHub Pages n'accepte qu'une 404 : on la passe en anglais si on venait de la version anglaise ou si le navigateur n'est pas en français
+  if (/\/en\.html/.test(document.referrer) || !/^fr/i.test(navigator.language || '')) {
+    const $ = s => document.querySelector(s), [a, b] = document.querySelectorAll('.nf .btn');
+    document.documentElement.lang = 'en'; document.title = 'Page not found · Lee-Loup Robert';
+    $('.nf .acc').textContent = '// Error 404';
+    $('.nf h1 + p').textContent = "This block hasn't been placed yet: the page you're looking for doesn't exist or has moved.";
+    Object.assign($('.nf p.mono'), { lang: 'fr', textContent: "Cette page n'existe pas (encore)." });
+    Object.assign(a, { href: '/portfolio/en.html', textContent: 'Back to the portfolio' });
+    Object.assign(b, { href: '/portfolio/', lang: 'fr', textContent: 'Version française' });
+  }
+</script>
+<script src="/portfolio/js/fx.js?v=73"></script>
 </body>
 </html>
