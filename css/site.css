@@ -749,3 +749,25 @@ html.drawing .toast { z-index: 710; bottom: 96px; }
 @keyframes candle { 0%, 100% { filter: drop-shadow(0 0 6px #ff9f43); } 30% { filter: drop-shadow(0 0 3px #ff9f43); } 60% { filter: drop-shadow(0 0 10px #ffb347); } }
 @keyframes boo { 40% { transform: scale(1.5) rotate(10deg); } }
 @media (prefers-reduced-motion: reduce) { .garland i, .pumpkin { animation: none; } }
+/* Puzzle de level design (niveau.js) */
+.lvl-pen::after { animation-delay: 6.5s !important; }
+.lvl { color: var(--ink); }
+.lvl-top { position: absolute; top: 18px; left: 50%; translate: -50% 0; display: grid; gap: 4px; justify-items: center; text-align: center; width: min(640px, calc(100% - 100px)); pointer-events: none; }
+.lvl-name { font: 900 clamp(20px, 3vw, 30px)/1 var(--disp); font-stretch: 62%; text-transform: uppercase; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lvl-tip { font-size: 14px; color: var(--ink2); }
+.lvl-bar { position: absolute; bottom: 44px; left: 50%; translate: -50% 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; width: calc(100% - 24px); }
+.lvl-bar button, .lvl-msg button { font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 10px 14px; color: var(--ink); background: none; border: var(--bw) solid var(--line); border-radius: var(--rad); cursor: pointer; transition: border-color .2s, color .2s; }
+.lvl-bar button:hover, .lvl-msg button:hover { border-color: var(--acc2); color: var(--acc2); }
+.lvl-bar .lvl-play, .lvl-msg button { background: var(--grad) border-box; border-color: transparent; color: #fff; box-shadow: var(--glow); min-width: 120px; }
+.lvl-bar .lvl-play:hover, .lvl-msg button:hover { color: #fff; }
+.lvl-count { font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--acc2); padding: 0 6px; }
+.lvl-keys { position: absolute; bottom: 14px; left: 0; right: 0; margin: 0; text-align: center; font-size: 11px; color: var(--mute); pointer-events: none; }
+.lvl-msg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; gap: 10px; justify-items: center; padding: 26px 32px; text-align: center; background: rgb(var(--bg2-rgb) / .92); border: var(--bw) solid rgb(var(--acc-rgb) / .5); border-radius: var(--rad); box-shadow: 0 0 60px rgb(var(--acc-rgb) / .3); animation: lvlIn .5s cubic-bezier(.3, 1.6, .5, 1); }
+.lvl-msg[hidden] { display: none; }
+.lvl-msg strong { font: 900 clamp(26px, 4vw, 40px)/1 var(--disp); font-stretch: 62%; text-transform: uppercase; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lvl-msg span { color: var(--ink2); font-size: 14px; }
+@keyframes lvlIn { from { opacity: 0; scale: .7; } }
+.lvl-x { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; display: grid; place-items: center; font-size: 16px; color: var(--ink); background: none; border: var(--bw) solid var(--line); border-radius: var(--rad); cursor: pointer; }
+.lvl-x:hover { border-color: var(--acc2); color: var(--acc2); }
+.lvl :focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+@media (max-width: 600px) { .lvl-keys { display: none; } .lvl-bar { bottom: 18px; } .lvl-tip { font-size: 12px; } }
