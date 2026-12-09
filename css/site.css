@@ -728,3 +728,24 @@ html.draw-busy .draw-bar { opacity: .25; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { button.draw-pen::after, button.draw-pen:hover { animation: none; } .draw-boil { filter: none; } }
 /* pendant le dessin, les toasts (succès) passent au-dessus de la barre d'outils */
 html.drawing .toast { z-index: 710; bottom: 96px; }
+/* Ambiances selon la date (saison.js) */
+.season-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.garland { position: absolute; left: 0; right: 0; top: 100%; height: 24px; pointer-events: none; }
+.garland svg { position: absolute; inset: 0 0 auto; width: 100%; height: 20px; overflow: visible; }
+.garland path { fill: none; stroke: rgb(var(--acc-rgb) / .45); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.garland i { position: absolute; width: 6px; height: 9px; margin: 0 0 0 -3px; border-radius: 2px 2px 4px 4px; background: var(--c); box-shadow: 0 0 8px var(--c), 0 0 16px var(--c); animation: bulb 2.6s var(--d) ease-in-out infinite; }
+.garland i::before { content: ""; position: absolute; left: 1px; top: -3px; width: 4px; height: 3px; border-radius: 1px; background: rgb(var(--acc-rgb) / .6); }
+@keyframes bulb { 0%, 100% { opacity: 1; } 50% { opacity: .25; box-shadow: none; } }
+.pumpkin { all: unset; cursor: pointer; position: absolute; left: calc(var(--pad) + 56px); top: 50%; margin-top: -14px; width: 30px; height: 28px; display: grid; place-items: center; filter: drop-shadow(0 0 6px #ff9f43); animation: candle 3s ease-in-out infinite; transition: transform .3s var(--ease); }
+.pumpkin svg { width: 100%; height: 100%; overflow: visible; }
+.pumpkin path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pumpkin .body { stroke: #ff9f43; stroke-width: 1.6; fill: rgb(255 159 67 / .12); }
+.pumpkin .rib { stroke: #ff9f43; stroke-width: 1; opacity: .6; }
+.pumpkin .stem { stroke: #8b6cff; stroke-width: 2.2; }
+.pumpkin .face { fill: #ffd166; stroke: none; }
+.pumpkin:hover { transform: rotate(-8deg) scale(1.15); }
+.pumpkin:focus-visible { outline: 2px solid var(--acc2); outline-offset: 3px; border-radius: 6px; }
+.pumpkin.boo { animation: boo .5s cubic-bezier(.3, 1.8, .5, 1), candle 3s .5s ease-in-out infinite; }
+@keyframes candle { 0%, 100% { filter: drop-shadow(0 0 6px #ff9f43); } 30% { filter: drop-shadow(0 0 3px #ff9f43); } 60% { filter: drop-shadow(0 0 10px #ffb347); } }
+@keyframes boo { 40% { transform: scale(1.5) rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .garland i, .pumpkin { animation: none; } }

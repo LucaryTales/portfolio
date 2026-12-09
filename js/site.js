@@ -161,7 +161,7 @@
   // réponses : un tableau = une phrase au hasard
   const R = FR ? {
     aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape "plus" pour voir tout le reste.',
-    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, dessin, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, succes, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
+    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, dessin, saison, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, succes, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
     bonjour: ['Salut, moi c\'est Lee-Loup ! Bienvenue dans les coulisses du site. Fouille, teste des trucs, casse deux-trois blocs, c\'est fait pour.', 'Hey ! Content de te voir ici, peu de gens trouvent cette console. Tape "aide" pour la suite.', 'Yo ! Tu es dans les coulisses. Fais comme chez toi, mais essuie tes pieds.'],
     sudo: ['Bien essayé. Ici, l\'admin c\'est moi.', 'Permission refusée. Même avec sudo.', 'Ce n\'est pas parce que tu demandes poliment que je dis oui.'],
     ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt  jeux/',
@@ -188,7 +188,7 @@
     lannion: 'La meilleure ville des Côtes-d\'Armor. Je ne suis pas du tout objectif.',
   } : {
     aide: 'The basics: hello, hint, secrets, contact, cv, clear, exit.\nType "more" to see everything else.',
-    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, draw, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, achievements, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
+    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, draw, season, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, achievements, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
     bonjour: ['Hi, I\'m Lee-Loup! Welcome backstage. Dig around, try stuff, break a few blocks, that\'s what it\'s for.', 'Hey! Glad to see you here, not many people find this console. Type "help" for more.', 'Yo! You\'re backstage. Make yourself at home, but wipe your feet.'],
     sudo: ['Nice try. I\'m the admin here.', 'Permission denied. Even with sudo.', 'Asking politely doesn\'t mean I say yes.'],
     ls: 'projects/  skills/  about/  path/  secrets.txt  games/',
@@ -381,6 +381,16 @@
     if (window.arcade) return go();
     const s = document.createElement('script'); s.src = 'js/arcade.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
   };
+  // ambiances selon la date (saison.js, chargé seulement si besoin) : "saison" dans la console la force
+  const SEASONS = ['noel', 'halloween', 'nuit'];
+  const autoSeason = (d = new Date()) => { const m = d.getMonth(), j = d.getDate(), h = d.getHours(); return m === 11 ? 'noel' : (m === 9 && j >= 20) || (m === 10 && j <= 2) ? 'halloween' : h >= 22 || h < 6 ? 'nuit' : null; };
+  const pickSeason = () => { let f = null; try { f = localStorage.getItem('saison'); } catch {} return f === 'off' ? null : SEASONS.includes(f) ? f : autoSeason(); };
+  const runSeason = mode => {
+    if (window.season) return window.season(mode);
+    if (!mode) return;
+    const s = document.createElement('script'); s.src = 'js/saison.js' + (AV ? '?' + AV : ''); s.onload = () => window.season(mode); document.head.append(s);
+  };
+  runSeason(pickSeason());
   // mode dessin (dessin.js, chargé à la première ouverture) ; le secret tombe au premier vrai trait
   const playDraw = () => {
     document.querySelector('.term-x')?.click();
@@ -413,6 +423,14 @@
     if (q === 'contact') return $('#mail')?.dataset.mail || '';
     if (q === 'cv') { const a = $('a[href*="CV_"]'); if (a) window.open(a.href, '_blank', 'noopener'); return FR ? 'Ouverture du CV…' : 'Opening the CV…'; }
     if (q === 'date') return new Date().toLocaleString(FR ? 'fr-FR' : 'en-GB', { dateStyle: 'full', timeStyle: 'short' });
+    if (q === 'saison' || q.startsWith('saison ') || q === 'season' || q.startsWith('season ')) {
+      const NAMES = { noel: 'noel', christmas: 'noel', xmas: 'noel', halloween: 'halloween', nuit: 'nuit', night: 'nuit', off: 'off', auto: 'auto' };
+      const w = NAMES[q.split(' ')[1]];
+      if (!w) return (FR ? 'Ambiance actuelle : ' : 'Current mood: ') + (pickSeason() || (FR ? 'aucune' : 'none')) + (FR ? '.\nsaison noel | halloween | nuit | off | auto' : '.\nseason christmas | halloween | night | off | auto');
+      try { w === 'auto' ? localStorage.removeItem('saison') : localStorage.setItem('saison', w); } catch {}
+      runSeason(pickSeason());
+      return w === 'off' ? (FR ? 'Plus d\'ambiance.' : 'Mood off.') : w === 'auto' ? (FR ? 'Retour au calendrier.' : 'Back to the calendar.') : ({ noel: FR ? 'Il neige !' : 'Let it snow!', halloween: FR ? 'Bouh !' : 'Boo!', nuit: FR ? 'Les lucioles sortent.' : 'Fireflies are out.' })[w];
+    }
     if (q === 'dessin') { setTimeout(playDraw, 400); return FR ? 'Sors tes crayons.' : 'Grab your pencils.'; }
     if (q === 'dash') { setTimeout(() => playArcade('dash'), 700); return FR ? 'Chargement… Saute au bon moment.' : 'Loading… Jump at the right time.'; }
     if (q === 'idkfa') { setTimeout(() => playArcade('doom'), 700); return FR ? 'Toutes les armes, toutes les clés. Bonne chance.' : 'All weapons, all keys. Good luck.'; }
