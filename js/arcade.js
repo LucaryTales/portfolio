@@ -1,6 +1,7 @@
 // Deux mini-jeux cachés, chargés seulement quand on les lance :
 // "dash" : dans js/dash.js, chargé à part (clin d'œil à Geometry Dash), lancé par le point bleu après mon nom ;
 // "doom" : dans js/doom.js, jeu de tir en vue subjective façon Doom / Wolfenstein, lancé par le code idkfa.
+// "micro" : dans js/micro.js, trois mini-jeux express en cubes (Pile, Couloirs, Panier), commande micro.
 // Ce fichier garde le socle commun : fenêtre, son (bruitages Kenney CC0 + synthèse en secours), effets, commandes.
 window.arcadeV = document.currentScript?.src.split('?')[1] || '';
 window.arcade = (game, FR, onClose) => {
@@ -20,7 +21,7 @@ window.arcade = (game, FR, onClose) => {
 
   const box = document.createElement('div');
   box.className = 'egg'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', game === 'dash' ? 'Dash' : 'Doom');
+  box.setAttribute('aria-label', game === 'dash' ? 'Dash' : game === 'micro' ? 'Micro' : 'Doom');
   box.innerHTML = `<canvas aria-hidden="true"></canvas><button type="button" class="icon-btn egg-x" aria-label="${FR ? 'Fermer' : 'Close'}"><span class="ms" aria-hidden="true">close</span></button>`;
   document.body.append(box); document.body.classList.add('locked', 'gaming'); window.gaming = true; // le site s'arrête derrière le jeu
   requestAnimationFrame(() => box.classList.add('on'));
@@ -135,7 +136,7 @@ window.arcade = (game, FR, onClose) => {
     get flashC() { return flashC; }, set flashC(v) { flashC = v; },
   };
   // chaque jeu est dans son fichier (js/dash.js, js/doom.js), chargé à la première partie
-  const fn = game === 'dash' ? 'arcadeDash' : 'arcadeDoom', go = () => { g = window[fn](A); };
+  const fn = { dash: 'arcadeDash', micro: 'arcadeMicro' }[game] || 'arcadeDoom', go = () => { g = window[fn](A); };
   if (window[fn]) go();
   else { const sc = document.createElement('script'); sc.src = `js/${game}.js` + (window.arcadeV ? '?' + window.arcadeV : ''); sc.onload = go; document.head.append(sc); }
 

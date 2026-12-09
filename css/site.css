@@ -771,3 +771,16 @@ html.drawing .toast { z-index: 710; bottom: 96px; }
 .lvl-x:hover { border-color: var(--acc2); color: var(--acc2); }
 .lvl :focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
 @media (max-width: 600px) { .lvl-keys { display: none; } .lvl-bar { bottom: 18px; } .lvl-tip { font-size: 12px; } }
+/* bouton d'ambiance de saison : barré quand l'ambiance est coupée */
+.season-btn { position: relative; }
+.season-btn[hidden] { display: none; }
+.season-btn.off { color: var(--mute); }
+.season-btn.off::after { content: ""; position: absolute; left: 7px; right: 7px; top: 50%; height: 2px; background: currentColor; rotate: -40deg; border-radius: 2px; }
+/* puzzle : pastilles de niveaux et vitesse */
+.lvl-dots { display: flex; gap: 6px; margin-top: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
+.lvl-dots button { position: relative; width: 30px; height: 30px; padding: 0; font: 700 12px var(--mono); color: var(--ink2); background: none; border: var(--bw) solid var(--line); cursor: pointer; }
+.lvl-dots button.ok { color: var(--acc2); border-color: var(--acc2); }
+.lvl-dots button.cur { background: var(--grad) border-box; border-color: transparent; color: #fff; }
+.lvl-dots button:disabled { opacity: .35; cursor: not-allowed; }
+.lvl-dots button i { position: absolute; top: -8px; right: -6px; font-style: normal; font-size: 11px; color: var(--acc2); text-shadow: 0 0 6px currentColor; }
+.lvl-bar .lvl-fast[aria-pressed="true"] { border-color: var(--acc2); color: var(--acc2); box-shadow: inset 0 0 12px rgb(94 231 255 / .25); }

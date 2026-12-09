@@ -654,7 +654,8 @@
         addS(e.x, e.y, ESPR[e.k][fr], ESZ[e.k], e.hp > 0 ? EZ[e.k] + (e.k === 1 ? Math.sin(e.anim * 2) * .04 : 0) : 0, false);
       }
       for (const q of projs) addS(q.x, q.y, ISPR[q.pl ? 'plasma' : 'ball'], ISZ.ball, .32, true);
-      for (const f of fx) { if (f.gib !== undefined) { addS(f.x, f.y, GIB[f.gib], ISZ.gib, Math.max(0, f.z), true); continue; } addS(f.x, f.y, f.boom ? BOOM[Math.min(2, f.t / .12 | 0)] : ISPR.puff, f.boom ? 1.2 : .16, f.boom ? 0 : f.z ?? .45, true); }
+      for (const f of fx) { if (f.t < 0) continue; // explosions en attente (mort du boss) : rien à dessiner avant leur tour
+        if (f.gib !== undefined) { addS(f.x, f.y, GIB[f.gib], ISZ.gib, Math.max(0, f.z), true); continue; } addS(f.x, f.y, f.boom ? BOOM[Math.min(2, f.t / .12 | 0)] : ISPR.puff, f.boom ? 1.2 : .16, f.boom ? 0 : f.z ?? .45, true); }
       list.sort((a, b) => b.ty - a.ty);
       for (const o of list) {
         const s = o.s, hpx = F * o.size / o.ty, wpx = hpx * s.w / s.h, scx = RW / 2 * (1 + o.tx / o.ty) | 0;

@@ -147,7 +147,7 @@
     konami: ['Les vrais joueurs connaissent un code par cœur.', 'Tout en bas de la page, il y a une suite de flèches.', '↑ ↑ ↓ ↓ ← → ← → B A, ou clique sur le konami code en bas de page'],
     dash: ['Il y a un point qui n\'est pas qu\'un point.', 'Regarde bien la fin de mon nom, en haut de la page.', 'Clique sur le carré bleu après mon nom dans l\'accueil'],
     dessin: ['Je dessine beaucoup. Et toi, tu sais dessiner ?', 'Dans "Savoir-faire", une des icônes n\'est pas qu\'une icône.', 'Clique sur le pinceau de la case "Design & dessin" et trace un trait (ou tape "dessin" ici)'],
-    niveau: ['Une page d\'erreur peut cacher un jeu.', 'Dans "Savoir-faire", le cube de la case Game & level design se clique.', 'Clique sur le cube de la case "Game & level design" (ou tape "niveau" ici) et termine les 3 niveaux'],
+    niveau: ['Une page d\'erreur peut cacher un jeu.', 'Dans "Savoir-faire", le cube de la case Game & level design se clique.', 'Clique sur le cube de la case "Game & level design" (ou tape "niveau" ici) et termine les 8 niveaux'],
     doom: ['IDDQD ne marche pas, mais Doom avait d\'autres codes.', 'Celui qui donne toutes les armes et toutes les clés.', 'Tape "idkfa", ici ou n\'importe où sur la page'],
   } : {
     logo: ['Something fragile sits at the top left.', 'The logo doesn\'t like being clicked.', 'Click the logo with my name, top left, 5x in a row'],
@@ -157,20 +157,20 @@
     konami: ['Real gamers know a code by heart.', 'At the very bottom of the page there is a row of arrows.', '↑ ↑ ↓ ↓ ← → ← → B A, or click the konami code at the bottom of the page'],
     dash: ['There is a dot that isn\'t just a dot.', 'Look closely at the end of my name, at the top of the page.', 'Click the blue square after my name on the home screen'],
     dessin: ['I draw a lot. What about you?', 'In "Skills", one of the icons is more than an icon.', 'Click the brush on the "Design & drawing" card and draw a line (or type "draw" here)'],
-    niveau: ['An error page can hide a game.', 'In "Skills", the cube on the Game & level design card is clickable.', 'Click the cube on the "Game & level design" card (or type "level" here) and beat all 3 levels'],
+    niveau: ['An error page can hide a game.', 'In "Skills", the cube on the Game & level design card is clickable.', 'Click the cube on the "Game & level design" card (or type "level" here) and beat all 8 levels'],
     doom: ['IDDQD doesn\'t work, but Doom had other codes.', 'The one that gives you all weapons and all keys.', 'Type "idkfa", here or anywhere on the page'],
   };
   // réponses : un tableau = une phrase au hasard
   const R = FR ? {
     aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape "plus" pour voir tout le reste.',
-    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, dessin, niveau, saison, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, succes, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
+    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, dessin, niveau, micro, saison, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, succes, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
     bonjour: ['Salut, moi c\'est Lee-Loup ! Bienvenue dans les coulisses du site. Fouille, teste des trucs, casse deux-trois blocs, c\'est fait pour.', 'Hey ! Content de te voir ici, peu de gens trouvent cette console. Tape "aide" pour la suite.', 'Yo ! Tu es dans les coulisses. Fais comme chez toi, mais essuie tes pieds.'],
     sudo: ['Bien essayé. Ici, l\'admin c\'est moi.', 'Permission refusée. Même avec sudo.', 'Ce n\'est pas parce que tu demandes poliment que je dis oui.'],
     ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt  jeux/',
     'cat secrets.txt': 'Permission refusée. Tape "indice", c\'est plus simple.',
     'ls jeux': 'konami.exe  dash.exe  idkfa.exe',
     'cd jeux': 'Tape "jeux".',
-    jeux: 'Trois mini-jeux sont cachés ici : un avec le code Konami, un qui saute ("dash") et un qui tire ("idkfa").',
+    jeux: 'Des jeux sont cachés ici : un avec le code Konami, un qui saute ("dash"), un qui tire ("idkfa"), un puzzle ("niveau") et trois mini-jeux express ("micro").',
     'rm -rf /': 'Non.',
     iddqd: ['Toujours pas de mode dieu. Je ne vais pas changer d\'avis.', 'Encore ? La réponse est toujours non.'],
     doom: 'Rip and tear. Tape "idkfa" si tu veux vraiment jouer.',
@@ -190,14 +190,14 @@
     lannion: 'La meilleure ville des Côtes-d\'Armor. Je ne suis pas du tout objectif.',
   } : {
     aide: 'The basics: hello, hint, secrets, contact, cv, clear, exit.\nType "more" to see everything else.',
-    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, draw, level, season, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, achievements, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
+    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, draw, level, micro, season, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, achievements, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
     bonjour: ['Hi, I\'m Lee-Loup! Welcome backstage. Dig around, try stuff, break a few blocks, that\'s what it\'s for.', 'Hey! Glad to see you here, not many people find this console. Type "help" for more.', 'Yo! You\'re backstage. Make yourself at home, but wipe your feet.'],
     sudo: ['Nice try. I\'m the admin here.', 'Permission denied. Even with sudo.', 'Asking politely doesn\'t mean I say yes.'],
     ls: 'projects/  skills/  about/  path/  secrets.txt  games/',
     'cat secrets.txt': 'Permission denied. Type "hint", it\'s easier.',
     'ls jeux': 'konami.exe  dash.exe  idkfa.exe',
     'cd jeux': 'Type "games".',
-    jeux: 'Three mini-games are hidden here: one with the Konami code, one that jumps ("dash") and one that shoots ("idkfa").',
+    jeux: 'Games are hidden here: one with the Konami code, one that jumps ("dash"), one that shoots ("idkfa"), a puzzle ("level") and three express mini-games ("micro").',
     'rm -rf /': 'No.',
     iddqd: ['Still no god mode. I won\'t change my mind.', 'Again? The answer is still no.'],
     doom: 'Rip and tear. Type "idkfa" if you really want to play.',
@@ -217,7 +217,7 @@
     lannion: 'Best town in the Côtes-d\'Armor. I\'m not biased at all.',
   };
   // plusieurs façons de dire la même chose
-  const ALIAS = { help: 'aide', '?': 'aide', more: 'plus', 'aide plus': 'plus', salut: 'bonjour', hello: 'bonjour', hi: 'bonjour', hey: 'bonjour', coucou: 'bonjour', yo: 'bonjour', whoami: 'bonjour', 'qui es-tu': 'bonjour', 'qui es-tu ?': 'bonjour', thanks: 'merci', 'thank you': 'merci', coffee: 'cafe', internship: 'stage', alternance: 'stage', hint: 'indice', 'rm -rf': 'rm -rf /', quit: 'exit', quitter: 'exit', cls: 'clear', weather: 'meteo', joke: 'blague', games: 'jeux', 'ls games': 'ls jeux', 'cd games': 'cd jeux', geometry: 'dash', 'geometry dash': 'dash', mdr: 'lol', ptdr: 'lol', 'konami code': 'konami', draw: 'dessin', level: 'niveau', puzzle: 'niveau', 'level design': 'niveau', dessiner: 'dessin', paint: 'dessin', peindre: 'dessin' };
+  const ALIAS = { fancade: 'micro', arcade: 'micro', 'mini-jeux': 'micro', minigames: 'micro', help: 'aide', '?': 'aide', more: 'plus', 'aide plus': 'plus', salut: 'bonjour', hello: 'bonjour', hi: 'bonjour', hey: 'bonjour', coucou: 'bonjour', yo: 'bonjour', whoami: 'bonjour', 'qui es-tu': 'bonjour', 'qui es-tu ?': 'bonjour', thanks: 'merci', 'thank you': 'merci', coffee: 'cafe', internship: 'stage', alternance: 'stage', hint: 'indice', 'rm -rf': 'rm -rf /', quit: 'exit', quitter: 'exit', cls: 'clear', weather: 'meteo', joke: 'blague', games: 'jeux', 'ls games': 'ls jeux', 'cd games': 'cd jeux', geometry: 'dash', 'geometry dash': 'dash', mdr: 'lol', ptdr: 'lol', 'konami code': 'konami', draw: 'dessin', level: 'niveau', puzzle: 'niveau', 'level design': 'niveau', dessiner: 'dessin', paint: 'dessin', peindre: 'dessin' };
   const UNKNOWN = FR ? ['Commande inconnue. Tape "aide".', 'Je n\'ai pas compris. Essaie "aide".', 'Hmm, non. "aide", peut-être ?', 'Ça ne me dit rien. "plus" pour la liste complète.'] : ['Unknown command. Type "help".', 'I didn\'t get that. Try "help".', 'Hmm, no. Maybe "help"?', 'Doesn\'t ring a bell. "more" for the full list.'];
   const pick = v => Array.isArray(v) ? v[Math.random() * v.length | 0] : v;
   const gotSecrets = () => { try { return JSON.parse(localStorage.getItem('secrets')) || []; } catch { return []; } };
@@ -225,11 +225,11 @@
   /* ---------- Vitrine des succès : les secrets trouvés, les autres en silhouette, et le chrono ---------- */
   const ACH = FR ? {
     title: 'Succès', close: 'Fermer', hint: 'Indice', locked: '???', time: 'Tout trouvé en', since: 'Chrono lancé il y a', none: 'Aucun secret trouvé pour l’instant. Le chrono démarre au premier.',
-    list: { console: ['Accès root', 'Tu as ouvert la console cachée.'], logo: ['Casse-logo', 'Tu as cassé mon logo en pixels.'], minecraft: ['Coup de pioche', 'Tu as pris la pioche pour casser le site.'], cube: ['Surchauffe', 'Tu as fait chauffer le cube.'], gears: ['Mécano', 'Tu as emballé les engrenages.'], konami: ['Old school', 'Tu as tapé le code Konami.'], dash: ['Saut de puce', 'Le point après mon nom était un jeu.'], doom: ['Rip and tear', 'Tu as lancé Doom avec idkfa.'], dessin: ['Coup de crayon', 'Tu as dessiné sur le site.'], niveau: ['Level designer', 'Tu as fini les 3 niveaux du puzzle.'] },
+    list: { console: ['Accès root', 'Tu as ouvert la console cachée.'], logo: ['Casse-logo', 'Tu as cassé mon logo en pixels.'], minecraft: ['Coup de pioche', 'Tu as pris la pioche pour casser le site.'], cube: ['Surchauffe', 'Tu as fait chauffer le cube.'], gears: ['Mécano', 'Tu as emballé les engrenages.'], konami: ['Old school', 'Tu as tapé le code Konami.'], dash: ['Saut de puce', 'Le point après mon nom était un jeu.'], doom: ['Rip and tear', 'Tu as lancé Doom avec idkfa.'], dessin: ['Coup de crayon', 'Tu as dessiné sur le site.'], niveau: ['Level designer', 'Tu as fini les 8 niveaux du puzzle.'] },
     consoleHint: ['Il existe une console cachée.', 'Doom avait un code pour le mode dieu.', 'Tape "iddqd" n’importe où sur la page'],
   } : {
     title: 'Achievements', close: 'Close', hint: 'Hint', locked: '???', time: 'All found in', since: 'Timer started', none: 'No secret found yet. The timer starts with the first one.',
-    list: { console: ['Root access', 'You opened the hidden console.'], logo: ['Logo breaker', 'You broke my logo into pixels.'], minecraft: ['Strike the earth', 'You grabbed the pickaxe to break the site.'], cube: ['Overheat', 'You made the cube overheat.'], gears: ['Mechanic', 'You spun the gears up.'], konami: ['Old school', 'You entered the Konami code.'], dash: ['Leap of faith', 'The dot after my name was a game.'], doom: ['Rip and tear', 'You launched Doom with idkfa.'], dessin: ['Doodler', 'You drew on the site.'], niveau: ['Level designer', 'You beat all 3 puzzle levels.'] },
+    list: { console: ['Root access', 'You opened the hidden console.'], logo: ['Logo breaker', 'You broke my logo into pixels.'], minecraft: ['Strike the earth', 'You grabbed the pickaxe to break the site.'], cube: ['Overheat', 'You made the cube overheat.'], gears: ['Mechanic', 'You spun the gears up.'], konami: ['Old school', 'You entered the Konami code.'], dash: ['Leap of faith', 'The dot after my name was a game.'], doom: ['Rip and tear', 'You launched Doom with idkfa.'], dessin: ['Doodler', 'You drew on the site.'], niveau: ['Level designer', 'You beat all 8 puzzle levels.'] },
     consoleHint: ['There is a hidden console.', 'Doom had a code for god mode.', 'Type "iddqd" anywhere on the page'],
   };
   const dur = ms => { const s = Math.round(ms / 1000), h = s / 3600 | 0, m = s / 60 % 60 | 0; return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`; };
@@ -378,7 +378,7 @@
   const playArcade = name => {
     if (document.querySelector('.egg')) return;
     document.querySelector('.term-x')?.click(); // la console passerait au-dessus du jeu
-    window.secret(name, name === 'dash' ? (FR ? 'Le point savait sauter !' : 'The dot could jump!') : (FR ? 'Toutes les armes, toutes les clés. Rip and tear !' : 'All weapons, all keys. Rip and tear!'));
+    if (name !== 'micro') window.secret(name, name === 'dash' ? (FR ? 'Le point savait sauter !' : 'The dot could jump!') : (FR ? 'Toutes les armes, toutes les clés. Rip and tear !' : 'All weapons, all keys. Rip and tear!'));
     const go = () => window.arcade(name, FR);
     if (window.arcade) return go();
     const s = document.createElement('script'); s.src = 'js/arcade.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
@@ -387,11 +387,30 @@
   const SEASONS = ['noel', 'halloween', 'nuit'];
   const autoSeason = (d = new Date()) => { const m = d.getMonth(), j = d.getDate(), h = d.getHours(); return m === 11 ? 'noel' : (m === 9 && j >= 20) || (m === 10 && j <= 2) ? 'halloween' : h >= 22 || h < 6 ? 'nuit' : null; };
   const pickSeason = () => { let f = null; try { f = localStorage.getItem('saison'); } catch {} return f === 'off' ? null : SEASONS.includes(f) ? f : autoSeason(); };
+  let syncSeason = () => {}, lastSeason = null;
   const runSeason = mode => {
+    if (mode) lastSeason = mode;
+    syncSeason(mode);
     if (window.season) return window.season(mode);
     if (!mode) return;
     const s = document.createElement('script'); s.src = 'js/saison.js' + (AV ? '?' + AV : ''); s.onload = () => window.season(mode); document.head.append(s);
   };
+  // bouton à côté du thème : coupe ou remet l'ambiance du moment (il n'apparaît que s'il y en a une)
+  const SICON = { noel: 'ac_unit', halloween: 'skull', nuit: 'nightlight' };
+  const sBtn = document.createElement('button');
+  sBtn.type = 'button'; sBtn.className = 'theme-btn season-btn'; sBtn.innerHTML = '<span class="ms" aria-hidden="true"></span>';
+  $('#themeBtn')?.before(sBtn);
+  syncSeason = on => {
+    const m = on || lastSeason || autoSeason();
+    sBtn.hidden = !m; if (!m) return;
+    sBtn.firstChild.textContent = SICON[m]; sBtn.classList.toggle('off', !on);
+    const t = on ? (FR ? 'Couper l\'ambiance de saison' : 'Turn off the seasonal mood') : (FR ? 'Remettre l\'ambiance de saison' : 'Turn the seasonal mood back on');
+    sBtn.setAttribute('aria-label', t); sBtn.title = t; sBtn.setAttribute('aria-pressed', !!on);
+  };
+  sBtn.addEventListener('click', () => {
+    try { if (pickSeason()) localStorage.setItem('saison', 'off'); else if (!lastSeason || lastSeason === autoSeason()) localStorage.removeItem('saison'); else localStorage.setItem('saison', lastSeason); } catch {}
+    runSeason(pickSeason());
+  });
   runSeason(pickSeason());
   // mode dessin (dessin.js, chargé à la première ouverture) ; le secret tombe au premier vrai trait
   const playDraw = () => {
@@ -401,10 +420,10 @@
     const s = document.createElement('script'); s.src = 'js/dessin.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
   };
   $('.draw-pen:not(.lvl-pen)')?.addEventListener('click', playDraw);
-  // puzzle de level design (niveau.js) : le secret tombe à la fin du 3e niveau
+  // puzzle de level design (niveau.js) : le secret tombe quand les 8 niveaux sont finis
   const playLevel = () => {
     document.querySelector('.term-x')?.click();
-    const go = () => window.niveau(FR, () => window.secret('niveau', FR ? 'Trois niveaux, zéro bug. Engagé !' : 'Three levels, zero bugs. Hired!'));
+    const go = () => window.niveau(FR, () => window.secret('niveau', FR ? 'Huit niveaux, zéro bug. Engagé !' : 'Eight levels, zero bugs. Hired!'));
     if (window.niveau) return go();
     const s = document.createElement('script'); s.src = 'js/niveau.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
   };
@@ -443,6 +462,7 @@
     }
     if (q === 'niveau') { setTimeout(playLevel, 400); return FR ? 'Chargement de l\'éditeur…' : 'Loading the editor…'; }
     if (q === 'dessin') { setTimeout(playDraw, 400); return FR ? 'Sors tes crayons.' : 'Grab your pencils.'; }
+    if (q === 'micro') { setTimeout(() => playArcade('micro'), 500); return FR ? 'Insertion de la cartouche…' : 'Inserting the cartridge…'; }
     if (q === 'dash') { setTimeout(() => playArcade('dash'), 700); return FR ? 'Chargement… Saute au bon moment.' : 'Loading… Jump at the right time.'; }
     if (q === 'idkfa') { setTimeout(() => playArcade('doom'), 700); return FR ? 'Toutes les armes, toutes les clés. Bonne chance.' : 'All weapons, all keys. Good luck.'; }
     return pick(R[q]) || pick(UNKNOWN);
