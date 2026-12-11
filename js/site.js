@@ -163,14 +163,14 @@
   // réponses : un tableau = une phrase au hasard
   const R = FR ? {
     aide: 'Les bases : bonjour, indice, secrets, contact, cv, clear, exit.\nTape "plus" pour voir tout le reste.',
-    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, dessin, niveau, micro, saison, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, succes, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
+    plus: 'Tout ce que je comprends :\nbonjour, indice, secrets, contact, cv, stage, ls, date, meteo, blague, jeux, dash, idkfa, minecraft, konami, dessin, niveau, arcade, saison, sudo, iddqd, 42, cafe, ping, creeper, gg, merci, succes, reset, clear, exit.\nEt peut-être deux-trois trucs que je ne dis pas.',
     bonjour: ['Salut, moi c\'est Lee-Loup ! Bienvenue dans les coulisses du site. Fouille, teste des trucs, casse deux-trois blocs, c\'est fait pour.', 'Hey ! Content de te voir ici, peu de gens trouvent cette console. Tape "aide" pour la suite.', 'Yo ! Tu es dans les coulisses. Fais comme chez toi, mais essuie tes pieds.'],
     sudo: ['Bien essayé. Ici, l\'admin c\'est moi.', 'Permission refusée. Même avec sudo.', 'Ce n\'est pas parce que tu demandes poliment que je dis oui.'],
     ls: 'projets/  savoir-faire/  a-propos/  parcours/  secrets.txt  jeux/',
     'cat secrets.txt': 'Permission refusée. Tape "indice", c\'est plus simple.',
     'ls jeux': 'konami.exe  dash.exe  idkfa.exe',
     'cd jeux': 'Tape "jeux".',
-    jeux: 'Des jeux sont cachés ici : un avec le code Konami, un qui saute ("dash"), un qui tire ("idkfa"), un puzzle ("niveau") et trois mini-jeux express ("micro").',
+    jeux: 'Des jeux sont cachés ici : un avec le code Konami, un qui saute ("dash"), un qui tire ("idkfa"), un puzzle ("niveau"), et une cassette d’arcade traîne quelque part en bas de la page ("arcade").',
     'rm -rf /': 'Non.',
     iddqd: ['Toujours pas de mode dieu. Je ne vais pas changer d\'avis.', 'Encore ? La réponse est toujours non.'],
     doom: 'Rip and tear. Tape "idkfa" si tu veux vraiment jouer.',
@@ -190,14 +190,14 @@
     lannion: 'La meilleure ville des Côtes-d\'Armor. Je ne suis pas du tout objectif.',
   } : {
     aide: 'The basics: hello, hint, secrets, contact, cv, clear, exit.\nType "more" to see everything else.',
-    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, draw, level, micro, season, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, achievements, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
+    plus: 'Everything I understand:\nhello, hint, secrets, contact, cv, internship, ls, date, weather, joke, games, dash, idkfa, minecraft, konami, draw, level, arcade, season, sudo, iddqd, 42, coffee, ping, creeper, gg, thanks, achievements, reset, clear, exit.\nAnd maybe a few things I won\'t tell you.',
     bonjour: ['Hi, I\'m Lee-Loup! Welcome backstage. Dig around, try stuff, break a few blocks, that\'s what it\'s for.', 'Hey! Glad to see you here, not many people find this console. Type "help" for more.', 'Yo! You\'re backstage. Make yourself at home, but wipe your feet.'],
     sudo: ['Nice try. I\'m the admin here.', 'Permission denied. Even with sudo.', 'Asking politely doesn\'t mean I say yes.'],
     ls: 'projects/  skills/  about/  path/  secrets.txt  games/',
     'cat secrets.txt': 'Permission denied. Type "hint", it\'s easier.',
     'ls jeux': 'konami.exe  dash.exe  idkfa.exe',
     'cd jeux': 'Type "games".',
-    jeux: 'Games are hidden here: one with the Konami code, one that jumps ("dash"), one that shoots ("idkfa"), a puzzle ("level") and three express mini-games ("micro").',
+    jeux: 'Games are hidden here: one with the Konami code, one that jumps ("dash"), one that shoots ("idkfa"), a puzzle ("level"), and an arcade cassette lies somewhere at the bottom of the page ("arcade").',
     'rm -rf /': 'No.',
     iddqd: ['Still no god mode. I won\'t change my mind.', 'Again? The answer is still no.'],
     doom: 'Rip and tear. Type "idkfa" if you really want to play.',
@@ -217,7 +217,7 @@
     lannion: 'Best town in the Côtes-d\'Armor. I\'m not biased at all.',
   };
   // plusieurs façons de dire la même chose
-  const ALIAS = { fancade: 'micro', arcade: 'micro', 'mini-jeux': 'micro', minigames: 'micro', help: 'aide', '?': 'aide', more: 'plus', 'aide plus': 'plus', salut: 'bonjour', hello: 'bonjour', hi: 'bonjour', hey: 'bonjour', coucou: 'bonjour', yo: 'bonjour', whoami: 'bonjour', 'qui es-tu': 'bonjour', 'qui es-tu ?': 'bonjour', thanks: 'merci', 'thank you': 'merci', coffee: 'cafe', internship: 'stage', alternance: 'stage', hint: 'indice', 'rm -rf': 'rm -rf /', quit: 'exit', quitter: 'exit', cls: 'clear', weather: 'meteo', joke: 'blague', games: 'jeux', 'ls games': 'ls jeux', 'cd games': 'cd jeux', geometry: 'dash', 'geometry dash': 'dash', mdr: 'lol', ptdr: 'lol', 'konami code': 'konami', draw: 'dessin', level: 'niveau', puzzle: 'niveau', 'level design': 'niveau', dessiner: 'dessin', paint: 'dessin', peindre: 'dessin' };
+  const ALIAS = { help: 'aide', '?': 'aide', more: 'plus', 'aide plus': 'plus', salut: 'bonjour', hello: 'bonjour', hi: 'bonjour', hey: 'bonjour', coucou: 'bonjour', yo: 'bonjour', whoami: 'bonjour', 'qui es-tu': 'bonjour', 'qui es-tu ?': 'bonjour', thanks: 'merci', 'thank you': 'merci', coffee: 'cafe', internship: 'stage', alternance: 'stage', hint: 'indice', 'rm -rf': 'rm -rf /', quit: 'exit', quitter: 'exit', cls: 'clear', weather: 'meteo', joke: 'blague', games: 'jeux', 'ls games': 'ls jeux', 'cd games': 'cd jeux', geometry: 'dash', 'geometry dash': 'dash', mdr: 'lol', ptdr: 'lol', 'konami code': 'konami', draw: 'dessin', level: 'niveau', puzzle: 'niveau', 'level design': 'niveau', dessiner: 'dessin', paint: 'dessin', peindre: 'dessin' };
   const UNKNOWN = FR ? ['Commande inconnue. Tape "aide".', 'Je n\'ai pas compris. Essaie "aide".', 'Hmm, non. "aide", peut-être ?', 'Ça ne me dit rien. "plus" pour la liste complète.'] : ['Unknown command. Type "help".', 'I didn\'t get that. Try "help".', 'Hmm, no. Maybe "help"?', 'Doesn\'t ring a bell. "more" for the full list.'];
   const pick = v => Array.isArray(v) ? v[Math.random() * v.length | 0] : v;
   const gotSecrets = () => { try { return JSON.parse(localStorage.getItem('secrets')) || []; } catch { return []; } };
@@ -260,6 +260,7 @@
   };
   window.achievements = openAchievements;
   // trophée du pied de page : compteur, petit sursaut à chaque secret, doré à 100 %
+  $('.cassette')?.addEventListener('click', () => playArcade('micro')); // la cassette du pied de page ouvre l'arcade
   const trophy = $('.trophy');
   const trophyUpdate = ping => {
     if (!trophy) return;
@@ -462,7 +463,7 @@
     }
     if (q === 'niveau') { setTimeout(playLevel, 400); return FR ? 'Chargement de l\'éditeur…' : 'Loading the editor…'; }
     if (q === 'dessin') { setTimeout(playDraw, 400); return FR ? 'Sors tes crayons.' : 'Grab your pencils.'; }
-    if (q === 'micro') { setTimeout(() => playArcade('micro'), 500); return FR ? 'Insertion de la cartouche…' : 'Inserting the cartridge…'; }
+    if (q === 'arcade') { setTimeout(() => playArcade('micro'), 500); return FR ? 'Insertion de la cassette…' : 'Inserting the cassette…'; }
     if (q === 'dash') { setTimeout(() => playArcade('dash'), 700); return FR ? 'Chargement… Saute au bon moment.' : 'Loading… Jump at the right time.'; }
     if (q === 'idkfa') { setTimeout(() => playArcade('doom'), 700); return FR ? 'Toutes les armes, toutes les clés. Bonne chance.' : 'All weapons, all keys. Good luck.'; }
     return pick(R[q]) || pick(UNKNOWN);

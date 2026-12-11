@@ -1,7 +1,7 @@
 // Deux mini-jeux cachés, chargés seulement quand on les lance :
 // "dash" : dans js/extras/dash.js, chargé à part (clin d'œil à Geometry Dash), lancé par le point bleu après mon nom ;
 // "doom" : dans js/extras/doom.js, jeu de tir en vue subjective façon Doom / Wolfenstein, lancé par le code idkfa.
-// "micro" : dans js/extras/micro.js, trois mini-jeux express en cubes (Pile, Couloirs, Panier), commande micro.
+// "micro" : dans js/extras/micro.js, le menu de la cassette (Démolition, Golf cube et les jeux déjà découverts).
 // Ce fichier garde le socle commun : fenêtre, son (bruitages Kenney CC0 + synthèse en secours), effets, commandes.
 window.arcadeV = document.currentScript?.src.split('?')[1] || '';
 window.arcade = (game, FR, onClose) => {
@@ -21,7 +21,7 @@ window.arcade = (game, FR, onClose) => {
 
   const box = document.createElement('div');
   box.className = 'egg'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', game === 'dash' ? 'Dash' : game === 'micro' ? 'Micro' : 'Doom');
+  box.setAttribute('aria-label', game === 'dash' ? 'Dash' : game === 'micro' ? 'Arcade' : 'Doom');
   box.innerHTML = `<canvas aria-hidden="true"></canvas><button type="button" class="icon-btn egg-x" aria-label="${FR ? 'Fermer' : 'Close'}"><span class="ms" aria-hidden="true">close</span></button>`;
   document.body.append(box); document.body.classList.add('locked', 'gaming'); window.gaming = true; // le site s'arrête derrière le jeu
   requestAnimationFrame(() => box.classList.add('on'));
@@ -57,7 +57,7 @@ window.arcade = (game, FR, onClose) => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
     s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + d + .02);
   };
-  // bruitages enregistrés (Kenney, CC0) dans media/sfx ; tant qu'un son n'est pas chargé, le jeu garde son bip synthétisé
+  // bruitages enregistrés (Kenney, CC0) dans media/sons ; tant qu'un son n'est pas chargé, le jeu garde son bip synthétisé
   const bufs = {};
   const loadSfx = names => {
     const a = audio(); if (!a) return;
@@ -129,6 +129,7 @@ window.arcade = (game, FR, onClose) => {
 
   // outils partagés avec les jeux chargés à part (dash.js)
   const A = {
+    exit: () => close(),
     FR, C, LIGHT, PF, cx, cv, touchOnly, reduced, keys, text, beep, noise, sfx, loadSfx, music, pop, burst, fxUpdate, fxDraw,
     get W() { return W; }, get H() { return H; },
     get shake() { return shake; }, set shake(v) { shake = v; },
