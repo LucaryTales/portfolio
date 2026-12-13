@@ -30,7 +30,7 @@ const projectEntriesFr = [
         "links": [
             {
                 "label": "Voir le diaporama",
-                "url": "slides/araki/index.html"
+                "url": "media/diapo-araki/index.html"
             }
         ]
     },
@@ -310,7 +310,7 @@ const projectEntriesEn = [
         "links": [
             {
                 "label": "Open the slideshow",
-                "url": "slides/araki/index.html"
+                "url": "media/diapo-araki/index.html"
             }
         ]
     },
