@@ -288,7 +288,7 @@
       o.connect(g).connect(ac.destination); o.start(at); o.stop(at + d);
     } catch {} };
     // bruitages Kenney des mini-jeux (CC0), le synthé reste en secours
-    const sfx = (n, v = .5, rate = 1, alt) => { const a = new Audio('media/sfx/' + n + '.ogg'); a.volume = v; a.preservesPitch = false; a.playbackRate = rate; a.play().catch(() => alt?.()); };
+    const sfx = (n, v = .5, rate = 1, alt) => { const a = new Audio('media/sons/' + n + '.ogg'); a.volume = v; a.preservesPitch = false; a.playbackRate = rate; a.play().catch(() => alt?.()); };
     const title = FR ? 'Chasseur de secrets' : 'Secret hunter';
     // deux banderoles en croix qui tombent puis défilent en sens inverse
     const band = (txt, cls) => `<div class="cheer-band ${cls}" aria-hidden="true"><p>${('<span>' + txt + '</span><b>★</b>').repeat(8)}</p></div>`;
@@ -381,7 +381,7 @@
     if (name !== 'micro') window.secret(name, name === 'dash' ? (FR ? 'Le point savait sauter !' : 'The dot could jump!') : (FR ? 'Toutes les armes, toutes les clés. Rip and tear !' : 'All weapons, all keys. Rip and tear!'));
     const go = () => window.arcade(name, FR);
     if (window.arcade) return go();
-    const s = document.createElement('script'); s.src = 'js/arcade.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
+    const s = document.createElement('script'); s.src = 'js/extras/arcade.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
   };
   // ambiances selon la date (saison.js, chargé seulement si besoin) : "saison" dans la console la force
   const SEASONS = ['noel', 'halloween', 'nuit'];
@@ -393,7 +393,7 @@
     syncSeason(mode);
     if (window.season) return window.season(mode);
     if (!mode) return;
-    const s = document.createElement('script'); s.src = 'js/saison.js' + (AV ? '?' + AV : ''); s.onload = () => window.season(mode); document.head.append(s);
+    const s = document.createElement('script'); s.src = 'js/extras/saison.js' + (AV ? '?' + AV : ''); s.onload = () => window.season(mode); document.head.append(s);
   };
   // bouton à côté du thème : coupe ou remet l'ambiance du moment (il n'apparaît que s'il y en a une)
   const SICON = { noel: 'ac_unit', halloween: 'skull', nuit: 'nightlight' };
@@ -417,7 +417,7 @@
     document.querySelector('.term-x')?.click();
     const go = () => window.drawMode(FR, () => window.secret('dessin', FR ? 'Un artiste parmi nous !' : 'An artist among us!'));
     if (window.drawMode) return go();
-    const s = document.createElement('script'); s.src = 'js/dessin.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
+    const s = document.createElement('script'); s.src = 'js/extras/dessin.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
   };
   $('.draw-pen:not(.lvl-pen)')?.addEventListener('click', playDraw);
   // puzzle de level design (niveau.js) : le secret tombe quand les 8 niveaux sont finis
@@ -425,7 +425,7 @@
     document.querySelector('.term-x')?.click();
     const go = () => window.niveau(FR, () => window.secret('niveau', FR ? 'Huit niveaux, zéro bug. Engagé !' : 'Eight levels, zero bugs. Hired!'));
     if (window.niveau) return go();
-    const s = document.createElement('script'); s.src = 'js/niveau.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
+    const s = document.createElement('script'); s.src = 'js/extras/niveau.js' + (AV ? '?' + AV : ''); s.onload = go; document.head.append(s);
   };
   $('.lvl-pen')?.addEventListener('click', playLevel);
   const dot = $('.hero h1 em');
@@ -899,7 +899,7 @@
   const targets = ['#projets', '#savoir-faire', '#outils', '#apropos', '#parcours', '#contact'];
   const FACES = [[0, 0, 1], [1, 0, 0], [0, -1, 0], [-1, 0, 0], [0, 0, -1], [0, 1, 0]]
     .map((n, i) => {
-      const img = new Image(); img.decoding = 'async'; img.src = `media/cube/face${i}.webp?v=2`; // ?v= à monter quand une face change
+      const img = new Image(); img.decoding = 'async'; img.src = `media/site/cube/face${i}.webp?v=2`; // ?v= à monter quand une face change
       return { n, img, label: T.faces[i] + ' <span class="ms" aria-hidden="true">arrow_forward</span>', target: targets[i] };
     });
   const N = 3, S = 160;

@@ -890,7 +890,7 @@
     const go = () => window.jeuKonami(FR, () => { playing = false; });
     if (window.jeuKonami) { go(); return; }
     const s = document.createElement('script');
-    s.src = 'js/jeu.js' + (V ? '?' + V : ''); s.onload = go; s.onerror = () => { playing = false; };
+    s.src = 'js/extras/jeu.js' + (V ? '?' + V : ''); s.onload = go; s.onerror = () => { playing = false; };
     document.body.append(s);
   }
 })();

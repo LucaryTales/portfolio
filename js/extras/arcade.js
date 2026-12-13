@@ -1,7 +1,7 @@
 // Deux mini-jeux cachés, chargés seulement quand on les lance :
-// "dash" : dans js/dash.js, chargé à part (clin d'œil à Geometry Dash), lancé par le point bleu après mon nom ;
-// "doom" : dans js/doom.js, jeu de tir en vue subjective façon Doom / Wolfenstein, lancé par le code idkfa.
-// "micro" : dans js/micro.js, trois mini-jeux express en cubes (Pile, Couloirs, Panier), commande micro.
+// "dash" : dans js/extras/dash.js, chargé à part (clin d'œil à Geometry Dash), lancé par le point bleu après mon nom ;
+// "doom" : dans js/extras/doom.js, jeu de tir en vue subjective façon Doom / Wolfenstein, lancé par le code idkfa.
+// "micro" : dans js/extras/micro.js, trois mini-jeux express en cubes (Pile, Couloirs, Panier), commande micro.
 // Ce fichier garde le socle commun : fenêtre, son (bruitages Kenney CC0 + synthèse en secours), effets, commandes.
 window.arcadeV = document.currentScript?.src.split('?')[1] || '';
 window.arcade = (game, FR, onClose) => {
@@ -63,7 +63,7 @@ window.arcade = (game, FR, onClose) => {
     const a = audio(); if (!a) return;
     for (const n of names) if (!(n in bufs)) {
       bufs[n] = null;
-      fetch(`media/sfx/${n}.ogg` + (window.arcadeV ? '?' + window.arcadeV : '')).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => a.decodeAudioData(b)).then(b => { bufs[n] = b; }).catch(() => {});
+      fetch(`media/sons/${n}.ogg` + (window.arcadeV ? '?' + window.arcadeV : '')).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => a.decodeAudioData(b)).then(b => { bufs[n] = b; }).catch(() => {});
     }
   };
   const sfx = (n, vol = .5, rate = 1, at = 0) => {
@@ -135,10 +135,10 @@ window.arcade = (game, FR, onClose) => {
     get flashA() { return flashA; }, set flashA(v) { flashA = v; },
     get flashC() { return flashC; }, set flashC(v) { flashC = v; },
   };
-  // chaque jeu est dans son fichier (js/dash.js, js/doom.js), chargé à la première partie
+  // chaque jeu est dans son fichier (js/extras/dash.js, js/extras/doom.js), chargé à la première partie
   const fn = { dash: 'arcadeDash', micro: 'arcadeMicro' }[game] || 'arcadeDoom', go = () => { g = window[fn](A); };
   if (window[fn]) go();
-  else { const sc = document.createElement('script'); sc.src = `js/${game}.js` + (window.arcadeV ? '?' + window.arcadeV : ''); sc.onload = go; document.head.append(sc); }
+  else { const sc = document.createElement('script'); sc.src = `js/extras/${game}.js` + (window.arcadeV ? '?' + window.arcadeV : ''); sc.onload = go; document.head.append(sc); }
 
   // commandes
   const onKey = e => {
