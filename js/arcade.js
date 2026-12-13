@@ -8,7 +8,7 @@ window.arcade = (game, FR, onClose) => {
   if (!document.querySelector('link[data-pixel-font]')) {
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.dataset.pixelFont = '';
-    l.href = 'https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap';
+    l.href = 'css/pixel.css?v=1';
     document.head.append(l);
   }
   const PF = '"Silkscreen", monospace';
