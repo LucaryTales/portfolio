@@ -2,15 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://lucarytales.github.io/portfolio/</loc>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://lucarytales.github.io/portfolio/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://lucarytales.github.io/portfolio/en.html"/>
   </url>
   <url>
     <loc>https://lucarytales.github.io/portfolio/en.html</loc>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://lucarytales.github.io/portfolio/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://lucarytales.github.io/portfolio/en.html"/>
   </url>
   <url>
     <loc>https://lucarytales.github.io/portfolio/media/diapo-araki/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
 </urlset>
